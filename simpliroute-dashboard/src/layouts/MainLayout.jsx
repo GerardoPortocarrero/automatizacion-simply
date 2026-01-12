@@ -51,7 +51,14 @@ function MainLayout() {
   return (
     <Root>
       <CssBaseline />
-      <DrawerStyled variant="permanent">
+      <DrawerStyled variant="permanent" sx={{ 
+        color: 'red !important',
+        // Esto busca el Paper interno del Drawer y le quita el borde
+        '& .MuiDrawer-paper': { 
+          borderTop: 'none !important',
+          borderBottom: 'none !important',
+        } 
+      }}>
         <Toolbar sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <Typography variant="h5" noWrap>SimplyAYA</Typography>
         </Toolbar>
