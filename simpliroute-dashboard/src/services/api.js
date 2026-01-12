@@ -1,18 +1,29 @@
 import axios from 'axios';
 
-// La URL base de la API de SimpliRoute
-// He asumido 'https://api.simpliroute.com' como URL base. Por favor, verifica en la documentación si es diferente.
 const BASE_URL = 'https://api.simpliroute.com'; 
 
-// El token de la API (obtenido de datos.txt)
-const API_KEY = 'd2b82e15b3671a6038ccbf76e582c3f755355684'; 
+export const apiKeys = {
+  'PEDREGAL': 'd2b82e15b3671a6038ccbf76e582c3f755355684', 
+  'CAMANA': 'fd9ce55f25be9780c7cea2447352b434bb34cf6e',
+  'CHALA': '434a2b398c718de3576214371f3571e979e2fd3d'
+};
 
 const api = axios.create({
   baseURL: BASE_URL,
   headers: {
-    'Authorization': `Token ${API_KEY}`,
+    'Authorization': `Token ${apiKeys.PEDREGAL}`, // Initialize with PEDREGAL token
     'Content-Type': 'application/json',
   },
 });
+
+export const setApiToken = (tokenName) => {
+  const token = apiKeys[tokenName];
+  if (token) {
+    api.defaults.headers['Authorization'] = `Token ${token}`;
+    console.log(`Switched API token to: ${tokenName}`);
+  } else {
+    console.error(`API token name "${tokenName}" not found.`);
+  }
+};
 
 export default api;

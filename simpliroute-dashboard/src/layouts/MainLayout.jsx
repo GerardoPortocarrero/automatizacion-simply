@@ -1,10 +1,12 @@
 import React from 'react';
 import { Outlet, NavLink } from 'react-router-dom';
-import { Toolbar, Typography, Drawer, List, ListItemButton, ListItemIcon, ListItemText, Box, CssBaseline, IconButton } from '@mui/material';
+import { Toolbar, Typography, Drawer, List, ListItemButton, ListItemIcon, ListItemText, Box, CssBaseline, IconButton, FormControl, InputLabel, Select, MenuItem, Divider } from '@mui/material';
 import { styled, useTheme } from '@mui/material/styles';
 import { FaTachometerAlt, FaTruck, FaClock, FaSun, FaMoon, FaDatabase } from 'react-icons/fa';
 import logo from '/src/assets/logo.png';
 import { useThemeContext } from '../context/ThemeContext';
+import { useFleet } from '../context/FleetContext';
+import { apiKeys } from '../services/api';
 
 const drawerWidth = 240;
 
@@ -19,7 +21,6 @@ const DrawerStyled = styled(Drawer)(({ theme }) => ({
     width: drawerWidth,
     boxSizing: 'border-box',
     backgroundColor: theme.palette.background.default,
-    border: '0px',
     borderRight: `1px solid ${theme.palette.divider}`,
   },
 }));
@@ -41,6 +42,11 @@ const menuItems = [
 function MainLayout() {
   const theme = useTheme();
   const { mode, toggleTheme } = useThemeContext();
+  const { activeApi, switchApi } = useFleet();
+
+  const handleApiChange = (event) => {
+    switchApi(event.target.value);
+  };
 
   return (
     <Root>
@@ -49,6 +55,7 @@ function MainLayout() {
         <Toolbar sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <Typography variant="h5" noWrap>SimplyAYA</Typography>
         </Toolbar>
+        {/* API Selector was here, now moved to header */}
         <Box sx={{ overflow: 'auto' }}>
           <List>
             {menuItems.map((item) => (
@@ -61,17 +68,12 @@ function MainLayout() {
                         backgroundColor: theme.palette.primary.main,
                         color: theme.palette.primary.contrastText,
                         '& .MuiListItemIcon-root': { color: theme.palette.primary.contrastText },
-                        // Ensure active state hover doesn't change color
                         '&:hover': {
-                            backgroundColor: theme.palette.primary.main, // Keep active background on hover
-                            color: theme.palette.primary.contrastText, // Keep active text color on hover
-                            '& .MuiListItemIcon-root': { color: theme.palette.primary.contrastText }, // Keep active icon color on hover
+                            backgroundColor: theme.palette.primary.main,
                         }
                     },
                     '&:hover': {
-                        backgroundColor: theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.04)',
-                        color: theme.palette.text.primary,
-                        '& .MuiListItemIcon-root': { color: theme.palette.text.primary },
+                        backgroundColor: theme.palette.action.hover, // Updated for consistency
                     }
                 }}
               >
@@ -83,20 +85,41 @@ function MainLayout() {
         </Box>
       </DrawerStyled>
       <Content component="main">
-        {/* Header now uses a simple Box component as requested */}
         <Box
           sx={{
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'center',
+            justifyContent: 'space-between', // Changed to space-between to push items to ends
             position: 'relative',
             paddingY: 1,
             paddingX: 2,
-            borderBottom: `1px solid ${theme.palette.divider}`, // Separation with border
+            borderBottom: `1px solid ${theme.palette.divider}`,
+            height: '64px', // Standard AppBar height for consistent spacing
           }}
         >
-            <img src={logo} alt="Logo Empresa" style={{ height: '40px' }} />
-            <IconButton sx={{ position: 'absolute', right: 16 }} onClick={toggleTheme} color="inherit">
+            {/* API Selector (left) */}
+            <FormControl variant="standard" size="small" sx={{ minWidth: 120, mr: 2, mt: 1 }}> {/* Changed variant and adjusted margin-top */}
+                <InputLabel id="api-select-label">API</InputLabel>
+                <Select
+                    labelId="api-select-label"
+                    id="api-select"
+                    value={activeApi}
+                    label="API"
+                    onChange={handleApiChange}
+                >
+                    {Object.keys(apiKeys).map((key) => (
+                        <MenuItem key={key} value={key}>{key}</MenuItem>
+                    ))}
+                </Select>
+            </FormControl>
+            
+            {/* Logo (centered) */}
+            <Box sx={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)', display: 'flex', alignItems: 'center' }}>
+                <img src={logo} alt="Logo Empresa" style={{ height: '40px' }} />
+            </Box>
+
+            {/* Theme Toggle (right) */}
+            <IconButton onClick={toggleTheme} color="inherit" sx={{ position: 'absolute', right: 16 }}>
                 {mode === 'dark' ? <FaSun /> : <FaMoon />}
             </IconButton>
         </Box>

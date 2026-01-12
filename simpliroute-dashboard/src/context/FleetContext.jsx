@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState, useMemo } from 'react';
-import api from '../services/api';
+import api, { setApiToken } from '../services/api';
 
 const FleetContext = createContext();
 
@@ -12,10 +12,18 @@ export function FleetProvider({ children }) {
   const [error, setError] = useState(null);
   const [drivers, setDrivers] = useState([]);
   const [vehicles, setVehicles] = useState([]);
+  const [activeApi, setActiveApi] = useState('PEDREGAL');
+
+  const switchApi = (apiName) => {
+    setLoading(true); // Set loading state before switching
+    setApiToken(apiName);
+    setActiveApi(apiName);
+  };
 
   useEffect(() => {
     const fetchFleetData = async () => {
       try {
+        setLoading(true);
         // We use Promise.allSettled to ensure that even if one endpoint
         // fails (e.g., due to permissions), the others can still load.
         const [driversResponse, vehiclesResponse] = await Promise.allSettled([
@@ -27,12 +35,14 @@ export function FleetProvider({ children }) {
           setDrivers(driversResponse.value.data.results || driversResponse.value.data || []);
         } else {
           console.error("Error al obtener conductores:", driversResponse.reason);
+          setDrivers([]); // Clear data on error
         }
 
         if (vehiclesResponse.status === 'fulfilled') {
           setVehicles(vehiclesResponse.value.data.results || vehiclesResponse.value.data || []);
         } else {
           console.error("Error al obtener vehículos:", vehiclesResponse.reason);
+          setVehicles([]); // Clear data on error
         }
 
       } catch (err) {
@@ -45,7 +55,7 @@ export function FleetProvider({ children }) {
     };
 
     fetchFleetData();
-  }, []);
+  }, [activeApi]); // Re-run effect when activeApi changes
 
   // useMemo will prevent these maps from being recalculated on every render.
   const driverMap = useMemo(() => {
@@ -65,6 +75,8 @@ export function FleetProvider({ children }) {
     vehicleMap,
     loading,
     error,
+    activeApi,
+    switchApi,
   };
 
   return <FleetContext.Provider value={value}>{children}</FleetContext.Provider>;
