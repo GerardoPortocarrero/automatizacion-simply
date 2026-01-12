@@ -37,13 +37,6 @@ import { useFleet } from "../context/FleetContext";
 import DetailsModal from '../components/DetailsModal';
 import { useTheme } from '@mui/material/styles'; // Import useTheme
 
-// Define colors for the statuses
-const STATUS_COLORS = {
-  'Satisfactorio': '#00C49F',
-  'Pendiente': '#FFBB28',
-  'Fallida': '#FF0000',
-};
-
 function OnTimeDeliveryReport() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -53,7 +46,14 @@ function OnTimeDeliveryReport() {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
 
-  const theme = useTheme(); // Use theme here
+  const theme = useTheme(); 
+
+  // Define colors for the statuses using the theme
+  const STATUS_COLORS = {
+    'Satisfactorio': theme.palette.success.main,
+    'Pendiente': theme.palette.warning.main,
+    'Fallida': theme.palette.error.main,
+  };
 
   // Get driver and vehicle maps from the global context
   const { driverMap, vehicleMap, loading: fleetLoading } = useFleet();
@@ -209,7 +209,7 @@ function OnTimeDeliveryReport() {
   return (
     <Box sx={{ p: 2, height: '100%', display: 'flex', flexDirection: 'column' }}>
       {/* Summary Statistics */}
-      <Paper elevation={3} sx={{ mb: 2, display: 'flex', justifyContent: 'space-around', flexWrap: 'wrap', backgroundColor: 'transparent', backgroundImage: 'none', flexShrink: 0 }}>
+      <Paper elevation={3} sx={{ mb: 2, display: 'flex', justifyContent: 'space-around', flexWrap: 'wrap', flexShrink: 0 }}>
         <Box textAlign="center" m={1}><Typography variant="h6">Total</Typography><Typography variant="h5">{reportData.totalVisits}</Typography></Box>
         <Box textAlign="center" m={1}><Typography variant="h6">Satisfactorio</Typography><Typography variant="h5" sx={{ color: STATUS_COLORS['Satisfactorio'] }}>{reportData.satisfactoryVisits}</Typography></Box>
         <Box textAlign="center" m={1}><Typography variant="h6">Pendiente</Typography><Typography variant="h5" sx={{ color: STATUS_COLORS['Pendiente'] }}>{reportData.pendingVisits}</Typography></Box>
@@ -218,7 +218,7 @@ function OnTimeDeliveryReport() {
       
       {/* Charts Section */}
       <Box display="flex" flexDirection={{ xs: 'column', md: 'row' }} gap={2} mb={2} sx={{ flex: '0 1 40%' }}>
-        <Paper elevation={3} sx={{ flex: '0 1 30%', backgroundColor: 'transparent', backgroundImage: 'none' }}>
+        <Paper elevation={3} sx={{ flex: '0 1 30%' }}>
           <ResponsiveContainer width="100%" height="100%">
             <PieChart margin={{ top: 0 }}>
               <Legend verticalAlign="top" align="center" wrapperStyle={{ paddingBottom: '10px' }} />

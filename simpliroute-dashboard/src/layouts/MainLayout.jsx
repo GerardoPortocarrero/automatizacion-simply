@@ -4,6 +4,7 @@ import { Toolbar, Typography, Drawer, List, ListItemButton, ListItemIcon, ListIt
 import { styled, useTheme } from '@mui/material/styles';
 import { FaTachometerAlt, FaTruck, FaClock, FaSun, FaMoon, FaDatabase } from 'react-icons/fa';
 import logo from '/src/assets/logo.png';
+import { useThemeContext } from '../context/ThemeContext';
 
 const drawerWidth = 240;
 
@@ -18,6 +19,7 @@ const DrawerStyled = styled(Drawer)(({ theme }) => ({
     width: drawerWidth,
     boxSizing: 'border-box',
     backgroundColor: theme.palette.background.default,
+    border: '0px',
     borderRight: `1px solid ${theme.palette.divider}`,
   },
 }));
@@ -38,6 +40,7 @@ const menuItems = [
 
 function MainLayout() {
   const theme = useTheme();
+  const { mode, toggleTheme } = useThemeContext();
 
   return (
     <Root>
@@ -66,7 +69,7 @@ function MainLayout() {
                         }
                     },
                     '&:hover': {
-                        backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                        backgroundColor: theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.04)',
                         color: theme.palette.text.primary,
                         '& .MuiListItemIcon-root': { color: theme.palette.text.primary },
                     }
@@ -89,12 +92,12 @@ function MainLayout() {
             position: 'relative',
             paddingY: 1,
             paddingX: 2,
-            borderBottom: `2px solid ${theme.palette.divider}`, // Separation with border
+            borderBottom: `1px solid ${theme.palette.divider}`, // Separation with border
           }}
         >
             <img src={logo} alt="Logo Empresa" style={{ height: '40px' }} />
-            <IconButton sx={{ position: 'absolute', right: 16 }}>
-                <FaSun />
+            <IconButton sx={{ position: 'absolute', right: 16 }} onClick={toggleTheme} color="inherit">
+                {mode === 'dark' ? <FaSun /> : <FaMoon />}
             </IconButton>
         </Box>
 

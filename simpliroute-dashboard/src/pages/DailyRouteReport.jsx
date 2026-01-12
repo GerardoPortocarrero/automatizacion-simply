@@ -145,30 +145,38 @@ function DailyRouteReport() {
   return (
     <Box sx={{ p: 2, height: '100%', display: 'flex', flexDirection: 'column' }}>
       {/* Chart Section */}
-      <Paper elevation={3} sx={{ flex: '0 1 45%', backgroundColor: 'transparent', backgroundImage: 'none' }}>
+      <Paper elevation={3} sx={{ flex: '0 1 45%' }}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
             data={chartData}
             margin={{ top: 20, right: 20, left: 20, bottom: 75 }}
           >
-            <CartesianGrid strokeDasharray="3 3" />
+            <CartesianGrid stroke={theme.palette.divider} strokeDasharray="3 3" />
             <XAxis 
                 dataKey="name" 
                 angle={-45} 
                 textAnchor="end" 
                 interval={0}
                 style={{ fontSize: '0.9rem' }}
-                axisLine={{ stroke: theme.palette.text.primary }} tick={{ fill: theme.palette.text.primary }}
+                stroke={theme.palette.text.secondary}
+                axisLine={{ stroke: theme.palette.divider }} 
+                tick={{ fill: theme.palette.text.secondary }}
             />
-            <YAxis yAxisId="left" orientation="left" stroke="#F40009" axisLine={{ stroke: theme.palette.text.primary }} tick={{ fill: theme.palette.text.primary }} domain={[0, dataMax => Math.round(dataMax * 1.1)]} />
-            <YAxis yAxisId="right" orientation="right" stroke="#007bff" axisLine={{ stroke: theme.palette.text.primary }} tick={{ fill: theme.palette.text.primary }} domain={[0, dataMax => Math.round(dataMax * 1.1)]} />
-            <Tooltip />
-            <Legend verticalAlign="top" align="center" wrapperStyle={{ paddingBottom: '10px' }} />
-            <Bar yAxisId="left" dataKey="Visitas" fill="#F40009">
-                <LabelList dataKey="Visitas" position="top" style={{ fill: '#F40009' }} formatter={(value) => value === 0 ? '' : value} />
+            <YAxis yAxisId="left" orientation="left" stroke={theme.palette.primary.main} axisLine={{ stroke: theme.palette.divider }} tick={{ fill: theme.palette.text.secondary }} domain={[0, dataMax => Math.round(dataMax * 1.1)]} />
+            <YAxis yAxisId="right" orientation="right" stroke={theme.palette.secondary.main} axisLine={{ stroke: theme.palette.divider }} tick={{ fill: theme.palette.text.secondary }} domain={[0, dataMax => Math.round(dataMax * 1.1)]} />
+            <Tooltip 
+                contentStyle={{ 
+                    backgroundColor: theme.palette.background.paper, 
+                    borderColor: theme.palette.divider 
+                }}
+                labelStyle={{ color: theme.palette.text.primary }}
+            />
+            <Legend verticalAlign="top" align="center" wrapperStyle={{ paddingBottom: '10px', color: theme.palette.text.primary }} />
+            <Bar yAxisId="left" dataKey="Visitas" fill={theme.palette.primary.main}>
+                <LabelList dataKey="Visitas" position="top" style={{ fill: theme.palette.text.secondary }} formatter={(value) => value === 0 ? '' : value} />
             </Bar>
-            <Bar yAxisId="right" dataKey="Distancia (km)" fill="#007bff">
-                <LabelList dataKey="Distancia (km)" position="top" style={{ fill: '#007bff' }} formatter={(value) => value === 0 ? '' : value} />
+            <Bar yAxisId="right" dataKey="Distancia (km)" fill={theme.palette.secondary.main}>
+                <LabelList dataKey="Distancia (km)" position="top" style={{ fill: theme.palette.text.secondary }} formatter={(value) => value === 0 ? '' : value} />
             </Bar>
           </BarChart>
         </ResponsiveContainer>
@@ -200,7 +208,7 @@ function DailyRouteReport() {
             </FormControl>
         </Box>
 
-        <TableContainer component={Paper} elevation={3} sx={{ flexGrow: 1, overflow: 'auto', backgroundColor: 'transparent', backgroundImage: 'none' }}>
+        <TableContainer component={Paper} elevation={3} sx={{ flexGrow: 1, overflow: 'auto' }}>
             <Table sx={{ minWidth: 650 }} stickyHeader>
             <TableHead>
                 <TableRow>
@@ -222,7 +230,7 @@ function DailyRouteReport() {
                         '&:last-child td, &:last-child th': { border: 0 },
                         cursor: 'pointer',
                         '&:hover': {
-                            backgroundColor: (theme) => theme.palette.mode === 'dark' ? '#1a1a1a' : '#e9ecef',
+                            backgroundColor: theme.palette.action.hover,
                         }
                     }}
                     onClick={() => handleRowClick(route)}
