@@ -111,13 +111,13 @@ const darkTheme = createTheme({
             root: {
                 backgroundColor: 'transparent', // Fondo Secundario/Alternativo
                 '&:before': {
-                    borderBottom: '1px solid #333333 !important',
+                    borderBottom: 'none !important',
                 },
                 '&:hover:not(.Mui-disabled):before': {
-                    borderBottom: '1px solid #F40009 !important',
+                    borderBottom: 'none !important',
                 },
                 '&.Mui-focused:after': {
-                    borderBottom: '2px solid #F40009',
+                    borderBottom: 'none !important',
                 }
             }
         }
@@ -250,13 +250,13 @@ const lightTheme = createTheme({
             root: {
                 backgroundColor: 'transparent',
                 '&:before': {
-                    borderBottom: '1px solid #e0e0e0 !important',
+                    borderBottom: 'none !important',
                 },
                 '&:hover:not(.Mui-disabled):before': {
-                    borderBottom: '1px solid #F40009 !important',
+                    borderBottom: 'none !important',
                 },
                 '&.Mui-focused:after': {
-                    borderBottom: '2px solid #F40009',
+                    borderBottom: 'none !important',
                 }
             }
         }
