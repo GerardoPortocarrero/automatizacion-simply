@@ -145,7 +145,7 @@ function DailyRouteReport() {
   return (
     <Box sx={{ p: 2, height: '100%', display: 'flex', flexDirection: 'column' }}>
       {/* Chart Section */}
-      <Paper elevation={3} sx={{ flex: '0 1 45%' }}>
+      <Paper elevation={3} sx={{ flex: '0 1 45%', backgroundColor: 'transparent', backgroundImage: 'none' }}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
             data={chartData}
@@ -208,7 +208,7 @@ function DailyRouteReport() {
             </FormControl>
         </Box>
 
-        <TableContainer component={Paper} elevation={3} sx={{ flexGrow: 1, overflow: 'auto' }}>
+        <TableContainer component={Paper} elevation={3} sx={{ flexGrow: 1, overflow: 'auto', backgroundColor: 'transparent', backgroundImage: 'none' }}>
             <Table sx={{ minWidth: 650 }} stickyHeader>
             <TableHead>
                 <TableRow>

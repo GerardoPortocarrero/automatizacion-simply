@@ -1,9 +1,19 @@
-:root {
+body.dark {
   --theme-primary: #F40009;
   --theme-primary-dark: #c00007;
   --theme-bg-default: #111111;
   --theme-text-primary: #FFFFFF;
   --theme-background-alt: #1a1a1a;
+  --theme-scrollbar-thumb: var(--theme-primary);
+  --theme-scrollbar-track: var(--theme-background-alt);
+}
+
+body.light {
+  --theme-primary: #F40009;
+  --theme-primary-dark: #c00007;
+  --theme-bg-default: #ffffff;
+  --theme-text-primary: #000000;
+  --theme-background-alt: #f0f0f0;
   --theme-scrollbar-thumb: var(--theme-primary);
   --theme-scrollbar-track: var(--theme-background-alt);
 }

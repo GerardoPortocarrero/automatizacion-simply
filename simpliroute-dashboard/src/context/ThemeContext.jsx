@@ -1,4 +1,4 @@
-import React, { createContext, useState, useMemo, useContext } from 'react';
+import React, { createContext, useState, useMemo, useContext, useEffect } from 'react';
 import { createTheme, ThemeProvider as MuiThemeProvider } from '@mui/material/styles';
 
 const ThemeContext = createContext();
@@ -109,7 +109,7 @@ const darkTheme = createTheme({
     MuiInputBase: {
         styleOverrides: {
             root: {
-                backgroundColor: '#1a1a1a', // Fondo Secundario/Alternativo
+                backgroundColor: 'transparent', // Fondo Secundario/Alternativo
                 '&:before': {
                     borderBottom: '1px solid #333333 !important',
                 },
@@ -155,7 +155,7 @@ const lightTheme = createTheme({
             main: '#6c757d',
         },
         background: {
-            default: '#f5f5f5',
+            default: '#ffffff',
             paper: '#ffffff',
         },
         text: {
@@ -248,7 +248,7 @@ const lightTheme = createTheme({
     MuiInputBase: {
         styleOverrides: {
             root: {
-                backgroundColor: '#f0f0f0', // Fondo Secundario/Alternativo
+                backgroundColor: 'transparent',
                 '&:before': {
                     borderBottom: '1px solid #e0e0e0 !important',
                 },
@@ -285,6 +285,12 @@ const lightTheme = createTheme({
 
 export const CustomThemeProvider = ({ children }) => {
   const [mode, setMode] = useState('dark');
+
+  useEffect(() => {
+    const body = document.body;
+    body.classList.remove('light', 'dark');
+    body.classList.add(mode);
+  }, [mode]);
 
   const toggleTheme = () => {
     setMode((prevMode) => (prevMode === 'light' ? 'dark' : 'light'));

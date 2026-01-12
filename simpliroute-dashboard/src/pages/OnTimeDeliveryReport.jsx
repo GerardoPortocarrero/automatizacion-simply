@@ -209,58 +209,71 @@ function OnTimeDeliveryReport() {
   return (
     <Box sx={{ p: 2, height: '100%', display: 'flex', flexDirection: 'column' }}>
       {/* Summary Statistics */}
-      <Paper elevation={3} sx={{ mb: 2, display: 'flex', justifyContent: 'space-around', flexWrap: 'wrap', flexShrink: 0 }}>
+      <Paper elevation={3} sx={{ mb: 2, display: 'flex', justifyContent: 'space-around', flexWrap: 'wrap', flexShrink: 0, backgroundColor: 'transparent', backgroundImage: 'none' }}>
         <Box textAlign="center" m={1}><Typography variant="h6">Total</Typography><Typography variant="h5">{reportData.totalVisits}</Typography></Box>
-        <Box textAlign="center" m={1}><Typography variant="h6">Satisfactorio</Typography><Typography variant="h5" sx={{ color: STATUS_COLORS['Satisfactorio'] }}>{reportData.satisfactoryVisits}</Typography></Box>
-        <Box textAlign="center" m={1}><Typography variant="h6">Pendiente</Typography><Typography variant="h5" sx={{ color: STATUS_COLORS['Pendiente'] }}>{reportData.pendingVisits}</Typography></Box>
-        <Box textAlign="center" m={1}><Typography variant="h6">Fallida</Typography><Typography variant="h5" sx={{ color: STATUS_COLORS['Fallida'] }}>{reportData.failedVisits}</Typography></Box>
+        <Box textAlign="center" m={1}><Typography variant="h6">Satisfactorio</Typography><Typography variant="h5" sx={{ color: 'success.main' }}>{reportData.satisfactoryVisits}</Typography></Box>
+        <Box textAlign="center" m={1}><Typography variant="h6">Pendiente</Typography><Typography variant="h5" sx={{ color: 'warning.main' }}>{reportData.pendingVisits}</Typography></Box>
+        <Box textAlign="center" m={1}><Typography variant="h6">Fallida</Typography><Typography variant="h5" sx={{ color: 'error.main' }}>{reportData.failedVisits}</Typography></Box>
       </Paper>
       
       {/* Charts Section */}
       <Box display="flex" flexDirection={{ xs: 'column', md: 'row' }} gap={2} mb={2} sx={{ flex: '0 1 40%' }}>
-        <Paper elevation={3} sx={{ flex: '0 1 30%' }}>
+        <Paper elevation={3} sx={{ flex: '0 1 30%', backgroundColor: 'transparent', backgroundImage: 'none' }}>
           <ResponsiveContainer width="100%" height="100%">
-            <PieChart margin={{ top: 0 }}>
-              <Legend verticalAlign="top" align="center" wrapperStyle={{ paddingBottom: '10px' }} />
+            <PieChart margin={{ top: 20, bottom: 20, left: 20, right: 20 }}>
+              <Legend verticalAlign="top" align="center" wrapperStyle={{ paddingBottom: '10px', color: theme.palette.text.primary }} />
               <Pie 
                 data={pieChartData} 
                 dataKey="value" 
                 nameKey="name" 
                 cx="50%" 
                 cy="50%" 
-                outerRadius={140} 
+                outerRadius="80%" 
                 label={({ percent }) => percent > 0 ? `${(percent * 100).toFixed(0)}%` : ''}
-                position="inside"
-                fill="white"
+                labelLine={false}
+                stroke={theme.palette.background.paper}
               >
                 {pieChartData.map((entry) => <Cell key={entry.name} fill={STATUS_COLORS[entry.name]} />)}
               </Pie>
-              <Tooltip />
+              <Tooltip 
+                contentStyle={{ 
+                    backgroundColor: theme.palette.background.paper, 
+                    borderColor: theme.palette.divider 
+                }}
+                labelStyle={{ color: theme.palette.text.primary }}
+              />
             </PieChart>
           </ResponsiveContainer>
         </Paper>
         <Paper elevation={3} sx={{ flex: '0 1 70%', backgroundColor: 'transparent', backgroundImage: 'none' }}>
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={reportData.driverPerformance} layout="vertical" margin={{ top: 20, right: 20, left: 50 }}>
-              <CartesianGrid strokeDasharray="3 3" />
+            <BarChart data={reportData.driverPerformance} layout="vertical" margin={{ top: 20, right: 30, left: 50, bottom: 20 }}>
+              <CartesianGrid stroke={theme.palette.divider} strokeDasharray="3 3" />
               <XAxis 
                 type="number" 
                 unit=" visitas" 
-                axisLine={{ stroke: theme.palette.text.primary }} 
-                tick={{ fill: theme.palette.text.primary }} 
+                stroke={theme.palette.text.secondary}
+                axisLine={{ stroke: theme.palette.divider }} 
+                tick={{ fill: theme.palette.text.secondary }} 
                 domain={[0, dataMax => Math.round(dataMax * 1.1)]}
               />
-              <YAxis type="category" dataKey="driver" width={175} interval={0} axisLine={{ stroke: theme.palette.text.primary }} tick={{ fill: theme.palette.text.primary }} />
-              <Tooltip />
-              <Legend verticalAlign="top" align="center" wrapperStyle={{ paddingBottom: '10px' }} />
+              <YAxis type="category" dataKey="driver" width={175} interval={0} stroke={theme.palette.text.secondary} axisLine={{ stroke: theme.palette.divider }} tick={{ fill: theme.palette.text.secondary }} />
+              <Tooltip 
+                contentStyle={{ 
+                    backgroundColor: theme.palette.background.paper, 
+                    borderColor: theme.palette.divider 
+                }}
+                labelStyle={{ color: theme.palette.text.primary }}
+              />
+              <Legend verticalAlign="top" align="center" wrapperStyle={{ paddingBottom: '10px', color: theme.palette.text.primary }} />
               <Bar dataKey="Satisfactorio" stackId="a" fill={STATUS_COLORS['Satisfactorio']}>
-                <LabelList dataKey="Satisfactorio" position="center" style={{ fill: 'white' }} formatter={(value) => value === 0 ? '' : value} />
+                <LabelList dataKey="Satisfactorio" position="center" style={{ fill: theme.palette.getContrastText(STATUS_COLORS['Satisfactorio']) }} formatter={(value) => value === 0 ? '' : value} />
               </Bar>
               <Bar dataKey="Pendiente" stackId="a" fill={STATUS_COLORS['Pendiente']}>
-                <LabelList dataKey="Pendiente" position="center" style={{ fill: 'black' }} formatter={(value) => value === 0 ? '' : value} />
+                <LabelList dataKey="Pendiente" position="center" style={{ fill: theme.palette.getContrastText(STATUS_COLORS['Pendiente']) }} formatter={(value) => value === 0 ? '' : value} />
               </Bar>
               <Bar dataKey="Fallida" stackId="a" fill={STATUS_COLORS['Fallida']}>
-                <LabelList dataKey="Fallida" position="center" style={{ fill: 'white' }} formatter={(value) => value === 0 ? '' : value} />
+                <LabelList dataKey="Fallida" position="center" style={{ fill: theme.palette.getContrastText(STATUS_COLORS['Fallida']) }} formatter={(value) => value === 0 ? '' : value} />
               </Bar>
             </BarChart>
           </ResponsiveContainer>
@@ -310,7 +323,15 @@ function OnTimeDeliveryReport() {
             </TableHead>
             <TableBody>
                 {filteredDetails.map((detail, index) => (
-                <TableRow key={detail.id} sx={{ '&:last-child td, &:last-child th': { border: 0 }, cursor: 'pointer' }} onClick={() => handleRowClick(detail)}>
+                <TableRow 
+                    key={detail.id} 
+                    sx={{ 
+                        '&:last-child td, &:last-child th': { border: 0 }, 
+                        '&:hover': { backgroundColor: theme.palette.action.hover },
+                        cursor: 'pointer' 
+                    }} 
+                    onClick={() => handleRowClick(detail)}
+                >
                     <TableCell>{index + 1}</TableCell>
                     <TableCell>{detail.title}</TableCell>
                     <TableCell>{detail.address}</TableCell>
@@ -320,7 +341,11 @@ function OnTimeDeliveryReport() {
                     <TableCell>
                     {detail.googleMapsUrl ? <Link href={detail.googleMapsUrl} target="_blank">Ver Mapa</Link> : 'N/A'}
                     </TableCell>
-                    <TableCell align="right"><span style={{ color: STATUS_COLORS[detail.status], fontWeight: 'bold' }}>{detail.status}</span></TableCell>
+                    <TableCell align="right">
+                        <Typography component="span" sx={{ color: STATUS_COLORS[detail.status], fontWeight: 'bold' }}>
+                            {detail.status}
+                        </Typography>
+                    </TableCell>
                     <TableCell>{detail.checkout_time}</TableCell>
                 </TableRow>
                 ))}

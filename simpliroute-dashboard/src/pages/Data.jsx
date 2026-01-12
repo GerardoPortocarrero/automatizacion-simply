@@ -14,7 +14,7 @@ function DataPage() {
 
   return (
     <Box sx={{ p: 2, height: '100%', display: 'flex', flexDirection: 'column', gap: 2 }}>
-      <TableContainer component={Paper} elevation={3} sx={{ flex: '1 1 50%', overflow: 'auto' }}>
+      <TableContainer component={Paper} elevation={3} sx={{ flex: '1 1 50%', overflow: 'auto', backgroundColor: 'transparent', backgroundImage: 'none' }}>
         <Table sx={{ minWidth: 650 }} aria-label="drivers table" stickyHeader>
           <TableHead>
             <TableRow>
@@ -40,7 +40,7 @@ function DataPage() {
       </TableContainer>
 
       {/* Vehicles Table */}
-      <TableContainer component={Paper} elevation={3} sx={{ flex: '1 1 50%', overflow: 'auto' }}>
+      <TableContainer component={Paper} elevation={3} sx={{ flex: '1 1 50%', overflow: 'auto', backgroundColor: 'transparent', backgroundImage: 'none' }}>
         <Table sx={{ minWidth: 650 }} aria-label="vehicles table" stickyHeader>
           <TableHead>
             <TableRow>
