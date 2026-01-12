@@ -98,7 +98,7 @@ function MainLayout() {
           }}
         >
             {/* API Selector (left) */}
-            <FormControl variant="standard" size="small" sx={{ minWidth: 120, mr: 2, mt: 1 }}> {/* Changed variant and adjusted margin-top */}
+            <FormControl variant="standard" size="small" sx={{ minWidth: 120, mr: 2, mt: 1 }}>
                 <InputLabel id="api-select-label">API</InputLabel>
                 <Select
                     labelId="api-select-label"
@@ -106,6 +106,9 @@ function MainLayout() {
                     value={activeApi}
                     label="API"
                     onChange={handleApiChange}
+                    sx={{
+                        border: '0px black solid !important',
+                    }}
                 >
                     {Object.keys(apiKeys).map((key) => (
                         <MenuItem key={key} value={key}>{key}</MenuItem>
