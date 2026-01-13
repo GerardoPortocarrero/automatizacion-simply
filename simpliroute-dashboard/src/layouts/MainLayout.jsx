@@ -71,7 +71,7 @@ function MainLayout() {
         <Toolbar sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <Typography variant="h5" noWrap>SimplyAYA</Typography>
         </Toolbar>
-        {/* API Selector was here, now moved to header */}
+        
         <Box sx={{ overflow: 'auto' }}>
           <List>
             {menuItems.map((item) => (
