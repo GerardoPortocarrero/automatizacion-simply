@@ -165,7 +165,13 @@ function VehiclePerformanceReport() {
                   tick={{ fill: theme.palette.text.primary }} 
                   domain={[0, dataMax => Math.round(dataMax * 1.1)]} 
               />
-              <Tooltip />
+              <Tooltip
+                contentStyle={{ 
+                    backgroundColor: theme.palette.background.paper, 
+                    borderColor: theme.palette.divider 
+                }}
+                labelStyle={{ color: theme.palette.text.primary }}
+              />
               <Legend verticalAlign="top" align="center" wrapperStyle={{ paddingBottom: '10px' }} />
               <Bar dataKey="Capacidad" fill={theme.palette.primary.main}>
                   <LabelList dataKey="Capacidad" position="top" style={{ fill: theme.palette.primary.main }} formatter={(value) => value === 0 ? '' : value} />

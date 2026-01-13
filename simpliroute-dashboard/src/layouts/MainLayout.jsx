@@ -90,6 +90,8 @@ function MainLayout() {
                     },
                     '&:hover': {
                         backgroundColor: theme.palette.action.hover, // Updated for consistency
+                        color: 'inherit', // Prevent text color change on hover
+                        '& .MuiListItemIcon-root': { color: 'inherit' }, // Prevent icon color change on hover
                     }
                 }}
               >
