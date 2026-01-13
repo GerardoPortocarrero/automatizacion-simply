@@ -7,6 +7,10 @@ import logo from '/src/assets/logo.png';
 import { useThemeContext } from '../context/ThemeContext';
 import { useFleet } from '../context/FleetContext';
 import { apiKeys } from '../services/api';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import dayjs from 'dayjs'; // Import dayjs
 
 const drawerWidth = 240;
 
@@ -48,8 +52,9 @@ function MainLayout() {
     switchApi(event.target.value);
   };
 
-  const handleDateChange = (event) => {
-    changeDate(event.target.value);
+  const handleDateChange = (newValue) => {
+    // newValue is a Dayjs object, convert to YYYY-MM-DD string
+    changeDate(newValue ? newValue.format('YYYY-MM-DD') : '');
   };
 
   return (
@@ -131,23 +136,28 @@ function MainLayout() {
                 </FormControl>
                 
                 {/* Date Filter */}
-                <TextField
-                    id="date-filter"
-                    label="Fecha"
-                    type="date"
-                    value={selectedDate}
-                    onChange={handleDateChange}
-                    InputLabelProps={{
-                        shrink: true,
-                    }}
-                    variant="standard"
-                    sx={{
-                        width: 170,
-                        '.MuiInput-underline:before': { borderBottom: 'none !important' },
-                        '.MuiInput-underline:after': { borderBottom: 'none !important' },
-                        '.MuiInput-underline:hover:not(.Mui-disabled):before': { borderBottom: 'none !important' },
-                    }}
-                />
+                <LocalizationProvider dateAdapter={AdapterDayjs}>
+                    <DatePicker
+                        label="Fecha"
+                        value={dayjs(selectedDate)} // Convert string to Dayjs object for DatePicker
+                        onChange={handleDateChange}
+                        slotProps={{
+                            textField: {
+                                variant: 'standard',
+                                InputLabelProps: {
+                                    shrink: true,
+                                },
+                                sx: {
+                                    width: 170,
+                                    '.MuiInput-underline:before': { borderBottom: 'none !important' },
+                                    '.MuiInput-underline:after': { borderBottom: 'none !important' },
+                                    '.MuiInput-underline:hover:not(.Mui-disabled):before': { borderBottom: 'none !important' },
+                                },
+                                readOnly: true, // Prevent manual typing
+                            },
+                        }}
+                    />
+                </LocalizationProvider>
             </Box>
             
             {/* Logo (centered) */}
