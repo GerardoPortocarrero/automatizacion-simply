@@ -141,17 +141,44 @@ function MainLayout() {
                         label="Fecha"
                         value={dayjs(selectedDate)} // Convert string to Dayjs object for DatePicker
                         onChange={handleDateChange}
+                        sx={{ // Apply sx directly here for higher specificity
+                            width: 170,
+                            // Ensure all variants of the underline are removed
+                            '& .MuiInput-underline::before': { borderBottom: 'none !important' },
+                            '& .MuiInput-underline::after': { borderBottom: 'none !important' },
+                            '& .MuiInput-underline:hover:not(.Mui-disabled)::before': { borderBottom: 'none !important' },
+                            // Specifically target the DatePicker's input base pseudo-elements if different
+                            // from the general MuiInput-underline
+                            '& .MuiInputBase-root': {
+                                borderBottom: 'none !important',
+                            },
+                            '& .MuiInputBase-root::before': {
+                              borderBottom: 'none !important',
+                            },
+                            '& .MuiInputBase-root::after': {
+                              borderBottom: 'none !important',
+                            },
+                            '& .MuiInputBase-root:hover:not(.Mui-disabled)::before': {
+                              borderBottom: 'none !important',
+                            },
+                            '& .MuiInputBase-root.Mui-focused::after': {
+                              borderBottom: 'none !important',
+                            },
+                            // NEW: Target the specific generated class provided by the user
+                            // This will likely have the highest specificity needed to override
+                            '& .css-y0y3uq-MuiPickersInputBase-root-MuiPickersInput-root::before': {
+                              borderBottom: 'none !important',
+                            },
+                            // Also consider the ::after part if it's related to the active state of this specific class
+                            '& .css-y0y3uq-MuiPickersInputBase-root-MuiPickersInput-root::after': {
+                              borderBottom: 'none !important',
+                            },
+                        }}
                         slotProps={{
                             textField: {
                                 variant: 'standard',
                                 InputLabelProps: {
                                     shrink: true,
-                                },
-                                sx: {
-                                    width: 170,
-                                    '.MuiInput-underline:before': { borderBottom: 'none !important' },
-                                    '.MuiInput-underline:after': { borderBottom: 'none !important' },
-                                    '.MuiInput-underline:hover:not(.Mui-disabled):before': { borderBottom: 'none !important' },
                                 },
                                 readOnly: true, // Prevent manual typing
                             },
