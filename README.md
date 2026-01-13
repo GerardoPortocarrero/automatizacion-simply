@@ -4,11 +4,11 @@ Este repositorio contiene el proyecto "SimpliRoute Dashboard", una aplicación w
 
 ## SimpliRoute Dashboard (Frontend)
 
-Esta es una aplicación frontend desarrollada en React que consume y visualiza datos de la API de SimpliRoute.
+Esta es una aplicación frontend desarrollada en React que consume y visualiza datos **en tiempo real** de la API de SimpliRoute.
 
 ### Estado Actual
 
-Actualmente, la aplicación se encuentra en fase de prototipo. No se conecta todavía a la API real de SimpliRoute, sino que carga datos de ejemplo desde un archivo local `datos.txt` para simular el funcionamiento y desarrollar la interfaz.
+La aplicación es un **cliente funcional que se conecta directamente a la API de SimpliRoute** para obtener y mostrar datos de flotas, conductores y rutas. Ya no es un prototipo y no utiliza datos locales.
 
 ### Características
 
@@ -53,7 +53,7 @@ Para trabajar con el proyecto, puedes usar los siguientes scripts de npm desde e
 
 La API de SimpliRoute es una API RESTful que permite la gestión completa de operaciones logísticas. La autenticación se realiza a través de un token de API que se debe incluir en la cabecera `Authorization` de cada solicitud.
 
-*Esta sección describe la API a la que el frontend se conectará en el futuro.*
+**La aplicación ya se encuentra conectada a esta API.**
 
 ### Datos Obtenibles
 
@@ -69,16 +69,20 @@ La API proporciona acceso a una amplia gama de datos, entre los que se incluyen:
 
 ### Reportes Generables
 
-Con los datos disponibles, es posible generar una variedad de reportes para el análisis y seguimiento de las operaciones:
+Con los datos disponibles, es posible generar una variedad de reportes. A continuación se describen los reportes y los endpoints que la aplicación consume actualmente:
 
-1.  **Reporte Ruta (`DailyRouteReport`):**
+1.  **Datos Globales (Cargados al inicio):**
+    - **Contenido:** Lista de todos los conductores y vehículos.
+    - **Endpoints:** `GET /v1/accounts/drivers/`, `GET /v1/routes/vehicles/`
+
+2.  **Reporte Ruta (`DailyRouteReport`):**
     - **Contenido:** Rutas planificadas por conductor, secuencia de visitas, horarios planificados vs. horarios reales.
-    - **Fuentes de Datos:** `Visits`, `Routes`, `Plans`, `Users`.
+    - **Endpoints:** `GET /v1/plans/{date}/vehicles/`, `GET /v1/routes/routes/{id}/`
 
-2.  **Rendimiento de Vehículos (`VehiclePerformanceReport`):**
+3.  **Rendimiento de Vehículos (`VehiclePerformanceReport`):**
     - **Contenido:** Distancia total recorrida, número de visitas completadas, carga total transportada por vehículo.
-    - **Fuentes de Datos:** `Vehicles`, `Routes`, `Visits`, `GPS Data`.
+    - **Endpoints:** `GET /v1/routes/visits/` (para calcular el rendimiento en base a las visitas)
 
-3.  **Reporte Entregas a Tiempo (`OnTimeDeliveryReport`):**
+4.  **Reporte Entregas a Tiempo (`OnTimeDeliveryReport`):**
     - **Contenido:** Porcentaje de visitas completadas dentro de la ventana horaria planificada.
-    - **Fuentes de Datos:** `Visits`, `Routes`.
+    - **Endpoints:** `GET /v1/routes/visits/`
