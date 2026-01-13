@@ -167,13 +167,7 @@ function DailyRouteReport() {
             />
             <YAxis yAxisId="left" orientation="left" stroke={theme.palette.primary.main} axisLine={{ stroke: theme.palette.divider }} tick={{ fill: theme.palette.text.secondary }} domain={[0, dataMax => Math.round(dataMax * 1.1)]} />
             <YAxis yAxisId="right" orientation="right" stroke={theme.palette.secondary.main} axisLine={{ stroke: theme.palette.divider }} tick={{ fill: theme.palette.text.secondary }} domain={[0, dataMax => Math.round(dataMax * 1.1)]} />
-            <Tooltip 
-                contentStyle={{ 
-                    backgroundColor: theme.palette.background.paper, 
-                    borderColor: theme.palette.divider 
-                }}
-                labelStyle={{ color: theme.palette.text.primary }}
-            />
+            <Tooltip content={<CustomTooltip />} />
             <Legend verticalAlign="top" align="center" wrapperStyle={{ paddingBottom: '10px', color: theme.palette.text.primary }} />
             <Bar yAxisId="left" dataKey="Visitas" fill={theme.palette.primary.main}>
                 <LabelList dataKey="Visitas" position="top" style={{ fill: theme.palette.text.secondary }} formatter={(value) => value === 0 ? '' : value} />
@@ -258,5 +252,30 @@ function DailyRouteReport() {
     </Box>
   );
 }
+
+// Custom Recharts Tooltip component
+const CustomTooltip = ({ active, payload, label }) => {
+  const theme = useTheme(); // Use theme inside the custom component
+
+  if (active && payload && payload.length) {
+    return (
+      <Paper elevation={3} sx={{
+        padding: theme.spacing(1),
+        backgroundColor: theme.palette.background.paper,
+        border: `1px solid ${theme.palette.divider}`,
+        color: theme.palette.text.primary, // Ensure text color is primary
+      }}>
+        <Typography variant="body2" sx={{ fontWeight: 'bold' }}>{label}</Typography>
+        {payload.map((entry, index) => (
+          <Typography key={`item-${index}`} variant="caption" sx={{ color: entry.color || theme.palette.text.primary }}>
+            {`${entry.name}: ${entry.value === 0 || entry.value === null || entry.value === undefined ? "N/A" : entry.value}`}
+          </Typography>
+        ))}
+      </Paper>
+    );
+  }
+
+  return null;
+};
 
 export default DailyRouteReport;

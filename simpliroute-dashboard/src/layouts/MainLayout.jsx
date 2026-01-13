@@ -157,6 +157,9 @@ function MainLayout() {
                             '& .css-9tmyr9-MuiPickersInputBase-root-MuiPickersInput-root::before': {
                               borderBottom: 'none !important',
                             },
+                            '& .css-9tmyr9-MuiPickersInputBase-root-MuiPickersInput-root::after': {
+                              borderBottom: 'none !important',
+                            },
                         }}
                         slotProps={{
                             textField: {
