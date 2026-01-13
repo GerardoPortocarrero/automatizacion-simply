@@ -20,7 +20,6 @@ export const setApiToken = (tokenName) => {
   const token = apiKeys[tokenName];
   if (token) {
     api.defaults.headers['Authorization'] = `Token ${token}`;
-    console.log(`Switched API token to: ${tokenName}. New Authorization header: ${api.defaults.headers['Authorization']}`);
   } else {
     console.error(`API token name "${tokenName}" not found.`);
   }

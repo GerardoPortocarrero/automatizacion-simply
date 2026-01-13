@@ -24,7 +24,6 @@ function DailyRouteReport() {
         setLoading(true);
         setError(null);
         const apiUrl = `/v1/plans/${selectedDate}/vehicles/`;
-        console.log("DailyRouteReport: API Request Headers (Authorization):", api.defaults.headers['Authorization']);
         const response = await api.get(apiUrl);
         
         let simplifiedRoutes = [];

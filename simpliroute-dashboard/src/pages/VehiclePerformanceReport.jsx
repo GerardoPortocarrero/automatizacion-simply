@@ -20,7 +20,6 @@ function VehiclePerformanceReport() {
   useEffect(() => {
     const fetchVisitsData = async () => {
       try {
-        console.log("VehiclePerformanceReport: API Request Headers (Authorization):", api.defaults.headers['Authorization']);
         const response = await api.get('/v1/routes/visits/', {
           params: { planned_date: selectedDate }
         });
@@ -73,7 +72,6 @@ function VehiclePerformanceReport() {
     }));
   }, [vehicles, visits, fleetLoading, visitsLoading]);
 
-  // Added console.log for debugging purposes. Will be removed once the ReferenceError is resolved.
   const filteredPerformanceData = useMemo(() => {
     return performanceData.filter(vehicle =>
       vehicle.name.toLowerCase().includes(searchTerm.toLowerCase())
