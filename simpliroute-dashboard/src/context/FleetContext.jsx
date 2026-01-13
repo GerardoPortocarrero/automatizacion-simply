@@ -7,17 +7,28 @@ export function useFleet() {
   return useContext(FleetContext);
 }
 
+// Helper to get today's date in YYYY-MM-DD format
+const getToday = () => {
+  const today = new Date();
+  return today.toISOString().split('T')[0];
+};
+
 export function FleetProvider({ children }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [drivers, setDrivers] = useState([]);
   const [vehicles, setVehicles] = useState([]);
   const [activeApi, setActiveApi] = useState('PEDREGAL');
+  const [selectedDate, setSelectedDate] = useState(getToday()); // Add date state
 
   const switchApi = (apiName) => {
     setLoading(true); // Set loading state before switching
     setApiToken(apiName);
     setActiveApi(apiName);
+  };
+
+  const changeDate = (newDate) => {
+    setSelectedDate(newDate);
   };
 
   useEffect(() => {
@@ -78,6 +89,8 @@ export function FleetProvider({ children }) {
     error,
     activeApi,
     switchApi,
+    selectedDate, // Expose date
+    changeDate,   // Expose date changer
   };
 
   return <FleetContext.Provider value={value}>{children}</FleetContext.Provider>;

@@ -56,24 +56,27 @@ function OnTimeDeliveryReport() {
   };
 
   // Get driver and vehicle maps from the global context
-  const { driverMap, vehicleMap, loading: fleetLoading } = useFleet();
+  const { driverMap, vehicleMap, loading: fleetLoading, selectedDate, activeApi } = useFleet();
 
   useEffect(() => {
     const fetchVisitsData = async () => {
       setLoading(true);
       setError(null);
       try {
-        const response = await api.get('/v1/routes/visits/');
+        const response = await api.get('/v1/routes/visits/', {
+          params: { planned_date: selectedDate }
+        });
         setVisits(response.data.results || response.data || []);
       } catch (err) {
         console.error("Error fetching visits data:", err);
         setError("Failed to load visit data. Please try again later.");
+        setVisits([]);
       } finally {
         setLoading(false);
       }
     };
     fetchVisitsData();
-  }, []);
+  }, [selectedDate, activeApi]);
 
   const reportData = useMemo(() => {
     if (fleetLoading) {

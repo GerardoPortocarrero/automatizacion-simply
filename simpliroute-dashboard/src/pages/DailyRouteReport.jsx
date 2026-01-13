@@ -3,7 +3,8 @@ import { Box, Typography, CircularProgress, Table, TableBody, TableCell, TableCo
 import api from '../services/api';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LabelList } from 'recharts';
 import DetailsModal from '../components/DetailsModal';
-import { useTheme } from '@mui/material/styles'; // Import useTheme
+import { useTheme } from '@mui/material/styles';
+import { useFleet } from '../context/FleetContext'; // Import useFleet
 
 function DailyRouteReport() {
   const [loading, setLoading] = useState(true);
@@ -14,15 +15,16 @@ function DailyRouteReport() {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
 
-  const theme = useTheme(); // Use theme here
+  const theme = useTheme();
+  const { selectedDate, activeApi } = useFleet(); // Get selectedDate and activeApi from context
 
   useEffect(() => {
     const fetchDailyRoutes = async () => {
       try {
         setLoading(true);
         setError(null);
-        const today = new Date().toISOString().slice(0, 10);
-        const response = await api.get(`/v1/plans/${today}/vehicles/`);
+        const apiUrl = `/v1/plans/${selectedDate}/vehicles/`;
+        const response = await api.get(apiUrl);
         
         let simplifiedRoutes = [];
         if (response.data && Array.isArray(response.data)) {
@@ -82,14 +84,15 @@ function DailyRouteReport() {
 
       } catch (err) {
         console.error('Error fetching daily routes:', err);
-        setError('Failed to load daily routes.');
+        setError(`No se pudieron cargar las rutas para la fecha ${selectedDate}.`);
+        setRoutes([]); // Clear routes on error
       } finally {
         setLoading(false);
       }
     };
 
     fetchDailyRoutes();
-  }, []);
+  }, [selectedDate, activeApi]); // Re-run effect when selectedDate or activeApi changes
 
   const handleRowClick = (record) => {
     setSelectedRecord(record);
@@ -137,7 +140,7 @@ function DailyRouteReport() {
   if (routes.length === 0) {
     return (
         <Box sx={{ p: 3 }}>
-            <Typography>No se encontraron rutas para la fecha de hoy.</Typography>
+            <Typography>No se encontraron rutas para la fecha seleccionada.</Typography>
       </Box>
     );
   }

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Outlet, NavLink } from 'react-router-dom';
-import { Toolbar, Typography, Drawer, List, ListItemButton, ListItemIcon, ListItemText, Box, CssBaseline, IconButton, FormControl, InputLabel, Select, MenuItem, Divider } from '@mui/material';
+import { Toolbar, Typography, Drawer, List, ListItemButton, ListItemIcon, ListItemText, Box, CssBaseline, IconButton, FormControl, InputLabel, Select, MenuItem, Divider, TextField } from '@mui/material';
 import { styled, useTheme } from '@mui/material/styles';
 import { FaTachometerAlt, FaTruck, FaClock, FaSun, FaMoon, FaDatabase } from 'react-icons/fa';
 import logo from '/src/assets/logo.png';
@@ -42,10 +42,14 @@ const menuItems = [
 function MainLayout() {
   const theme = useTheme();
   const { mode, toggleTheme } = useThemeContext();
-  const { activeApi, switchApi } = useFleet();
+  const { activeApi, switchApi, selectedDate, changeDate } = useFleet();
 
   const handleApiChange = (event) => {
     switchApi(event.target.value);
+  };
+
+  const handleDateChange = (event) => {
+    changeDate(event.target.value);
   };
 
   return (
@@ -104,26 +108,47 @@ function MainLayout() {
             height: '64px', // Standard AppBar height for consistent spacing
           }}
         >
-            {/* API Selector (left) */}
-            <FormControl variant="standard" size="small" sx={{ minWidth: 120, mr: 2, mt: 1 }}>
-                <InputLabel id="api-select-label">API</InputLabel>
-                <Select
-                    labelId="api-select-label"
-                    id="api-select"
-                    value={activeApi}
-                    label="API"
-                    onChange={handleApiChange}
+            <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                {/* API Selector (left) */}
+                <FormControl variant="standard" size="small" sx={{ minWidth: 120, mr: 2 }}>
+                    <InputLabel id="api-select-label">API</InputLabel>
+                    <Select
+                        labelId="api-select-label"
+                        id="api-select"
+                        value={activeApi}
+                        label="API"
+                        onChange={handleApiChange}
+                        sx={{
+                            '.MuiInput-underline:before': { borderBottom: 'none !important' },
+                            '.MuiInput-underline:after': { borderBottom: 'none !important' },
+                            '.MuiInput-underline:hover:not(.Mui-disabled):before': { borderBottom: 'none !important' },
+                        }}
+                    >
+                        {Object.keys(apiKeys).map((key) => (
+                            <MenuItem key={key} value={key}>{key}</MenuItem>
+                        ))}
+                    </Select>
+                </FormControl>
+                
+                {/* Date Filter */}
+                <TextField
+                    id="date-filter"
+                    label="Fecha"
+                    type="date"
+                    value={selectedDate}
+                    onChange={handleDateChange}
+                    InputLabelProps={{
+                        shrink: true,
+                    }}
+                    variant="standard"
                     sx={{
+                        width: 170,
                         '.MuiInput-underline:before': { borderBottom: 'none !important' },
                         '.MuiInput-underline:after': { borderBottom: 'none !important' },
                         '.MuiInput-underline:hover:not(.Mui-disabled):before': { borderBottom: 'none !important' },
                     }}
-                >
-                    {Object.keys(apiKeys).map((key) => (
-                        <MenuItem key={key} value={key}>{key}</MenuItem>
-                    ))}
-                </Select>
-            </FormControl>
+                />
+            </Box>
             
             {/* Logo (centered) */}
             <Box sx={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)', display: 'flex', alignItems: 'center' }}>

@@ -7,7 +7,7 @@ import { useTheme } from '@mui/material/styles';
 import DetailsModal from '../components/DetailsModal';
 
 function VehiclePerformanceReport() {
-  const { vehicles, loading: fleetLoading } = useFleet();
+  const { vehicles, loading: fleetLoading, selectedDate, activeApi } = useFleet();
   const [visits, setVisits] = useState([]);
   const [visitsLoading, setVisitsLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -21,16 +21,20 @@ function VehiclePerformanceReport() {
     const fetchVisitsData = async () => {
       try {
         setVisitsLoading(true);
-        const response = await api.get('/v1/routes/visits/');
+        setError(null);
+        const response = await api.get('/v1/routes/visits/', {
+          params: { planned_date: selectedDate }
+        });
         setVisits(response.data.results || response.data || []);
       } catch (err) {
         setError('Failed to load visit data.');
+        setVisits([]);
       } finally {
         setVisitsLoading(false);
       }
     };
     fetchVisitsData();
-  }, []);
+  }, [selectedDate, activeApi]);
 
   const handleRowClick = (record) => {
     setSelectedRecord(record);
