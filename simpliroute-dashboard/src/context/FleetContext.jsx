@@ -33,7 +33,6 @@ export function FleetProvider({ children }) {
 
   useEffect(() => {
     const fetchFleetData = async () => {
-      console.log(`Fetching fleet data for API: ${activeApi}`);
       try {
         setLoading(true);
         // We use Promise.allSettled to ensure that even if one endpoint
