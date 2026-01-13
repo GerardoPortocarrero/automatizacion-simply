@@ -147,17 +147,17 @@ function MainLayout() {
                             maxWidth: 140,
                             // NEW: Target the specific generated class provided by the user
                             // This will likely have the highest specificity needed to override
-                            '& .css-y0y3uq-MuiPickersInputBase-root-MuiPickersInput-root::before': {
+                            '& .css-y0y3uq-MuiPickersInputBase-root-MuiPickersInput-root::before, .css-xtsgby::before': {
                               borderBottom: 'none !important',
                             },
                             // Also consider the ::after part if it's related to the active state of this specific class
-                            '& .css-y0y3uq-MuiPickersInputBase-root-MuiPickersInput-root::after': {
+                            '& .css-y0y3uq-MuiPickersInputBase-root-MuiPickersInput-root::after, .css-xtsgby::after': {
                               borderBottom: 'none !important',
                             },
-                            '& .css-9tmyr9-MuiPickersInputBase-root-MuiPickersInput-root::before': {
+                            '& .css-9tmyr9-MuiPickersInputBase-root-MuiPickersInput-root::before, & .css-1vc386d::before': {
                               borderBottom: 'none !important',
                             },
-                            '& .css-9tmyr9-MuiPickersInputBase-root-MuiPickersInput-root::after': {
+                            '& .css-9tmyr9-MuiPickersInputBase-root-MuiPickersInput-root::after, & .css-1vc386d::after': {
                               borderBottom: 'none !important',
                             },
                         }}
