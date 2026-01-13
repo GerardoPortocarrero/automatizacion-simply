@@ -63,6 +63,7 @@ function OnTimeDeliveryReport() {
       setLoading(true);
       setError(null);
       try {
+        console.log("OnTimeDeliveryReport: API Request Headers (Authorization):", api.defaults.headers['Authorization']);
         const response = await api.get('/v1/routes/visits/', {
           params: { planned_date: selectedDate }
         });
