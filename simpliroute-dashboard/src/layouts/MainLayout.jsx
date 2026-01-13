@@ -142,7 +142,7 @@ function MainLayout() {
                         value={dayjs(selectedDate)} // Convert string to Dayjs object for DatePicker
                         onChange={handleDateChange}
                         sx={{ // Apply sx directly here for higher specificity
-                            width: 170,
+                            maxWidth: 140,
                             // NEW: Target the specific generated class provided by the user
                             // This will likely have the highest specificity needed to override
                             '& .css-y0y3uq-MuiPickersInputBase-root-MuiPickersInput-root::before': {
