@@ -24,6 +24,15 @@ Subir proyecto a hosting
 >_ npm run build
 >_ firebase deploy --only hosting
 
+Agregar cuenta:
+>_ firebase login:add
+
+Ver cuentas registradas:
+>_ firebase login:list
+
+Cambiar de cuenta:
+>_ firebase login:use correo-b@ejemplo.com
+
 .-------------.
 | GESTION GIT |
 '-------------'
