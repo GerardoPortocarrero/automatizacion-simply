@@ -19,6 +19,7 @@ function VehiclePerformanceReport() {
 
   useEffect(() => {
     const fetchVisitsData = async () => {
+      setVisitsLoading(true);
       try {
         const response = await api.get('/v1/routes/visits/', {
           params: { planned_date: selectedDate }
