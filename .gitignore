@@ -231,3 +231,8 @@ dist-ssr
 *.sln
 *.sw?
 DISEÑO Y ESTILOS.txt
+
+# Firebase Emulators
+/firebase-*.zip
+/.firebase/
+/emulator-ui/
