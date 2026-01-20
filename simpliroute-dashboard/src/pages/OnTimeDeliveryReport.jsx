@@ -220,7 +220,7 @@ function OnTimeDeliveryReport() {
       </Paper>
       
       {/* Charts Section */}
-      <Box display="flex" flexDirection={{ xs: 'column', md: 'row' }} gap={2} mb={2} sx={{ flex: '0 1 40%' }}>
+      <Box display="flex" flexDirection={{ xs: 'column', md: 'row' }} gap={2} sx={{ flex: '0 1 40%' }}>
         <Paper elevation={3} sx={{ flex: '0 1 30%', backgroundColor: 'transparent', backgroundImage: 'none' }}>
           <ResponsiveContainer width="100%" height="100%">
             <PieChart margin={{ top: 20, bottom: 20, left: 20, right: 20 }}>
@@ -274,7 +274,7 @@ function OnTimeDeliveryReport() {
       {/* Table Section */}
       <Box sx={{ flex: '1 1 50%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
         {/* Filter and Search Section */}
-        <Box sx={{ display: 'flex', gap: 2, mb: 2, flexShrink: 0 }}>
+        <Box sx={{ display: 'flex', gap: 2, mb: 2, flexShrink: 0, paddingTop: 2 }}>
             <TextField
                 label="Buscar por Cliente, Dirección, Conductor o Vehículo"
                 variant="outlined"
