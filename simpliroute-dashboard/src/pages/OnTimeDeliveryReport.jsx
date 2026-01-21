@@ -2,6 +2,7 @@ import React, { useEffect, useState, useMemo } from "react";
 import {
   Alert,
   Box,
+  Button,
   CircularProgress,
   Link,
   Paper,
@@ -32,6 +33,7 @@ import {
   Legend,
   LabelList,
 } from "recharts";
+import { FaFileCsv } from "react-icons/fa";
 import api from "../services/api";
 import { useFleet } from "../context/FleetContext";
 import DetailsModal from '../components/DetailsModal';
@@ -185,6 +187,62 @@ function OnTimeDeliveryReport() {
     setSelectedRecord(null); // Clear selected record on close
   };
 
+  const handleDownloadCsv = () => {
+    if (!filteredDetails.length) {
+      return;
+    }
+
+    const escapeCsvCell = (cell) => {
+      if (cell === null || cell === undefined) {
+        return '';
+      }
+      let cellStr = String(cell);
+      // Sanitize the string by removing carriage returns that might be part of CRLF
+      // and just rely on escaping the LF (\n)
+      cellStr = cellStr.replace(/\r/g, '');
+
+      // If the cell contains a comma, a semicolon, a double quote, or a newline, wrap it in double quotes.
+      if (cellStr.includes(',') || cellStr.includes(';') || cellStr.includes('"') || cellStr.includes('\n')) {
+        // Escape existing double quotes by doubling them
+        return `"${cellStr.replace(/"/g, '""')}"`;
+      }
+      return cellStr;
+    };
+
+    const headers = ['N°', 'Cliente', 'Dirección', 'Conductor', 'Vehículo', 'Carga', 'Estado', 'Hora Checkout'];
+    const csvRows = [headers.join(',')];
+
+    filteredDetails.forEach((detail, index) => {
+      const row = [
+        index + 1,
+        detail.title,
+        detail.address,
+        detail.driverName,
+        detail.vehiclePlate,
+        detail.load,
+        detail.status,
+        detail.checkout_time,
+      ];
+      csvRows.push(row.map(escapeCsvCell).join(','));
+    });
+
+    let csvString = csvRows.join('\n');
+    // Prepend the separator definition for Excel, right after the BOM
+    csvString = 'sep=,\n' + csvString;
+
+    const blob = new Blob([`\uFEFF${csvString}`], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    
+    link.setAttribute('href', url);
+    link.setAttribute('download', `reporte_entregas_${selectedDate}.csv`);
+    link.style.visibility = 'hidden';
+    
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   if (loading || fleetLoading) {
     return (
       <Box display="flex" justifyContent="center" alignItems="center" sx={{ width: '100%', height: '100%' }}>
@@ -274,7 +332,7 @@ function OnTimeDeliveryReport() {
       {/* Table Section */}
       <Box sx={{ flex: '1 1 50%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
         {/* Filter and Search Section */}
-        <Box sx={{ display: 'flex', gap: 2, mb: 2, flexShrink: 0, paddingTop: 2 }}>
+        <Box sx={{ display: 'flex', alignItems: 'stretch', gap: 2, mb: 2, flexShrink: 0, paddingTop: 2 }}>
             <TextField
                 label="Buscar por Cliente, Dirección, Conductor o Vehículo"
                 variant="outlined"
@@ -295,6 +353,20 @@ function OnTimeDeliveryReport() {
                     ))}
                 </Select>
             </FormControl>
+            <Button
+              variant="contained"
+              startIcon={<FaFileCsv />}
+              onClick={handleDownloadCsv}
+              sx={{
+                backgroundColor: theme.palette.primary.main,
+                color: theme.palette.primary.contrastText,
+                '&:hover': {
+                  backgroundColor: theme.palette.primary.dark,
+                },
+              }}
+            >
+              CSV
+            </Button>
         </Box>
 
         <TableContainer component={Paper} elevation={3} sx={{ flexGrow: 1, overflow: 'auto', backgroundColor: 'transparent', backgroundImage: 'none' }}>
