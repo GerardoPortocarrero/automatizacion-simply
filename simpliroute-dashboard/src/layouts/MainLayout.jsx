@@ -52,9 +52,7 @@ const Content = styled(Box)(({ theme }) => ({
   display: 'flex',
   flexDirection: 'column',
   height: '100vh',
-  [theme.breakpoints.down('sm')]: {
-    height: 'calc(100vh - 56px)', // Adjust for BottomNavigation
-  },
+  overflow: 'hidden',
 }));
 
 const menuItems = [
@@ -67,6 +65,7 @@ const menuItems = [
 function MainLayout() {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+  const isExtraSmall = useMediaQuery('(max-width:350px)');
   const { mode, toggleTheme } = useThemeContext();
   const { activeApi, switchApi, selectedDate, changeDate } = useFleet();
   const location = useLocation();
@@ -128,21 +127,29 @@ function MainLayout() {
       )}
 
       <Content component="main">
+        {/* Header Section */}
         <Box
           sx={{
             display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            position: 'relative',
-            paddingY: 1,
-            paddingX: isMobile ? 1 : 2,
+            flexDirection: 'column',
             borderBottom: `1px solid ${theme.palette.divider}`,
-            height: '64px',
+            backgroundColor: theme.palette.background.paper,
             flexShrink: 0,
+            zIndex: 1100,
           }}
         >
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: isMobile ? 1 : 2 }}>
-                <FormControl variant="standard" size="small" sx={{ minWidth: isMobile ? 80 : 120 }}>
+          {/* Top Row: Logo & Theme */}
+          <Box sx={{ 
+            display: 'flex', 
+            alignItems: 'center', 
+            justifyContent: 'space-between',
+            px: 2,
+            height: isMobile ? '50px' : '64px',
+            position: 'relative'
+          }}>
+            {!isMobile ? (
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                <FormControl variant="standard" size="small" sx={{ minWidth: 120 }}>
                     <InputLabel id="api-select-label">API</InputLabel>
                     <Select
                         labelId="api-select-label"
@@ -151,7 +158,6 @@ function MainLayout() {
                         label="API"
                         onChange={handleApiChange}
                         sx={{
-                            fontSize: isMobile ? '0.875rem' : '1rem',
                             '.MuiInput-underline:before, .MuiInput-underline:after, .MuiInput-underline:hover:not(.Mui-disabled):before': { borderBottom: 'none !important' },
                         }}
                     >
@@ -167,7 +173,7 @@ function MainLayout() {
                         value={dayjs(selectedDate)}
                         onChange={handleDateChange}
                         sx={{ 
-                            maxWidth: isMobile ? 110 : 140,
+                            maxWidth: 140,
                             '& .MuiInputBase-root::before, & .MuiInputBase-root::after': {
                               borderBottom: 'none !important',
                             },
@@ -177,30 +183,122 @@ function MainLayout() {
                                 variant: 'standard',
                                 size: 'small',
                                 InputLabelProps: { shrink: true },
-                                inputProps: { style: { fontSize: isMobile ? '0.875rem' : '1rem' } },
                                 readOnly: true,
                             },
                         }}
                     />
                 </LocalizationProvider>
-            </Box>
-            
+              </Box>
+            ) : (
+              <Typography variant="subtitle2" sx={{ fontWeight: 'bold', letterSpacing: 1, color: theme.palette.primary.main }}>
+                SIMPLI
+              </Typography>
+            )}
+
+            {/* Logo - Centered on desktop and mobile */}
             <Box sx={{ 
               position: 'absolute', 
               left: '50%', 
               transform: 'translateX(-50%)', 
-              display: isMobile && activeApi.length > 8 ? 'none' : 'flex', // Hide logo if too crowded
+              display: 'flex', 
               alignItems: 'center' 
             }}>
-                <img src={logo} alt="Logo" style={{ height: isMobile ? '30px' : '40px' }} />
+                <img src={logo} alt="Logo" style={{ height: isMobile ? '24px' : '40px' }} />
             </Box>
 
-            <IconButton onClick={toggleTheme} color="inherit">
+            <IconButton onClick={toggleTheme} color="inherit" size={isMobile ? "small" : "medium"}>
                 {mode === 'dark' ? <FaSun /> : <FaMoon />}
             </IconButton>
+          </Box>
+
+          {/* Mobile Filter Row */}
+          {isMobile && (
+            <Box sx={{ 
+              px: 2, 
+              pb: 1.5,
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: 1.5,
+              borderBottom: `1px solid ${theme.palette.divider}`,
+            }}>
+              {/* API Container */}
+              <Box sx={{ 
+                flex: 1,
+                display: 'flex', 
+                alignItems: 'center', 
+                border: `1px solid ${theme.palette.divider}`,
+                borderRadius: 0,
+                height: '36px',
+                backgroundColor: theme.palette.background.default,
+                px: 1
+              }}>
+                <FormControl variant="standard" size="small" fullWidth>
+                    <Select
+                        value={activeApi}
+                        onChange={handleApiChange}
+                        sx={{
+                            fontSize: '0.75rem',
+                            fontWeight: 'bold',
+                            '.MuiInput-underline:before, .MuiInput-underline:after': { borderBottom: 'none !important' },
+                        }}
+                    >
+                        {Object.keys(apiKeys).map((key) => (
+                            <MenuItem key={key} value={key} sx={{ fontSize: '0.75rem' }}>{key}</MenuItem>
+                        ))}
+                    </Select>
+                </FormControl>
+              </Box>
+
+              {/* Date Container */}
+              <Box sx={{ 
+                flex: 1,
+                display: 'flex', 
+                alignItems: 'center', 
+                border: `1px solid ${theme.palette.divider}`,
+                borderRadius: 0,
+                height: '36px',
+                backgroundColor: theme.palette.background.default,
+                px: 1
+              }}>
+                <LocalizationProvider dateAdapter={AdapterDayjs}>
+                    <DatePicker
+                        value={dayjs(selectedDate)}
+                        onChange={handleDateChange}
+                        sx={{ 
+                            width: '100%',
+                            '& .MuiInputBase-root::before, & .MuiInputBase-root::after': {
+                              borderBottom: 'none !important',
+                            },
+                        }}
+                        slotProps={{
+                            textField: {
+                                variant: 'standard',
+                                size: 'small',
+                                inputProps: { 
+                                  style: { 
+                                    fontSize: '0.75rem', 
+                                    fontWeight: 'bold',
+                                    textAlign: 'center',
+                                    padding: 0
+                                  } 
+                                },
+                                readOnly: true,
+                            },
+                        }}
+                    />
+                </LocalizationProvider>
+              </Box>
+            </Box>
+          )}
         </Box>
 
-        <Box sx={{ flexGrow: 1, overflow: 'auto', p: isMobile ? 1 : 0 }}>
+        <Box sx={{ 
+          flexGrow: 1, 
+          overflow: 'auto', 
+          p: isMobile ? 1 : 0,
+          mb: isMobile ? '56px' : 0 // Margin for bottom nav
+        }}>
             <Outlet />
         </Box>
 
