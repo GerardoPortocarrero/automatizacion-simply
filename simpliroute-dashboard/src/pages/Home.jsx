@@ -141,13 +141,15 @@ function Home() {
         </Typography>
         <Box sx={{ color: color, fontSize: '1rem', flexShrink: 0 }}>{icon}</Box>
       </Box>
-      <Box sx={{ my: 0.5 }}>
+      <Box sx={{ my: 0.5, display: 'flex', alignItems: 'baseline', gap: 1 }}>
         <Typography variant="h4" sx={{ fontWeight: 800, overflow: 'hidden', textOverflow: 'ellipsis' }}>
           {subValue !== null ? `${subValue}%` : load}
         </Typography>
-        <Typography variant="caption" color="textSecondary">
-          {subValue !== null ? 'Tasa' : 'Kg / Unid.'}
-        </Typography>
+        {subValue === null && (
+          <Typography variant="body2" color="textSecondary" sx={{ fontWeight: 700, opacity: 0.7 }}>
+            CF
+          </Typography>
+        )}
       </Box>
       {clients !== undefined && (
         <Typography variant="caption" color="textSecondary" sx={{ mt: 1, display: 'block' }}>
@@ -200,10 +202,6 @@ function Home() {
 
         {/* Speedometer Section for REJECTIONS */}
         <Box sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-          <Typography variant="h6" sx={{ fontWeight: 700, color: theme.palette.text.secondary, mb: 1, textTransform: 'uppercase', letterSpacing: 2 }}>
-            TASA DE RECHAZO ACTUAL
-          </Typography>
-          
           <Box sx={{ width: '100%', height: '100%', maxWidth: '600px', maxHeight: '350px', position: 'relative' }}>
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
