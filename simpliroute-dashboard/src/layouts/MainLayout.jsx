@@ -20,7 +20,7 @@ import {
   useMediaQuery 
 } from '@mui/material';
 import { styled, useTheme } from '@mui/material/styles';
-import { FaTachometerAlt, FaTruck, FaClock, FaSun, FaMoon, FaDatabase } from 'react-icons/fa';
+import { FaHome, FaTachometerAlt, FaTruck, FaClock, FaSun, FaMoon, FaDatabase } from 'react-icons/fa';
 import logo from '/src/assets/logo.png';
 import { useThemeContext } from '../context/ThemeContext';
 import { useFleet } from '../context/FleetContext';
@@ -56,6 +56,7 @@ const Content = styled(Box)(({ theme }) => ({
 }));
 
 const menuItems = [
+  { text: 'Inicio', shortText: 'Inicio', path: '/', icon: <FaHome /> },
   { text: 'Ruta', shortText: 'Ruta', path: '/avance-por-ruta', icon: <FaTachometerAlt /> },
   { text: 'Entregas', shortText: 'Entregas', path: '/avance-por-cliente', icon: <FaClock /> },
   { text: 'Capacidad', shortText: 'Capacidad', path: '/capacidad-por-camion', icon: <FaTruck /> },
@@ -305,7 +306,10 @@ function MainLayout() {
         {isMobile && (
           <BottomNavigation
             showLabels
-            value={menuItems.findIndex(item => location.pathname === item.path || (location.pathname === '/' && item.path === '/avance-por-ruta'))}
+            value={menuItems.findIndex(item => {
+              if (item.path === '/') return location.pathname === '/';
+              return location.pathname.startsWith(item.path);
+            })}
             onChange={(event, newValue) => {
               navigate(menuItems[newValue].path);
             }}
