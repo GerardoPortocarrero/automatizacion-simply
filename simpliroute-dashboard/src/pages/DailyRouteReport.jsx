@@ -234,10 +234,10 @@ function DailyRouteReport() {
             <Tooltip content={<CustomTooltip />} />
             <Legend verticalAlign="top" align="center" wrapperStyle={{ paddingBottom: '10px', fontSize: '0.8rem' }} />
             <Bar yAxisId="left" dataKey="Visitas" fill={theme.palette.primary.main}>
-                {!isMobile && <LabelList dataKey="Visitas" position="top" style={{ fill: theme.palette.text.secondary }} />}
+                <LabelList dataKey="Visitas" position="top" style={{ fill: theme.palette.text.primary, fontSize: '0.75rem', fontWeight: 'bold' }} />
             </Bar>
             <Bar yAxisId="right" dataKey="Distancia (km)" fill={theme.palette.secondary.main}>
-                {!isMobile && <LabelList dataKey="Distancia (km)" position="top" style={{ fill: theme.palette.text.secondary }} />}
+                <LabelList dataKey="Distancia (km)" position="top" style={{ fill: theme.palette.text.primary, fontSize: '0.75rem', fontWeight: 'bold' }} />
             </Bar>
           </BarChart>
         </ResponsiveContainer>

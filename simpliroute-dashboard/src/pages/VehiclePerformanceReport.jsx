@@ -155,9 +155,15 @@ function VehiclePerformanceReport() {
               <YAxis style={{ fontSize: '0.75rem' }} />
               <Tooltip content={<CustomTooltip />} />
               <Legend verticalAlign="top" wrapperStyle={{ fontSize: '0.75rem' }} />
-              <Bar dataKey="Capacidad" fill={theme.palette.primary.main} />
-              <Bar dataKey="CF" fill="#28a745" />
-              <Bar dataKey="PESO" fill="#ffc107" />
+              <Bar dataKey="Capacidad" fill={theme.palette.primary.main}>
+                <LabelList dataKey="Capacidad" position="top" style={{ fill: theme.palette.text.primary, fontSize: '0.7rem', fontWeight: 'bold' }} />
+              </Bar>
+              <Bar dataKey="CF" fill="#28a745">
+                <LabelList dataKey="CF" position="top" style={{ fill: theme.palette.text.primary, fontSize: '0.7rem', fontWeight: 'bold' }} />
+              </Bar>
+              <Bar dataKey="PESO" fill="#ffc107">
+                <LabelList dataKey="PESO" position="top" style={{ fill: theme.palette.text.primary, fontSize: '0.7rem', fontWeight: 'bold' }} />
+              </Bar>
             </BarChart>
           </ResponsiveContainer>
         </Paper>

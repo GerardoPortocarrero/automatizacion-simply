@@ -270,9 +270,15 @@ function OnTimeDeliveryReport() {
               <YAxis type="category" dataKey="driver" width={isMobile ? 80 : 150} style={{ fontSize: '0.75rem' }} />
               <Tooltip content={<CustomTooltip />} />
               <Legend verticalAlign="top" wrapperStyle={{ fontSize: '0.75rem' }} />
-              <Bar dataKey="Satisfactorio" stackId="a" fill={STATUS_COLORS['Satisfactorio']} />
-              <Bar dataKey="Pendiente" stackId="a" fill={STATUS_COLORS['Pendiente']} />
-              <Bar dataKey="Fallida" stackId="a" fill={STATUS_COLORS['Fallida']} />
+              <Bar dataKey="Satisfactorio" stackId="a" fill={STATUS_COLORS['Satisfactorio']}>
+                <LabelList dataKey="Satisfactorio" position="center" style={{ fill: '#fff', fontSize: '0.7rem', fontWeight: 'bold' }} />
+              </Bar>
+              <Bar dataKey="Pendiente" stackId="a" fill={STATUS_COLORS['Pendiente']}>
+                <LabelList dataKey="Pendiente" position="center" style={{ fill: '#fff', fontSize: '0.7rem', fontWeight: 'bold' }} />
+              </Bar>
+              <Bar dataKey="Fallida" stackId="a" fill={STATUS_COLORS['Fallida']}>
+                <LabelList dataKey="Fallida" position="center" style={{ fill: '#fff', fontSize: '0.7rem', fontWeight: 'bold' }} />
+              </Bar>
             </BarChart>
           </ResponsiveContainer>
         </Paper>
