@@ -20,6 +20,7 @@ import {
   InputLabel,
   Card,
   CardContent,
+  Grid,
   useMediaQuery,
   IconButton,
   Divider,
@@ -223,17 +224,34 @@ function OnTimeDeliveryReport() {
 
   return (
     <Box sx={{ p: isMobile ? 1 : 2, height: '100%', display: 'flex', flexDirection: 'column', gap: 2 }}>
-      {/* Summary Stats */}
-      <Paper elevation={3} sx={{ p: 1, display: 'flex', justifyContent: 'space-around', backgroundColor: 'transparent', backgroundImage: 'none', flexShrink: 0 }}>
-        <Box textAlign="center"><Typography variant="caption" color="textSecondary">Total</Typography><Typography variant="subtitle1" fontWeight="bold">{reportData.totalVisits}</Typography></Box>
-        <Box textAlign="center"><Typography variant="caption" color="success.main">OK</Typography><Typography variant="subtitle1" fontWeight="bold" color="success.main">{reportData.satisfactoryVisits}</Typography></Box>
-        <Box textAlign="center"><Typography variant="caption" color="warning.main">Pnd</Typography><Typography variant="subtitle1" fontWeight="bold" color="warning.main">{reportData.pendingVisits}</Typography></Box>
-        <Box textAlign="center"><Typography variant="caption" color="error.main">Fail</Typography><Typography variant="subtitle1" fontWeight="bold" color="error.main">{reportData.failedVisits}</Typography></Box>
-      </Paper>
+      {/* Summary Stats - Professional Rectangular Style */}
+      <Box sx={{ 
+        display: 'grid', 
+        gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(4, 1fr)',
+        gap: 2,
+        flexShrink: 0 
+      }}>
+        <Paper elevation={0} sx={{ p: 2, border: `1px solid ${theme.palette.divider}`, borderRadius: 0, borderTop: `4px solid ${theme.palette.primary.main}`, backgroundColor: 'transparent', backgroundImage: 'none' }}>
+          <Typography variant="caption" sx={{ fontWeight: 800, color: theme.palette.primary.main, textTransform: 'uppercase' }}>Total Visitas</Typography>
+          <Typography variant="h4" sx={{ fontWeight: 900, mt: 0.5 }}>{reportData.totalVisits}</Typography>
+        </Paper>
+        <Paper elevation={0} sx={{ p: 2, border: `1px solid ${theme.palette.divider}`, borderRadius: 0, borderTop: `4px solid ${theme.palette.success.main}`, backgroundColor: 'transparent', backgroundImage: 'none' }}>
+          <Typography variant="caption" sx={{ fontWeight: 800, color: theme.palette.success.main, textTransform: 'uppercase' }}>Satisfactorio</Typography>
+          <Typography variant="h4" sx={{ fontWeight: 900, mt: 0.5 }}>{reportData.satisfactoryVisits}</Typography>
+        </Paper>
+        <Paper elevation={0} sx={{ p: 2, border: `1px solid ${theme.palette.divider}`, borderRadius: 0, borderTop: `4px solid ${theme.palette.warning.main}`, backgroundColor: 'transparent', backgroundImage: 'none' }}>
+          <Typography variant="caption" sx={{ fontWeight: 800, color: theme.palette.warning.main, textTransform: 'uppercase' }}>Pendiente</Typography>
+          <Typography variant="h4" sx={{ fontWeight: 900, mt: 0.5 }}>{reportData.pendingVisits}</Typography>
+        </Paper>
+        <Paper elevation={0} sx={{ p: 2, border: `1px solid ${theme.palette.divider}`, borderRadius: 0, borderTop: `4px solid ${theme.palette.error.main}`, backgroundColor: 'transparent', backgroundImage: 'none' }}>
+          <Typography variant="caption" sx={{ fontWeight: 800, color: theme.palette.error.main, textTransform: 'uppercase' }}>Fallida</Typography>
+          <Typography variant="h4" sx={{ fontWeight: 900, mt: 0.5 }}>{reportData.failedVisits}</Typography>
+        </Paper>
+      </Box>
       
       {/* Charts Section */}
       <Box display="flex" flexDirection={isMobile ? 'column' : 'row'} gap={2} sx={{ flexShrink: 0, minHeight: isMobile ? 'auto' : '40%' }}>
-        <Paper elevation={3} sx={{ flex: isMobile ? '0 0 40vh' : '0 1 30%', p: 1, backgroundColor: 'transparent', backgroundImage: 'none' }}>
+        <Paper elevation={3} sx={{ flex: isMobile ? '0 0 40vh' : '0 1 30%', p: 1, backgroundColor: 'transparent', backgroundImage: 'none', borderRadius: 0 }}>
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
               <Pie data={pieChartData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={isMobile ? "70%" : "80%"} label={({ percent }) => `${(percent * 100).toFixed(0)}%`}>
@@ -244,7 +262,7 @@ function OnTimeDeliveryReport() {
             </PieChart>
           </ResponsiveContainer>
         </Paper>
-        <Paper elevation={3} sx={{ flex: isMobile ? '0 0 50vh' : '0 1 70%', p: 1, backgroundColor: 'transparent', backgroundImage: 'none' }}>
+        <Paper elevation={3} sx={{ flex: isMobile ? '0 0 50vh' : '0 1 70%', p: 1, backgroundColor: 'transparent', backgroundImage: 'none', borderRadius: 0 }}>
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={reportData.driverPerformance} layout="vertical" margin={{ left: isMobile ? 20 : 50, right: 20 }}>
               <CartesianGrid strokeDasharray="3 3" />
@@ -264,7 +282,7 @@ function OnTimeDeliveryReport() {
         <>
           <DataFilters />
           <Box sx={{ flexGrow: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-            <TableContainer component={Paper} elevation={3} sx={{ flexGrow: 1, overflow: 'auto', backgroundColor: 'transparent', backgroundImage: 'none' }}>
+            <TableContainer component={Paper} elevation={3} sx={{ flexGrow: 1, overflow: 'auto', backgroundColor: 'transparent', backgroundImage: 'none', borderRadius: 0 }}>
               <Table stickyHeader>
                 <TableHead>
                   <TableRow>
@@ -312,7 +330,8 @@ function OnTimeDeliveryReport() {
               backgroundColor: theme.palette.background.paper, 
               borderBottom: `1px solid ${theme.palette.divider}`,
               p: 2,
-              flexShrink: 0
+              flexShrink: 0,
+              borderRadius: 0
             }}>
               <Typography variant="h6" fontWeight="bold">Entregas Detalladas</Typography>
               <Box sx={{ mt: 2 }}>
@@ -323,7 +342,7 @@ function OnTimeDeliveryReport() {
             <DialogContent sx={{ p: 2, backgroundColor: theme.palette.background.default }}>
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, width: '100%', pt: 1 }}>
                 {filteredDetails.map((detail) => (
-                  <Card key={detail.id} elevation={2} onClick={() => handleRowClick(detail)} sx={{ width: '100%', cursor: 'pointer' }}>
+                  <Card key={detail.id} elevation={2} onClick={() => handleRowClick(detail)} sx={{ width: '100%', cursor: 'pointer', borderRadius: 0 }}>
                     <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
                       <Box display="flex" justifyContent="space-between" mb={0.5}>
                         <Typography variant="subtitle2" fontWeight="bold" noWrap sx={{ maxWidth: '70%' }}>{detail.title}</Typography>
@@ -352,9 +371,10 @@ function OnTimeDeliveryReport() {
               backgroundColor: theme.palette.background.paper, 
               borderTop: `1px solid ${theme.palette.divider}`,
               p: 2,
-              flexShrink: 0
+              flexShrink: 0,
+              borderRadius: 0
             }}>
-              <Button onClick={() => setOpenDataDialog(false)} color="primary" variant="contained" fullWidth>
+              <Button onClick={() => setOpenDataDialog(false)} color="primary" variant="contained" fullWidth sx={{ borderRadius: 0 }}>
                 Cerrar
               </Button>
             </DialogActions>
@@ -371,7 +391,7 @@ const CustomTooltip = ({ active, payload, label }) => {
   const theme = useTheme();
   if (active && payload && payload.length) {
     return (
-      <Paper elevation={3} sx={{ p: 1, backgroundColor: theme.palette.background.paper, border: `1px solid ${theme.palette.divider}` }}>
+      <Paper elevation={3} sx={{ p: 1, backgroundColor: theme.palette.background.paper, border: `1px solid ${theme.palette.divider}`, borderRadius: 0 }}>
         <Typography variant="body2" fontWeight="bold">{label}</Typography>
         {payload.map((entry, index) => (
           <Typography key={index} variant="caption" display="block" sx={{ color: entry.color }}>
