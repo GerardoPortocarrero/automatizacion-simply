@@ -170,16 +170,14 @@ function Home() {
       {/* KPI GRID - STRETCHES TO FULL WIDTH */}
       <Box sx={{ 
         display: 'grid', 
-        gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(5, 1fr)',
+        gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(4, 1fr)',
         gap: 2,
         flexShrink: 0
       }}>
-        {/* On mobile, Tasa Rechazo will be 5th item, let's make it span 2 columns to be rectangular too */}
-        <Box sx={{ gridColumn: isMobile ? 'span 1' : 'auto' }}><StatCard title="Avance" load={stats.progress.load} clients={stats.progress.clients} icon={<FaCheckCircle />} color={theme.palette.success.main} /></Box>
-        <Box sx={{ gridColumn: isMobile ? 'span 1' : 'auto' }}><StatCard title="Programado" load={stats.total.load} clients={stats.total.clients} icon={<FaTruckLoading />} color={theme.palette.primary.main} /></Box>
-        <Box sx={{ gridColumn: isMobile ? 'span 1' : 'auto' }}><StatCard title="Pendiente" load={stats.pending.load} clients={stats.pending.clients} icon={<FaClock />} color={theme.palette.warning.main} /></Box>
-        <Box sx={{ gridColumn: isMobile ? 'span 1' : 'auto' }}><StatCard title="Rechazo" load={stats.rejected.load} clients={stats.rejected.clients} icon={<FaTimesCircle />} color={theme.palette.error.main} /></Box>
-        <Box sx={{ gridColumn: isMobile ? 'span 2' : 'auto' }}><StatCard title="Tasa Rechazo" subValue={stats.rejectionPerc} icon={<FaPercentage />} color={theme.palette.error.dark} /></Box>
+        <Box><StatCard title="Programado" load={stats.total.load} clients={stats.total.clients} icon={<FaTruckLoading />} color={theme.palette.primary.main} /></Box>
+        <Box><StatCard title="Avance" load={stats.progress.load} clients={stats.progress.clients} icon={<FaCheckCircle />} color={theme.palette.success.main} /></Box>
+        <Box><StatCard title="Pendiente" load={stats.pending.load} clients={stats.pending.clients} icon={<FaClock />} color={theme.palette.warning.main} /></Box>
+        <Box><StatCard title="Rechazo" load={stats.rejected.load} clients={stats.rejected.clients} icon={<FaTimesCircle />} color={theme.palette.error.main} /></Box>
       </Box>
 
       {/* ANALYSIS UNIT - STRETCHES TO FILL REMAINING SPACE */}
