@@ -50,15 +50,19 @@ import api from "../services/api";
 import { useFleet } from "../context/FleetContext";
 import DetailsModal from '../components/DetailsModal';
 import { useTheme } from '@mui/material/styles';
+import axios from 'axios';
 
 const Transition = forwardRef(function Transition(props, ref) {
   return <Slide direction="up" ref={ref} {...props} />;
 });
 
+const geoCache = new Map();
+
 function OnTimeDeliveryReport() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [visits, setVisits] = useState([]);
+  const [geocodedData, setGeocodedData] = useState({});
   const [openModal, setOpenModal] = useState(false);
   const [openDataDialog, setOpenDataDialog] = useState(false);
   const [selectedRecord, setSelectedRecord] = useState(null);
@@ -84,7 +88,9 @@ function OnTimeDeliveryReport() {
         const response = await api.get('/v1/routes/visits/', {
           params: { planned_date: selectedDate }
         });
-        setVisits(response.data.results || response.data || []);
+        const results = response.data.results || response.data || [];
+        setVisits(results);
+        processGeocoding(results);
       } catch (err) {
         console.error("Error fetching visits data:", err);
         setError("Failed to load visit data.");
@@ -95,6 +101,37 @@ function OnTimeDeliveryReport() {
     };
     fetchVisitsData();
   }, [selectedDate, activeApi]);
+
+  const processGeocoding = async (visitList) => {
+    const needed = visitList.filter(v => 
+      v.latitude && v.longitude && !geoCache.has(`${v.latitude},${v.longitude}`)
+    );
+
+    for (let i = 0; i < needed.length; i++) {
+        const v = needed[i];
+        const key = `${v.latitude},${v.longitude}`;
+        try {
+            const response = await axios.get(`https://nominatim.openstreetmap.org/reverse`, {
+                params: {
+                    lat: v.latitude,
+                    lon: v.longitude,
+                    format: 'json',
+                    'accept-language': 'es'
+                },
+                headers: { 'User-Agent': 'SimpliRouteDashboard/1.0' }
+            });
+            const addr = response.data.address || {};
+            const locality = addr.city || addr.town || addr.village || 'N/A';
+            
+            const result = { locality };
+            geoCache.set(key, result);
+            setGeocodedData(prev => ({ ...prev, [key]: result }));
+            await new Promise(resolve => setTimeout(resolve, 1000));
+        } catch (err) {
+            console.warn("Geocoding error for", key, err);
+        }
+    }
+  };
 
   const reportData = useMemo(() => {
     if (fleetLoading) return null;
@@ -119,17 +156,14 @@ function OnTimeDeliveryReport() {
         if (words.length >= 2) chartDriverName = `${words[0]} ${words[1][0]}.`;
       }
       
-      let estimatedTime = 'N/A';
-      if (visit.estimated_arrival_time) {
-          try {
-              estimatedTime = new Date(visit.estimated_arrival_time).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
-          } catch(e) {}
-      }
+      const geoKey = `${visit.latitude},${visit.longitude}`;
+      const geoInfo = geocodedData[geoKey] || geoCache.get(geoKey) || { locality: 'Cargando...' };
 
       return {
         id: visit.id,
         title: visit.title || `Visita ${visit.id}`,
         address: visit.address || 'N/A',
+        locality: geoInfo.locality,
         driverName: driverName,
         chartDriverName: chartDriverName,
         vehiclePlate: vehicleMap.get(visit.vehicle) || `ID: ${visit.vehicle}`,
@@ -138,7 +172,6 @@ function OnTimeDeliveryReport() {
           ? `https://www.google.com/maps/search/?api=1&query=${visit.latitude},${visit.longitude}`
           : null,
         status: visitStatus,
-        estimated_time: estimatedTime,
         checkout_time: visit.checkout_time ? new Date(visit.checkout_time).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) : 'N/A',
         originalVisitId: visit.id,
       };
@@ -161,7 +194,7 @@ function OnTimeDeliveryReport() {
       details: processedDetails,
       driverPerformance: Object.values(performanceByDriver),
     };
-  }, [visits, driverMap, vehicleMap, fleetLoading]);
+  }, [visits, driverMap, vehicleMap, fleetLoading, geocodedData]);
 
   const filteredDetails = useMemo(() => {
     if (!reportData) return [];
@@ -189,10 +222,10 @@ function OnTimeDeliveryReport() {
 
   const handleDownloadCsv = () => {
     if (!filteredDetails.length) return;
-    const headers = ['Cliente', 'Direccion', 'Conductor', 'Vehiculo', 'Estado', 'Checkout'];
+    const headers = ['Cliente', 'Ciudad', 'Direccion', 'Conductor', 'Vehiculo', 'Estado', 'Checkout'];
     const csvRows = [headers.join(',')];
     filteredDetails.forEach(d => {
-      csvRows.push([d.title, d.address, d.driverName, d.vehiclePlate, d.status, d.checkout_time].map(v => `"${v}"`).join(','));
+      csvRows.push([d.title, d.locality, d.address, d.driverName, d.vehiclePlate, d.status, d.checkout_time].map(v => `"${v}"`).join(','));
     });
     const blob = new Blob([`\uFEFF${csvRows.join('\n')}`], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement('a');
@@ -232,7 +265,7 @@ function OnTimeDeliveryReport() {
 
   return (
     <Box sx={{ p: isMobile ? 1 : 2, height: '100%', display: 'flex', flexDirection: 'column', gap: 2 }}>
-      {/* Summary Stats - Ultra Compact Horizontal Design */}
+      {/* Summary Stats */}
       <Box sx={{ 
         display: 'grid', 
         gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(4, 1fr)',
@@ -283,28 +316,13 @@ function OnTimeDeliveryReport() {
               <Tooltip content={<CustomTooltip />} />
               <Legend verticalAlign="top" wrapperStyle={{ fontSize: '0.75rem' }} />
               <Bar dataKey="Satisfactorio" stackId="a" fill={STATUS_COLORS['Satisfactorio']}>
-                <LabelList 
-                  dataKey="Satisfactorio" 
-                  position="inside" 
-                  formatter={(val) => val > 0 ? val : ''} 
-                  style={{ fill: '#000', fontSize: '1rem', fontWeight: '900' }} 
-                />
+                <LabelList dataKey="Satisfactorio" position="inside" formatter={(val) => val > 0 ? val : ''} style={{ fill: '#000', fontSize: '1rem', fontWeight: '900' }} />
               </Bar>
               <Bar dataKey="Pendiente" stackId="a" fill={STATUS_COLORS['Pendiente']}>
-                <LabelList 
-                  dataKey="Pendiente" 
-                  position="inside" 
-                  formatter={(val) => val > 0 ? val : ''} 
-                  style={{ fill: '#000', fontSize: '1rem', fontWeight: '900' }} 
-                />
+                <LabelList dataKey="Pendiente" position="inside" formatter={(val) => val > 0 ? val : ''} style={{ fill: '#000', fontSize: '1rem', fontWeight: '900' }} />
               </Bar>
               <Bar dataKey="Fallida" stackId="a" fill={STATUS_COLORS['Fallida']}>
-                <LabelList 
-                  dataKey="Fallida" 
-                  position="inside" 
-                  formatter={(val) => val > 0 ? val : ''} 
-                  style={{ fill: '#fff', fontSize: '1rem', fontWeight: '900' }} 
-                />
+                <LabelList dataKey="Fallida" position="inside" formatter={(val) => val > 0 ? val : ''} style={{ fill: '#fff', fontSize: '1rem', fontWeight: '900' }} />
               </Bar>
             </BarChart>
           </ResponsiveContainer>
@@ -321,13 +339,13 @@ function OnTimeDeliveryReport() {
                   <TableRow>
                     <TableCell sx={{ fontSize: '0.9rem', fontWeight: 'bold' }}>N°</TableCell>
                     <TableCell sx={{ fontSize: '0.9rem', fontWeight: 'bold' }}>Cliente</TableCell>
+                    <TableCell sx={{ fontSize: '0.9rem', fontWeight: 'bold' }}>Ciudad</TableCell>
                     <TableCell sx={{ fontSize: '0.9rem', fontWeight: 'bold' }}>Dirección</TableCell>
                     <TableCell sx={{ fontSize: '0.9rem', fontWeight: 'bold' }}>Conductor</TableCell>
                     <TableCell sx={{ fontSize: '0.9rem', fontWeight: 'bold' }}>Vehículo</TableCell>
                     <TableCell align="right" sx={{ fontSize: '0.9rem', fontWeight: 'bold' }}>Carga</TableCell>
                     <TableCell align="center" sx={{ fontSize: '0.9rem', fontWeight: 'bold' }}>Mapa</TableCell>
                     <TableCell align="right" sx={{ fontSize: '0.9rem', fontWeight: 'bold' }}>Estado</TableCell>
-                    <TableCell align="right" sx={{ fontSize: '0.9rem', fontWeight: 'bold' }}>Hora</TableCell>
                     <TableCell align="right" sx={{ fontSize: '0.9rem', fontWeight: 'bold' }}>Checkout</TableCell>
                   </TableRow>
                 </TableHead>
@@ -336,6 +354,7 @@ function OnTimeDeliveryReport() {
                     <TableRow key={detail.id} onClick={() => handleRowClick(detail)} sx={{ cursor: 'pointer', '&:hover': { backgroundColor: theme.palette.action.hover } }}>
                       <TableCell sx={{ fontSize: '0.85rem' }}>{index + 1}</TableCell>
                       <TableCell sx={{ fontWeight: 'bold', fontSize: '0.85rem' }}>{detail.title}</TableCell>
+                      <TableCell sx={{ fontSize: '0.85rem' }}>{detail.locality}</TableCell>
                       <TableCell sx={{ fontSize: '0.85rem' }}>{detail.address}</TableCell>
                       <TableCell sx={{ fontSize: '0.85rem' }}>{detail.driverName}</TableCell>
                       <TableCell sx={{ fontSize: '0.85rem' }}>{detail.vehiclePlate}</TableCell>
@@ -350,21 +369,13 @@ function OnTimeDeliveryReport() {
                             href={detail.googleMapsUrl} 
                             target="_blank" 
                             onClick={(e) => e.stopPropagation()}
-                            sx={{ 
-                                minWidth: '100px', 
-                                py: 0.5, 
-                                borderRadius: 0,
-                                fontWeight: 'bold',
-                                fontSize: '0.7rem',
-                                '&:active, &:focus': { backgroundColor: theme.palette.primary.dark }
-                            }}
+                            sx={{ minWidth: '100px', py: 0.5, borderRadius: 0, fontWeight: 'bold', fontSize: '0.7rem' }}
                           >
                             MAPA
                           </Button>
                         )}
                       </TableCell>
                       <TableCell align="right" sx={{ color: STATUS_COLORS[detail.status], fontWeight: 'bold', fontSize: '0.85rem' }}>{detail.status}</TableCell>
-                      <TableCell align="right" sx={{ fontSize: '0.85rem' }}>{detail.estimated_time}</TableCell>
                       <TableCell align="right" sx={{ fontSize: '0.85rem' }}>{detail.checkout_time}</TableCell>
                     </TableRow>
                   ))}
@@ -380,30 +391,11 @@ function OnTimeDeliveryReport() {
           <Fab color="primary" sx={{ position: 'fixed', bottom: 72, right: 16, zIndex: 1000 }} onClick={() => setOpenDataDialog(true)}>
             <FaDatabase />
           </Fab>
-          <Dialog 
-            fullScreen 
-            open={openDataDialog} 
-            onClose={() => setOpenDataDialog(false)} 
-            TransitionComponent={Transition}
-            PaperProps={{
-              sx: {
-                backgroundColor: theme.palette.background.default,
-              }
-            }}
-          >
-            <DialogTitle sx={{ 
-              backgroundColor: theme.palette.background.paper, 
-              borderBottom: `1px solid ${theme.palette.divider}`,
-              p: 2,
-              flexShrink: 0,
-              borderRadius: 0
-            }}>
+          <Dialog fullScreen open={openDataDialog} onClose={() => setOpenDataDialog(false)} TransitionComponent={Transition} PaperProps={{ sx: { backgroundColor: theme.palette.background.default } }}>
+            <DialogTitle sx={{ backgroundColor: theme.palette.background.paper, borderBottom: `1px solid ${theme.palette.divider}`, p: 2, flexShrink: 0, borderRadius: 0 }}>
               <Typography variant="h6" fontWeight="bold">Entregas Detalladas</Typography>
-              <Box sx={{ mt: 2 }}>
-                <DataFilters hideDownload />
-              </Box>
+              <Box sx={{ mt: 2 }}><DataFilters hideDownload /></Box>
             </DialogTitle>
-
             <DialogContent sx={{ p: 2, backgroundColor: theme.palette.background.default }}>
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, width: '100%', pt: 1 }}>
                 {filteredDetails.map((detail, index) => (
@@ -413,11 +405,9 @@ function OnTimeDeliveryReport() {
                         <Typography variant="caption" color="textSecondary" fontWeight="bold">#{index + 1}</Typography>
                         <Typography variant="caption" sx={{ color: STATUS_COLORS[detail.status], fontWeight: 'bold', textTransform: 'uppercase' }}>{detail.status}</Typography>
                       </Box>
-                      <Typography variant="subtitle2" fontWeight="bold" gutterBottom>{detail.title}</Typography>
-                      <Typography variant="caption" color="textSecondary" display="block" sx={{ mb: 1.5 }}>{detail.address}</Typography>
-                      
+                      <Typography variant="subtitle2" fontWeight="bold">{detail.title}</Typography>
+                      <Typography variant="caption" color="textSecondary" display="block" sx={{ mb: 1 }}>{detail.locality}</Typography>
                       <Divider sx={{ mb: 1.5 }} />
-                      
                       <Grid container spacing={1}>
                         <Grid item xs={6}>
                           <Typography variant="caption" color="textSecondary" display="block">Conductor</Typography>
@@ -427,9 +417,9 @@ function OnTimeDeliveryReport() {
                           <Typography variant="caption" color="textSecondary" display="block">Vehículo / Carga</Typography>
                           <Typography variant="body2" sx={{ fontSize: '0.75rem', fontWeight: 600 }}>{detail.vehiclePlate} • {detail.load} CF</Typography>
                         </Grid>
-                        <Grid item xs={6} sx={{ mt: 1 }}>
-                          <Typography variant="caption" color="textSecondary" display="block">Hora Est.</Typography>
-                          <Typography variant="body2" sx={{ fontSize: '0.75rem', fontWeight: 600 }}>{detail.estimated_time}</Typography>
+                        <Grid item xs={12} sx={{ mt: 0.5 }}>
+                          <Typography variant="caption" color="textSecondary" display="block">Dirección</Typography>
+                          <Typography variant="body2" sx={{ fontSize: '0.75rem' }}>{detail.address}</Typography>
                         </Grid>
                         <Grid item xs={6} sx={{ mt: 1 }}>
                           <Typography variant="caption" color="textSecondary" display="block">Checkout</Typography>
@@ -437,17 +427,7 @@ function OnTimeDeliveryReport() {
                         </Grid>
                         <Grid item xs={12} sx={{ mt: 1.5 }}>
                           {detail.googleMapsUrl && (
-                            <Button 
-                              fullWidth
-                              variant="contained" 
-                              color="primary"
-                              startIcon={<FaMapMarkerAlt />}
-                              component="a" 
-                              href={detail.googleMapsUrl} 
-                              target="_blank" 
-                              onClick={(e) => e.stopPropagation()}
-                              sx={{ borderRadius: 0, py: 1, fontWeight: 'bold' }}
-                            >
+                            <Button fullWidth variant="contained" color="primary" startIcon={<FaMapMarkerAlt />} component="a" href={detail.googleMapsUrl} target="_blank" onClick={(e) => e.stopPropagation()} sx={{ borderRadius: 0, py: 1, fontWeight: 'bold' }}>
                               Ver Ubicación en Mapa
                             </Button>
                           )}
@@ -458,22 +438,12 @@ function OnTimeDeliveryReport() {
                 ))}
               </Box>
             </DialogContent>
-
-            <DialogActions sx={{ 
-              backgroundColor: theme.palette.background.paper, 
-              borderTop: `1px solid ${theme.palette.divider}`,
-              p: 2,
-              flexShrink: 0,
-              borderRadius: 0
-            }}>
-              <Button onClick={() => setOpenDataDialog(false)} color="primary" variant="contained" fullWidth sx={{ borderRadius: 0 }}>
-                Cerrar
-              </Button>
+            <DialogActions sx={{ backgroundColor: theme.palette.background.paper, borderTop: `1px solid ${theme.palette.divider}`, p: 2, flexShrink: 0, borderRadius: 0 }}>
+              <Button onClick={() => setOpenDataDialog(false)} color="primary" variant="contained" fullWidth sx={{ borderRadius: 0 }}>Cerrar</Button>
             </DialogActions>
           </Dialog>
         </>
       )}
-
       <DetailsModal open={openModal} onClose={handleCloseModal} data={selectedRecord} />
     </Box>
   );
@@ -486,9 +456,7 @@ const CustomTooltip = ({ active, payload, label }) => {
       <Paper elevation={3} sx={{ p: 1, backgroundColor: theme.palette.background.paper, border: `1px solid ${theme.palette.divider}`, borderRadius: 0 }}>
         <Typography variant="body2" fontWeight="bold">{label}</Typography>
         {payload.map((entry, index) => (
-          <Typography key={index} variant="caption" display="block" sx={{ color: entry.color }}>
-            {`${entry.name}: ${entry.value}`}
-          </Typography>
+          <Typography key={index} variant="caption" display="block" sx={{ color: entry.color }}>{`${entry.name}: ${entry.value}`}</Typography>
         ))}
       </Paper>
     );
