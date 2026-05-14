@@ -2,8 +2,6 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { 
   Box, 
   Typography, 
-  Grid, 
-  Paper, 
   CircularProgress, 
   Alert,
   useMediaQuery,
@@ -46,12 +44,13 @@ function Home() {
 
   const stats = useMemo(() => {
     let totalLoad = 0;
-    let totalClients = visits.length;
     let rejectedLoad = 0;
-    let rejectedClients = 0;
     let progressLoad = 0;
-    let progressClients = 0;
     let pendingLoad = 0;
+    
+    let totalClients = visits.length;
+    let rejectedClients = 0;
+    let progressClients = 0;
     let pendingClients = 0;
 
     visits.forEach(visit => {
@@ -86,7 +85,6 @@ function Home() {
     };
   }, [visits]);
 
-  // Gauge logic for REJECTIONS (Tasa de Rechazo)
   const getRejectionColor = (value) => {
     const val = parseFloat(value);
     if (activeApi === 'CHALA') {
@@ -114,17 +112,17 @@ function Home() {
 
   const StatCard = ({ title, load, clients, icon, color, subValue = null }) => (
     <Box sx={{ 
-      flex: 1,
-      minWidth: 0,
-      height: '100%',
       p: 2, 
       display: 'flex', 
       flexDirection: 'column', 
       justifyContent: 'center',
-      backgroundColor: 'transparent',
+      backgroundColor: theme.palette.background.paper,
       border: `1px solid ${theme.palette.divider}`,
       borderRadius: 0,
       position: 'relative',
+      height: '100%',
+      width: '100%',
+      boxSizing: 'border-box',
       '&::before': {
         content: '""',
         position: 'absolute',
@@ -135,24 +133,22 @@ function Home() {
         backgroundColor: color
       }
     }}>
-      <Box display="flex" alignItems="center" justifyContent="space-between" mb={1}>
-        <Typography variant="caption" sx={{ fontWeight: 700, color: color, textTransform: 'uppercase', whiteSpace: 'nowrap' }}>
+      <Box display="flex" alignItems="center" justifyContent="space-between" mb={0.5}>
+        <Typography variant="caption" sx={{ fontWeight: 800, color: color, textTransform: 'uppercase', letterSpacing: 1.2 }}>
           {title}
         </Typography>
-        <Box sx={{ color: color, fontSize: '1rem', flexShrink: 0 }}>{icon}</Box>
+        <Box sx={{ color: color, fontSize: '1.1rem' }}>{icon}</Box>
       </Box>
-      <Box sx={{ my: 0.5, display: 'flex', alignItems: 'baseline', gap: 1 }}>
-        <Typography variant="h4" sx={{ fontWeight: 800, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+      <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1, my: 0.5 }}>
+        <Typography variant="h4" sx={{ fontWeight: 900 }}>
           {subValue !== null ? `${subValue}%` : load}
         </Typography>
         {subValue === null && (
-          <Typography variant="body2" color="textSecondary" sx={{ fontWeight: 700, opacity: 0.7 }}>
-            CF
-          </Typography>
+          <Typography variant="body2" sx={{ fontWeight: 800, opacity: 0.5 }}>CF</Typography>
         )}
       </Box>
       {clients !== undefined && (
-        <Typography variant="caption" color="textSecondary" sx={{ mt: 1, display: 'block' }}>
+        <Typography variant="caption" color="textSecondary" sx={{ fontWeight: 600 }}>
           <strong>{clients}</strong> Clientes
         </Typography>
       )}
@@ -167,32 +163,52 @@ function Home() {
       backgroundColor: theme.palette.background.default,
       display: 'flex',
       flexDirection: 'column',
-      p: isMobile ? 1 : 2,
-      boxSizing: 'border-box'
+      p: 2,
+      boxSizing: 'border-box',
+      gap: 2
     }}>
-      {/* KPI Section - Unified row height and consistent alignment */}
-      <Box sx={{ height: isMobile ? 'auto' : '150px', mb: 2, flexShrink: 0, display: 'flex', gap: 2 }}>
-        <StatCard title="Avance" load={stats.progress.load} clients={stats.progress.clients} icon={<FaCheckCircle />} color={theme.palette.success.main} />
-        <StatCard title="Programado" load={stats.total.load} clients={stats.total.clients} icon={<FaTruckLoading />} color={theme.palette.primary.main} />
-        <StatCard title="Pendiente" load={stats.pending.load} clients={stats.pending.clients} icon={<FaClock />} color={theme.palette.warning.main} />
-        <StatCard title="Rechazo" load={stats.rejected.load} clients={stats.rejected.clients} icon={<FaTimesCircle />} color={theme.palette.error.main} />
-        <StatCard title="Tasa Rechazo" subValue={stats.rejectionPerc} icon={<FaPercentage />} color={theme.palette.error.dark} />
+      {/* KPI GRID - STRETCHES TO FULL WIDTH */}
+      <Box sx={{ 
+        display: 'grid', 
+        gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(5, 1fr)',
+        gap: 2,
+        flexShrink: 0
+      }}>
+        {/* On mobile, Tasa Rechazo will be 5th item, let's make it span 2 columns to be rectangular too */}
+        <Box sx={{ gridColumn: isMobile ? 'span 1' : 'auto' }}><StatCard title="Avance" load={stats.progress.load} clients={stats.progress.clients} icon={<FaCheckCircle />} color={theme.palette.success.main} /></Box>
+        <Box sx={{ gridColumn: isMobile ? 'span 1' : 'auto' }}><StatCard title="Programado" load={stats.total.load} clients={stats.total.clients} icon={<FaTruckLoading />} color={theme.palette.primary.main} /></Box>
+        <Box sx={{ gridColumn: isMobile ? 'span 1' : 'auto' }}><StatCard title="Pendiente" load={stats.pending.load} clients={stats.pending.clients} icon={<FaClock />} color={theme.palette.warning.main} /></Box>
+        <Box sx={{ gridColumn: isMobile ? 'span 1' : 'auto' }}><StatCard title="Rechazo" load={stats.rejected.load} clients={stats.rejected.clients} icon={<FaTimesCircle />} color={theme.palette.error.main} /></Box>
+        <Box sx={{ gridColumn: isMobile ? 'span 2' : 'auto' }}><StatCard title="Tasa Rechazo" subValue={stats.rejectionPerc} icon={<FaPercentage />} color={theme.palette.error.dark} /></Box>
       </Box>
 
-      {/* Main Analysis Section */}
-      <Box sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column', minHeight: 0, border: `1px solid ${theme.palette.divider}`, p: 3 }}>
+      {/* ANALYSIS UNIT - STRETCHES TO FILL REMAINING SPACE */}
+      <Box sx={{ 
+        flexGrow: 1, 
+        display: 'flex', 
+        flexDirection: 'column', 
+        minHeight: 0, 
+        border: `1px solid ${theme.palette.divider}`,
+        backgroundColor: theme.palette.background.paper,
+        p: 3,
+        boxSizing: 'border-box'
+      }}>
         
-        {/* Progress Bar (Avance Actual) */}
-        <Box sx={{ width: '100%', mb: 4, maxWidth: '900px', mx: 'auto' }}>
-          <Box display="flex" justifyContent="space-between" mb={1}>
-            <Typography variant="subtitle2" fontWeight="bold" color="textSecondary">AVANCE ACTUAL</Typography>
-            <Typography variant="subtitle2" fontWeight="bold" color={theme.palette.success.main}>{stats.progress.perc}%</Typography>
+        {/* Advance Current */}
+        <Box sx={{ width: '100%', mb: 4, maxWidth: '100%', mx: 'auto' }}>
+          <Box display="flex" justifyContent="space-between" alignItems="baseline" mb={1.5}>
+            <Typography variant="h6" sx={{ fontWeight: 900, color: theme.palette.text.secondary, letterSpacing: 2 }}>
+              AVANCE ACTUAL
+            </Typography>
+            <Typography variant="h3" sx={{ fontWeight: 900, color: theme.palette.success.main }}>
+              {stats.progress.perc}%
+            </Typography>
           </Box>
           <LinearProgress 
             variant="determinate" 
             value={parseFloat(stats.progress.perc)} 
             sx={{ 
-              height: 12, 
+              height: 20, 
               borderRadius: 0, 
               bgcolor: theme.palette.action.disabledBackground,
               '& .MuiLinearProgress-bar': { bgcolor: theme.palette.success.main }
@@ -200,9 +216,9 @@ function Home() {
           />
         </Box>
 
-        {/* Speedometer Section for REJECTIONS */}
-        <Box sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-          <Box sx={{ width: '100%', height: '100%', maxWidth: '600px', maxHeight: '350px', position: 'relative' }}>
+        {/* Speedometer - Rejection Rate */}
+        <Box sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
+          <Box sx={{ width: '100%', height: '100%', maxWidth: '800px', position: 'relative' }}>
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
@@ -211,7 +227,7 @@ function Home() {
                   cy="90%"
                   startAngle={180}
                   endAngle={0}
-                  innerRadius="75%"
+                  innerRadius="70%"
                   outerRadius="100%"
                   paddingAngle={0}
                   dataKey="value"
@@ -231,25 +247,25 @@ function Home() {
               textAlign: 'center',
               width: '100%'
             }}>
-              <Typography variant={isMobile ? "h3" : "h2"} sx={{ fontWeight: 900, color: getRejectionColor(needleValue), lineHeight: 1 }}>
+              <Typography variant={isMobile ? "h2" : "h1"} sx={{ fontWeight: 900, color: getRejectionColor(needleValue), lineHeight: 0.9, fontSize: isMobile ? '4rem' : '7rem' }}>
                 {stats.rejectionPerc}%
               </Typography>
-              <Typography variant="caption" sx={{ fontWeight: 700, color: theme.palette.text.secondary, mt: 0.5, textTransform: 'uppercase' }}>
+              <Typography variant="h6" sx={{ fontWeight: 900, color: theme.palette.text.secondary, mt: 1, textTransform: 'uppercase', letterSpacing: 3 }}>
                 RECHAZO TOTAL
               </Typography>
             </Box>
           </Box>
 
-          {/* Legend indicators (Square) */}
+          {/* Indicators */}
           <Box sx={{ display: 'flex', gap: 4, mt: 2 }}>
             {[
-              { label: 'Bajo', color: theme.palette.success.main }, // For rejection, low is good
+              { label: 'Bajo', color: theme.palette.success.main },
               { label: 'Medio', color: theme.palette.warning.main },
               { label: 'Crítico', color: theme.palette.error.main }
             ].map((item) => (
               <Box key={item.label} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                <Box sx={{ width: 12, height: 12, bgcolor: item.color }} />
-                <Typography variant="caption" sx={{ fontWeight: 600, color: theme.palette.text.secondary }}>
+                <Box sx={{ width: 14, height: 14, bgcolor: item.color }} />
+                <Typography variant="caption" sx={{ fontWeight: 700, color: theme.palette.text.secondary, textTransform: 'uppercase' }}>
                   {item.label}
                 </Typography>
               </Box>
