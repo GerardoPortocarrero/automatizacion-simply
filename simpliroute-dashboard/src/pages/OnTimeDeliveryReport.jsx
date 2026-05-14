@@ -249,38 +249,40 @@ function OnTimeDeliveryReport() {
           </Box>
       </Box>
 
-      {/* Content */}
-      <Box sx={{ flexGrow: 1, overflow: 'auto' }}>
+      {/* Content Section */}
+      <Box sx={{ flexGrow: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
         {isMobile ? (
-          <Grid container spacing={1}>
-            {filteredDetails.map((detail) => (
-              <Grid size={12} key={detail.id}>
-                <Card elevation={2} onClick={() => handleRowClick(detail)} sx={{ cursor: 'pointer' }}>
-                  <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
-                    <Box display="flex" justifyContent="space-between" mb={0.5}>
-                      <Typography variant="subtitle2" fontWeight="bold" noWrap sx={{ maxWidth: '70%' }}>{detail.title}</Typography>
-                      <Typography variant="caption" sx={{ color: STATUS_COLORS[detail.status], fontWeight: 'bold' }}>{detail.status}</Typography>
-                    </Box>
-                    <Typography variant="caption" color="textSecondary" display="block" noWrap>{detail.address}</Typography>
-                    <Divider sx={{ my: 1 }} />
-                    <Box display="flex" justifyContent="space-between" alignItems="center">
-                      <Typography variant="caption">{detail.driverName}</Typography>
-                      <Box display="flex" gap={2} alignItems="center">
-                        <Typography variant="caption" fontWeight="bold">{detail.checkout_time}</Typography>
-                        {detail.googleMapsUrl && (
-                          <IconButton size="small" component="a" href={detail.googleMapsUrl} target="_blank" onClick={(e) => e.stopPropagation()}>
-                            <FaMapMarkerAlt size={14} color={theme.palette.primary.main} />
-                          </IconButton>
-                        )}
+          <Box sx={{ flexGrow: 1, overflowY: 'auto' }}>
+            <Grid container spacing={1}>
+              {filteredDetails.map((detail) => (
+                <Grid xs={12} key={detail.id}>
+                  <Card elevation={2} onClick={() => handleRowClick(detail)} sx={{ cursor: 'pointer' }}>
+                    <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
+                      <Box display="flex" justifyContent="space-between" mb={0.5}>
+                        <Typography variant="subtitle2" fontWeight="bold" noWrap sx={{ maxWidth: '70%' }}>{detail.title}</Typography>
+                        <Typography variant="caption" sx={{ color: STATUS_COLORS[detail.status], fontWeight: 'bold' }}>{detail.status}</Typography>
                       </Box>
-                    </Box>
-                  </CardContent>
-                </Card>
-              </Grid>
-            ))}
-          </Grid>
+                      <Typography variant="caption" color="textSecondary" display="block" noWrap>{detail.address}</Typography>
+                      <Divider sx={{ my: 1 }} />
+                      <Box display="flex" justifyContent="space-between" alignItems="center">
+                        <Typography variant="caption">{detail.driverName}</Typography>
+                        <Box display="flex" gap={2} alignItems="center">
+                          <Typography variant="caption" fontWeight="bold">{detail.checkout_time}</Typography>
+                          {detail.googleMapsUrl && (
+                            <IconButton size="small" component="a" href={detail.googleMapsUrl} target="_blank" onClick={(e) => e.stopPropagation()}>
+                              <FaMapMarkerAlt size={14} color={theme.palette.primary.main} />
+                            </IconButton>
+                          )}
+                        </Box>
+                      </Box>
+                    </CardContent>
+                  </Card>
+                </Grid>
+              ))}
+            </Grid>
+          </Box>
         ) : (
-          <TableContainer component={Paper} elevation={3} sx={{ height: '100%', overflow: 'auto', backgroundColor: 'transparent', backgroundImage: 'none' }}>
+          <TableContainer component={Paper} elevation={3} sx={{ flexGrow: 1, overflow: 'auto', backgroundColor: 'transparent', backgroundImage: 'none' }}>
             <Table stickyHeader>
               <TableHead>
                 <TableRow>

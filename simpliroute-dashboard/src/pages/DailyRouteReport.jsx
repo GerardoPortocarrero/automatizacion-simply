@@ -232,57 +232,59 @@ function DailyRouteReport() {
       </Box>
 
       {/* Table/Cards Section */}
-      <Box sx={{ flexGrow: 1, overflow: 'auto' }}>
+      <Box sx={{ flexGrow: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
         {isMobile ? (
-          <Grid container spacing={2}>
-            {filteredRoutes.map((route) => (
-              <Grid size={12} key={route.id}>
-                <Card 
-                  elevation={2} 
-                  onClick={() => handleRowClick(route)}
-                  sx={{ 
-                    cursor: 'pointer',
-                    '&:hover': { backgroundColor: theme.palette.action.hover }
-                  }}
-                >
-                  <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
-                    <Box display="flex" justifyContent="space-between" alignItems="center" mb={1}>
-                      <Typography variant="subtitle1" fontWeight="bold" color="primary">
-                        {route.vehicle_plate}
+          <Box sx={{ flexGrow: 1, overflowY: 'auto' }}>
+            <Grid container spacing={2}>
+              {filteredRoutes.map((route) => (
+                <Grid xs={12} key={route.id}>
+                  <Card 
+                    elevation={2} 
+                    onClick={() => handleRowClick(route)}
+                    sx={{ 
+                      cursor: 'pointer',
+                      '&:hover': { backgroundColor: theme.palette.action.hover }
+                    }}
+                  >
+                    <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
+                      <Box display="flex" justifyContent="space-between" alignItems="center" mb={1}>
+                        <Typography variant="subtitle1" fontWeight="bold" color="primary">
+                          {route.vehicle_plate}
+                        </Typography>
+                        <Typography variant="caption" sx={{ 
+                          px: 1, py: 0.5, borderRadius: 1, 
+                          backgroundColor: theme.palette.action.selected,
+                          fontWeight: 'bold'
+                        }}>
+                          {route.status}
+                        </Typography>
+                      </Box>
+                      <Typography variant="body2" color="textSecondary" gutterBottom>
+                        {route.driver_name}
                       </Typography>
-                      <Typography variant="caption" sx={{ 
-                        px: 1, py: 0.5, borderRadius: 1, 
-                        backgroundColor: theme.palette.action.selected,
-                        fontWeight: 'bold'
-                      }}>
-                        {route.status}
-                      </Typography>
-                    </Box>
-                    <Typography variant="body2" color="textSecondary" gutterBottom>
-                      {route.driver_name}
-                    </Typography>
-                    <Divider sx={{ my: 1 }} />
-                    <Box display="flex" justifyContent="space-between">
-                      <Box>
-                        <Typography variant="caption" display="block" color="textSecondary">Visitas</Typography>
-                        <Typography variant="body2" fontWeight="bold">{route.total_visits}</Typography>
+                      <Divider sx={{ my: 1 }} />
+                      <Box display="flex" justifyContent="space-between">
+                        <Box>
+                          <Typography variant="caption" display="block" color="textSecondary">Visitas</Typography>
+                          <Typography variant="body2" fontWeight="bold">{route.total_visits}</Typography>
+                        </Box>
+                        <Box textAlign="center">
+                          <Typography variant="caption" display="block" color="textSecondary">Distancia</Typography>
+                          <Typography variant="body2" fontWeight="bold">{route.total_distance_km} km</Typography>
+                        </Box>
+                        <Box textAlign="right">
+                          <Typography variant="caption" display="block" color="textSecondary">Inicio</Typography>
+                          <Typography variant="body2" fontWeight="bold">{route.real_start_time_formatted}</Typography>
+                        </Box>
                       </Box>
-                      <Box textAlign="center">
-                        <Typography variant="caption" display="block" color="textSecondary">Distancia</Typography>
-                        <Typography variant="body2" fontWeight="bold">{route.total_distance_km} km</Typography>
-                      </Box>
-                      <Box textAlign="right">
-                        <Typography variant="caption" display="block" color="textSecondary">Inicio</Typography>
-                        <Typography variant="body2" fontWeight="bold">{route.real_start_time_formatted}</Typography>
-                      </Box>
-                    </Box>
-                  </CardContent>
-                </Card>
-              </Grid>
-            ))}
-          </Grid>
+                    </CardContent>
+                  </Card>
+                </Grid>
+              ))}
+            </Grid>
+          </Box>
         ) : (
-          <TableContainer component={Paper} elevation={3} sx={{ height: '100%', overflow: 'auto', backgroundColor: 'transparent', backgroundImage: 'none' }}>
+          <TableContainer component={Paper} elevation={3} sx={{ flexGrow: 1, overflow: 'auto', backgroundColor: 'transparent', backgroundImage: 'none' }}>
               <Table stickyHeader>
               <TableHead>
                   <TableRow>

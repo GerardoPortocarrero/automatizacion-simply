@@ -149,37 +149,39 @@ function VehiclePerformanceReport() {
           <TextField label="Buscar placa..." variant="outlined" size="small" fullWidth value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
       </Box>
 
-      {/* Content */}
-      <Box sx={{ flexGrow: 1, overflow: 'auto' }}>
+      {/* Content Section */}
+      <Box sx={{ flexGrow: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
         {isMobile ? (
-          <Grid container spacing={2}>
-            {filteredPerformanceData.map((vehicle) => (
-              <Grid size={12} key={vehicle.id}>
-                <Card elevation={2} onClick={() => handleRowClick(vehicle)} sx={{ cursor: 'pointer' }}>
-                  <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
-                    <Typography variant="subtitle1" fontWeight="bold" color="primary" gutterBottom>{vehicle.name}</Typography>
-                    <Divider sx={{ my: 1 }} />
-                    <Box display="flex" justifyContent="space-between">
-                      <Box>
-                        <Typography variant="caption" color="textSecondary" display="block">Capacidad</Typography>
-                        <Typography variant="body2" fontWeight="bold">{vehicle.Capacidad}</Typography>
+          <Box sx={{ flexGrow: 1, overflowY: 'auto' }}>
+            <Grid container spacing={2}>
+              {filteredPerformanceData.map((vehicle) => (
+                <Grid xs={12} key={vehicle.id}>
+                  <Card elevation={2} onClick={() => handleRowClick(vehicle)} sx={{ cursor: 'pointer' }}>
+                    <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
+                      <Typography variant="subtitle1" fontWeight="bold" color="primary" gutterBottom>{vehicle.name}</Typography>
+                      <Divider sx={{ my: 1 }} />
+                      <Box display="flex" justifyContent="space-between">
+                        <Box>
+                          <Typography variant="caption" color="textSecondary" display="block">Capacidad</Typography>
+                          <Typography variant="body2" fontWeight="bold">{vehicle.Capacidad}</Typography>
+                        </Box>
+                        <Box textAlign="center">
+                          <Typography variant="caption" color="textSecondary" display="block">CF</Typography>
+                          <Typography variant="body2" fontWeight="bold" sx={{ color: '#28a745' }}>{vehicle.CF}</Typography>
+                        </Box>
+                        <Box textAlign="right">
+                          <Typography variant="caption" color="textSecondary" display="block">PESO</Typography>
+                          <Typography variant="body2" fontWeight="bold" sx={{ color: '#ffc107' }}>{vehicle.PESO}</Typography>
+                        </Box>
                       </Box>
-                      <Box textAlign="center">
-                        <Typography variant="caption" color="textSecondary" display="block">CF</Typography>
-                        <Typography variant="body2" fontWeight="bold" sx={{ color: '#28a745' }}>{vehicle.CF}</Typography>
-                      </Box>
-                      <Box textAlign="right">
-                        <Typography variant="caption" color="textSecondary" display="block">PESO</Typography>
-                        <Typography variant="body2" fontWeight="bold" sx={{ color: '#ffc107' }}>{vehicle.PESO}</Typography>
-                      </Box>
-                    </Box>
-                  </CardContent>
-                </Card>
-              </Grid>
-            ))}
-          </Grid>
+                    </CardContent>
+                  </Card>
+                </Grid>
+              ))}
+            </Grid>
+          </Box>
         ) : (
-          <TableContainer component={Paper} elevation={3} sx={{ height: '100%', overflow: 'auto', backgroundColor: 'transparent', backgroundImage: 'none' }}>
+          <TableContainer component={Paper} elevation={3} sx={{ flexGrow: 1, overflow: 'auto', backgroundColor: 'transparent', backgroundImage: 'none' }}>
               <Table stickyHeader>
                 <TableHead>
                     <TableRow>
