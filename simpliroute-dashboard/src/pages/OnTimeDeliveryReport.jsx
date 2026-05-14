@@ -133,7 +133,7 @@ function OnTimeDeliveryReport() {
         driverName: driverName,
         chartDriverName: chartDriverName,
         vehiclePlate: vehicleMap.get(visit.vehicle) || `ID: ${visit.vehicle}`,
-        load: visit.load_3 || 0,
+        load: Math.round(visit.load_3 || 0),
         googleMapsUrl: (visit.latitude && visit.longitude) 
           ? `https://www.google.com/maps/search/?api=1&query=${visit.latitude},${visit.longitude}`
           : null,
@@ -276,20 +276,35 @@ function OnTimeDeliveryReport() {
         </Paper>
         <Paper elevation={3} sx={{ flex: isMobile ? '0 0 50vh' : '0 1 70%', p: 1, backgroundColor: 'transparent', backgroundImage: 'none', borderRadius: 0 }}>
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={reportData.driverPerformance} layout="vertical" margin={{ left: isMobile ? 20 : 50, right: 20 }}>
+            <BarChart data={reportData.driverPerformance} layout="vertical" margin={{ left: isMobile ? 20 : 50, right: 35 }}>
               <CartesianGrid strokeDasharray="3 3" />
               <XAxis type="number" hide={isMobile} />
               <YAxis type="category" dataKey="driver" width={isMobile ? 80 : 150} style={{ fontSize: '0.75rem' }} />
               <Tooltip content={<CustomTooltip />} />
               <Legend verticalAlign="top" wrapperStyle={{ fontSize: '0.75rem' }} />
               <Bar dataKey="Satisfactorio" stackId="a" fill={STATUS_COLORS['Satisfactorio']}>
-                <LabelList dataKey="Satisfactorio" position="center" style={{ fill: '#000', fontSize: '0.85rem', fontWeight: '900' }} />
+                <LabelList 
+                  dataKey="Satisfactorio" 
+                  position="inside" 
+                  formatter={(val) => val > 0 ? val : ''} 
+                  style={{ fill: '#000', fontSize: '1rem', fontWeight: '900' }} 
+                />
               </Bar>
               <Bar dataKey="Pendiente" stackId="a" fill={STATUS_COLORS['Pendiente']}>
-                <LabelList dataKey="Pendiente" position="center" style={{ fill: '#000', fontSize: '0.85rem', fontWeight: '900' }} />
+                <LabelList 
+                  dataKey="Pendiente" 
+                  position="inside" 
+                  formatter={(val) => val > 0 ? val : ''} 
+                  style={{ fill: '#000', fontSize: '1rem', fontWeight: '900' }} 
+                />
               </Bar>
               <Bar dataKey="Fallida" stackId="a" fill={STATUS_COLORS['Fallida']}>
-                <LabelList dataKey="Fallida" position="center" style={{ fill: '#fff', fontSize: '0.85rem', fontWeight: '900' }} />
+                <LabelList 
+                  dataKey="Fallida" 
+                  position="inside" 
+                  formatter={(val) => val > 0 ? val : ''} 
+                  style={{ fill: '#fff', fontSize: '1rem', fontWeight: '900' }} 
+                />
               </Bar>
             </BarChart>
           </ResponsiveContainer>

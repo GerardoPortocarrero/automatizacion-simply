@@ -93,9 +93,9 @@ function VehiclePerformanceReport() {
     return vehicles.map(vehicle => ({
       ...vehicle,
       name: vehicle.name || 'N/A',
-      Capacidad: vehicle.capacity || 0,
-      CF: parseFloat((load3ByVehicle[vehicle.id] || 0).toFixed(2)),
-      PESO: parseFloat((loadByVehicle[vehicle.id] || 0).toFixed(2)),
+      Capacidad: Math.round(vehicle.capacity || 0),
+      CF: Math.round(load3ByVehicle[vehicle.id] || 0),
+      PESO: Math.round(loadByVehicle[vehicle.id] || 0),
     }));
   }, [vehicles, visits, fleetLoading, visitsLoading]);
 
@@ -136,7 +136,7 @@ function VehiclePerformanceReport() {
     <Box sx={{ p: isMobile ? 1 : 2, height: '100%', display: 'flex', flexDirection: 'column', gap: 2 }}>
       {/* Chart Section - PRESERVED ORIGINAL DESIGN */}
       <Box sx={{ flexShrink: 0, display: 'flex', flexDirection: isMobile ? 'column' : 'row', gap: 2, minHeight: isMobile ? 'auto' : '45%' }}>
-        <Paper elevation={3} sx={{ flex: isMobile ? '0 0 40vh' : '0 1 30%', p: 1, backgroundColor: 'transparent', backgroundImage: 'none' }}>
+        <Paper elevation={3} sx={{ flex: isMobile ? '0 0 40vh' : '0 1 30%', p: 1, backgroundColor: 'transparent', backgroundImage: 'none', borderRadius: 0 }}>
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
               <Pie data={pieChartData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={isMobile ? "70%" : "80%"} label={({ percent }) => `${(percent * 100).toFixed(0)}%`}>
@@ -147,22 +147,22 @@ function VehiclePerformanceReport() {
             </PieChart>
           </ResponsiveContainer>
         </Paper>
-        <Paper elevation={3} sx={{ flex: isMobile ? '0 0 50vh' : '0 1 70%', p: 1, backgroundColor: 'transparent', backgroundImage: 'none' }}>
+        <Paper elevation={3} sx={{ flex: isMobile ? '0 0 50vh' : '0 1 70%', p: 1, backgroundColor: 'transparent', backgroundImage: 'none', borderRadius: 0 }}>
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={filteredPerformanceData} margin={{ top: 10, right: 10, left: -20, bottom: isMobile ? 60 : 75 }}>
+            <BarChart data={filteredPerformanceData} margin={{ top: 50, right: 10, left: -20, bottom: isMobile ? 60 : 75 }}>
               <CartesianGrid strokeDasharray="3 3" />
               <XAxis dataKey="name" angle={-45} textAnchor="end" interval={0} style={{ fontSize: '0.75rem' }} />
               <YAxis style={{ fontSize: '0.75rem' }} />
               <Tooltip content={<CustomTooltip />} />
               <Legend verticalAlign="top" wrapperStyle={{ fontSize: '0.75rem' }} />
               <Bar dataKey="Capacidad" fill={theme.palette.primary.main}>
-                <LabelList dataKey="Capacidad" position="top" style={{ fill: theme.palette.text.primary, fontSize: '0.85rem', fontWeight: '900' }} />
+                <LabelList dataKey="Capacidad" position="top" angle={-90} offset={15} style={{ fill: theme.palette.text.primary, fontSize: '0.8rem', fontWeight: 'bold' }} />
               </Bar>
               <Bar dataKey="CF" fill="#28a745">
-                <LabelList dataKey="CF" position="top" style={{ fill: '#000', fontSize: '0.85rem', fontWeight: '900' }} />
+                <LabelList dataKey="CF" position="top" angle={-90} offset={15} style={{ fill: theme.palette.text.primary, fontSize: '0.8rem', fontWeight: 'bold' }} />
               </Bar>
               <Bar dataKey="PESO" fill="#ffc107">
-                <LabelList dataKey="PESO" position="top" style={{ fill: '#000', fontSize: '0.85rem', fontWeight: '900' }} />
+                <LabelList dataKey="PESO" position="top" angle={-90} offset={15} style={{ fill: theme.palette.text.primary, fontSize: '0.8rem', fontWeight: 'bold' }} />
               </Bar>
             </BarChart>
           </ResponsiveContainer>
@@ -173,7 +173,7 @@ function VehiclePerformanceReport() {
         <>
           <DataFilters />
           <Box sx={{ flexGrow: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-            <TableContainer component={Paper} elevation={3} sx={{ flexGrow: 1, overflow: 'auto', backgroundColor: 'transparent', backgroundImage: 'none' }}>
+            <TableContainer component={Paper} elevation={3} sx={{ flexGrow: 1, overflow: 'auto', backgroundColor: 'transparent', backgroundImage: 'none', borderRadius: 0 }}>
                 <Table stickyHeader>
                   <TableHead>
                       <TableRow>
@@ -219,7 +219,8 @@ function VehiclePerformanceReport() {
               backgroundColor: theme.palette.background.paper, 
               borderBottom: `1px solid ${theme.palette.divider}`,
               p: 2,
-              flexShrink: 0
+              flexShrink: 0,
+              borderRadius: 0
             }}>
               <Typography variant="h6" fontWeight="bold">Rendimiento Detallado</Typography>
               <Box sx={{ mt: 2 }}>
@@ -230,7 +231,7 @@ function VehiclePerformanceReport() {
             <DialogContent sx={{ p: 2, backgroundColor: theme.palette.background.default }}>
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, width: '100%', pt: 1 }}>
                 {filteredPerformanceData.map((vehicle) => (
-                  <Card key={vehicle.id} elevation={2} onClick={() => handleRowClick(vehicle)} sx={{ width: '100%', cursor: 'pointer' }}>
+                  <Card key={vehicle.id} elevation={2} onClick={() => handleRowClick(vehicle)} sx={{ width: '100%', cursor: 'pointer', borderRadius: 0 }}>
                     <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
                       <Typography variant="subtitle1" fontWeight="bold" color="primary" gutterBottom>{vehicle.name}</Typography>
                       <Divider sx={{ my: 1 }} />
@@ -258,9 +259,10 @@ function VehiclePerformanceReport() {
               backgroundColor: theme.palette.background.paper, 
               borderTop: `1px solid ${theme.palette.divider}`,
               p: 2,
-              flexShrink: 0
+              flexShrink: 0,
+              borderRadius: 0
             }}>
-              <Button onClick={() => setOpenDataDialog(false)} color="primary" variant="contained" fullWidth>
+              <Button onClick={() => setOpenDataDialog(false)} color="primary" variant="contained" fullWidth sx={{ borderRadius: 0 }}>
                 Cerrar
               </Button>
             </DialogActions>
@@ -277,7 +279,7 @@ const CustomTooltip = ({ active, payload, label }) => {
   const theme = useTheme();
   if (active && payload && payload.length) {
     return (
-      <Paper elevation={3} sx={{ p: 1, backgroundColor: theme.palette.background.paper, border: `1px solid ${theme.palette.divider}` }}>
+      <Paper elevation={3} sx={{ p: 1, backgroundColor: theme.palette.background.paper, border: `1px solid ${theme.palette.divider}`, borderRadius: 0 }}>
         <Typography variant="body2" fontWeight="bold">{label}</Typography>
         {payload.map((entry, index) => (
           <Typography key={index} variant="caption" display="block" sx={{ color: entry.color }}>
