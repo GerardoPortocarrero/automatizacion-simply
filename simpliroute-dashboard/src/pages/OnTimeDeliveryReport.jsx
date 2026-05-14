@@ -339,12 +339,11 @@ function OnTimeDeliveryReport() {
                   <TableRow>
                     <TableCell sx={{ fontSize: '0.9rem', fontWeight: 'bold' }}>N°</TableCell>
                     <TableCell sx={{ fontSize: '0.9rem', fontWeight: 'bold' }}>Cliente</TableCell>
-                    <TableCell sx={{ fontSize: '0.9rem', fontWeight: 'bold' }}>Ciudad</TableCell>
                     <TableCell sx={{ fontSize: '0.9rem', fontWeight: 'bold' }}>Dirección</TableCell>
                     <TableCell sx={{ fontSize: '0.9rem', fontWeight: 'bold' }}>Conductor</TableCell>
                     <TableCell sx={{ fontSize: '0.9rem', fontWeight: 'bold' }}>Vehículo</TableCell>
                     <TableCell align="right" sx={{ fontSize: '0.9rem', fontWeight: 'bold' }}>Carga</TableCell>
-                    <TableCell align="center" sx={{ fontSize: '0.9rem', fontWeight: 'bold' }}>Mapa</TableCell>
+                    <TableCell align="center" sx={{ fontSize: '0.9rem', fontWeight: 'bold' }}>Ubicación</TableCell>
                     <TableCell align="right" sx={{ fontSize: '0.9rem', fontWeight: 'bold' }}>Estado</TableCell>
                     <TableCell align="right" sx={{ fontSize: '0.9rem', fontWeight: 'bold' }}>Checkout</TableCell>
                   </TableRow>
@@ -354,7 +353,6 @@ function OnTimeDeliveryReport() {
                     <TableRow key={detail.id} onClick={() => handleRowClick(detail)} sx={{ cursor: 'pointer', '&:hover': { backgroundColor: theme.palette.action.hover } }}>
                       <TableCell sx={{ fontSize: '0.85rem' }}>{index + 1}</TableCell>
                       <TableCell sx={{ fontWeight: 'bold', fontSize: '0.85rem' }}>{detail.title}</TableCell>
-                      <TableCell sx={{ fontSize: '0.85rem' }}>{detail.locality}</TableCell>
                       <TableCell sx={{ fontSize: '0.85rem' }}>{detail.address}</TableCell>
                       <TableCell sx={{ fontSize: '0.85rem' }}>{detail.driverName}</TableCell>
                       <TableCell sx={{ fontSize: '0.85rem' }}>{detail.vehiclePlate}</TableCell>
@@ -365,13 +363,14 @@ function OnTimeDeliveryReport() {
                             variant="contained" 
                             size="small" 
                             color="primary"
+                            startIcon={<FaMapMarkerAlt />}
                             component="a" 
                             href={detail.googleMapsUrl} 
                             target="_blank" 
                             onClick={(e) => e.stopPropagation()}
-                            sx={{ minWidth: '100px', py: 0.5, borderRadius: 0, fontWeight: 'bold', fontSize: '0.7rem' }}
+                            sx={{ minWidth: '130px', py: 0.5, borderRadius: 0, fontWeight: 'bold', fontSize: '0.7rem', textTransform: 'uppercase' }}
                           >
-                            MAPA
+                            {detail.locality}
                           </Button>
                         )}
                       </TableCell>
@@ -406,8 +405,7 @@ function OnTimeDeliveryReport() {
                         <Typography variant="caption" sx={{ color: STATUS_COLORS[detail.status], fontWeight: 'bold', textTransform: 'uppercase' }}>{detail.status}</Typography>
                       </Box>
                       <Typography variant="subtitle2" fontWeight="bold">{detail.title}</Typography>
-                      <Typography variant="caption" color="textSecondary" display="block" sx={{ mb: 1 }}>{detail.locality}</Typography>
-                      <Divider sx={{ mb: 1.5 }} />
+                      <Divider sx={{ my: 1.5 }} />
                       <Grid container spacing={1}>
                         <Grid item xs={6}>
                           <Typography variant="caption" color="textSecondary" display="block">Conductor</Typography>
@@ -428,7 +426,7 @@ function OnTimeDeliveryReport() {
                         <Grid item xs={12} sx={{ mt: 1.5 }}>
                           {detail.googleMapsUrl && (
                             <Button fullWidth variant="contained" color="primary" startIcon={<FaMapMarkerAlt />} component="a" href={detail.googleMapsUrl} target="_blank" onClick={(e) => e.stopPropagation()} sx={{ borderRadius: 0, py: 1, fontWeight: 'bold' }}>
-                              Ver Ubicación en Mapa
+                              Ver en {detail.locality}
                             </Button>
                           )}
                         </Grid>
