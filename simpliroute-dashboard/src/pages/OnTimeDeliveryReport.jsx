@@ -289,22 +289,36 @@ function OnTimeDeliveryReport() {
           <DataFilters />
           <Box sx={{ flexGrow: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
             <TableContainer component={Paper} elevation={3} sx={{ flexGrow: 1, overflow: 'auto', backgroundColor: 'transparent', backgroundImage: 'none', borderRadius: 0 }}>
-              <Table stickyHeader>
+              <Table stickyHeader size="small">
                 <TableHead>
                   <TableRow>
+                    <TableCell>N°</TableCell>
                     <TableCell>Cliente</TableCell>
                     <TableCell>Dirección</TableCell>
                     <TableCell>Conductor</TableCell>
+                    <TableCell>Vehículo</TableCell>
+                    <TableCell align="right">Carga</TableCell>
+                    <TableCell align="center">Mapa</TableCell>
                     <TableCell align="right">Estado</TableCell>
                     <TableCell align="right">Checkout</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  {filteredDetails.map((detail) => (
+                  {filteredDetails.map((detail, index) => (
                     <TableRow key={detail.id} onClick={() => handleRowClick(detail)} sx={{ cursor: 'pointer', '&:hover': { backgroundColor: theme.palette.action.hover } }}>
-                      <TableCell>{detail.title}</TableCell>
+                      <TableCell>{index + 1}</TableCell>
+                      <TableCell sx={{ fontWeight: 'bold' }}>{detail.title}</TableCell>
                       <TableCell>{detail.address}</TableCell>
                       <TableCell>{detail.driverName}</TableCell>
+                      <TableCell>{detail.vehiclePlate}</TableCell>
+                      <TableCell align="right">{detail.load} CF</TableCell>
+                      <TableCell align="center">
+                        {detail.googleMapsUrl && (
+                          <IconButton size="small" component="a" href={detail.googleMapsUrl} target="_blank" onClick={(e) => e.stopPropagation()}>
+                            <FaMapMarkerAlt size={14} color={theme.palette.primary.main} />
+                          </IconButton>
+                        )}
+                      </TableCell>
                       <TableCell align="right" sx={{ color: STATUS_COLORS[detail.status], fontWeight: 'bold' }}>{detail.status}</TableCell>
                       <TableCell align="right">{detail.checkout_time}</TableCell>
                     </TableRow>
@@ -347,26 +361,48 @@ function OnTimeDeliveryReport() {
 
             <DialogContent sx={{ p: 2, backgroundColor: theme.palette.background.default }}>
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, width: '100%', pt: 1 }}>
-                {filteredDetails.map((detail) => (
+                {filteredDetails.map((detail, index) => (
                   <Card key={detail.id} elevation={2} onClick={() => handleRowClick(detail)} sx={{ width: '100%', cursor: 'pointer', borderRadius: 0 }}>
                     <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
-                      <Box display="flex" justifyContent="space-between" mb={0.5}>
-                        <Typography variant="subtitle2" fontWeight="bold" noWrap sx={{ maxWidth: '70%' }}>{detail.title}</Typography>
-                        <Typography variant="caption" sx={{ color: STATUS_COLORS[detail.status], fontWeight: 'bold' }}>{detail.status}</Typography>
+                      <Box display="flex" justifyContent="space-between" mb={0.5} alignItems="center">
+                        <Typography variant="caption" color="textSecondary" fontWeight="bold">#{index + 1}</Typography>
+                        <Typography variant="caption" sx={{ color: STATUS_COLORS[detail.status], fontWeight: 'bold', textTransform: 'uppercase' }}>{detail.status}</Typography>
                       </Box>
-                      <Typography variant="caption" color="textSecondary" display="block" noWrap>{detail.address}</Typography>
-                      <Divider sx={{ my: 1 }} />
-                      <Box display="flex" justifyContent="space-between" alignItems="center">
-                        <Typography variant="caption">{detail.driverName}</Typography>
-                        <Box display="flex" gap={2} alignItems="center">
-                          <Typography variant="caption" fontWeight="bold">{detail.checkout_time}</Typography>
+                      <Typography variant="subtitle2" fontWeight="bold" gutterBottom>{detail.title}</Typography>
+                      <Typography variant="caption" color="textSecondary" display="block" sx={{ mb: 1.5 }}>{detail.address}</Typography>
+                      
+                      <Divider sx={{ mb: 1.5 }} />
+                      
+                      <Grid container spacing={1}>
+                        <Grid item xs={6}>
+                          <Typography variant="caption" color="textSecondary" display="block">Conductor</Typography>
+                          <Typography variant="body2" sx={{ fontSize: '0.75rem', fontWeight: 600 }}>{detail.driverName}</Typography>
+                        </Grid>
+                        <Grid item xs={6}>
+                          <Typography variant="caption" color="textSecondary" display="block">Vehículo / Carga</Typography>
+                          <Typography variant="body2" sx={{ fontSize: '0.75rem', fontWeight: 600 }}>{detail.vehiclePlate} • {detail.load} CF</Typography>
+                        </Grid>
+                        <Grid item xs={6} sx={{ mt: 1 }}>
+                          <Typography variant="caption" color="textSecondary" display="block">Checkout</Typography>
+                          <Typography variant="body2" sx={{ fontSize: '0.75rem', fontWeight: 600 }}>{detail.checkout_time}</Typography>
+                        </Grid>
+                        <Grid item xs={6} sx={{ mt: 1, display: 'flex', justifyContent: 'flex-end', alignItems: 'flex-end' }}>
                           {detail.googleMapsUrl && (
-                            <IconButton size="small" component="a" href={detail.googleMapsUrl} target="_blank" onClick={(e) => e.stopPropagation()}>
-                              <FaMapMarkerAlt size={14} color={theme.palette.primary.main} />
-                            </IconButton>
+                            <Button 
+                              size="small" 
+                              variant="outlined" 
+                              startIcon={<FaMapMarkerAlt />}
+                              component="a" 
+                              href={detail.googleMapsUrl} 
+                              target="_blank"
+                              onClick={(e) => e.stopPropagation()}
+                              sx={{ fontSize: '0.65rem', py: 0 }}
+                            >
+                              Mapa
+                            </Button>
                           )}
-                        </Box>
-                      </Box>
+                        </Grid>
+                      </Grid>
                     </CardContent>
                   </Card>
                 ))}
