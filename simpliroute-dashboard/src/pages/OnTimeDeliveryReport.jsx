@@ -283,13 +283,13 @@ function OnTimeDeliveryReport() {
               <Tooltip content={<CustomTooltip />} />
               <Legend verticalAlign="top" wrapperStyle={{ fontSize: '0.75rem' }} />
               <Bar dataKey="Satisfactorio" stackId="a" fill={STATUS_COLORS['Satisfactorio']}>
-                <LabelList dataKey="Satisfactorio" position="center" style={{ fill: '#fff', fontSize: '0.7rem', fontWeight: 'bold' }} />
+                <LabelList dataKey="Satisfactorio" position="center" style={{ fill: '#000', fontSize: '0.85rem', fontWeight: '900' }} />
               </Bar>
               <Bar dataKey="Pendiente" stackId="a" fill={STATUS_COLORS['Pendiente']}>
-                <LabelList dataKey="Pendiente" position="center" style={{ fill: '#fff', fontSize: '0.7rem', fontWeight: 'bold' }} />
+                <LabelList dataKey="Pendiente" position="center" style={{ fill: '#000', fontSize: '0.85rem', fontWeight: '900' }} />
               </Bar>
               <Bar dataKey="Fallida" stackId="a" fill={STATUS_COLORS['Fallida']}>
-                <LabelList dataKey="Fallida" position="center" style={{ fill: '#fff', fontSize: '0.7rem', fontWeight: 'bold' }} />
+                <LabelList dataKey="Fallida" position="center" style={{ fill: '#fff', fontSize: '0.85rem', fontWeight: '900' }} />
               </Bar>
             </BarChart>
           </ResponsiveContainer>

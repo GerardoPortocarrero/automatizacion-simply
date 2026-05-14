@@ -156,13 +156,13 @@ function VehiclePerformanceReport() {
               <Tooltip content={<CustomTooltip />} />
               <Legend verticalAlign="top" wrapperStyle={{ fontSize: '0.75rem' }} />
               <Bar dataKey="Capacidad" fill={theme.palette.primary.main}>
-                <LabelList dataKey="Capacidad" position="top" style={{ fill: theme.palette.text.primary, fontSize: '0.7rem', fontWeight: 'bold' }} />
+                <LabelList dataKey="Capacidad" position="top" style={{ fill: theme.palette.text.primary, fontSize: '0.85rem', fontWeight: '900' }} />
               </Bar>
               <Bar dataKey="CF" fill="#28a745">
-                <LabelList dataKey="CF" position="top" style={{ fill: theme.palette.text.primary, fontSize: '0.7rem', fontWeight: 'bold' }} />
+                <LabelList dataKey="CF" position="top" style={{ fill: '#000', fontSize: '0.85rem', fontWeight: '900' }} />
               </Bar>
               <Bar dataKey="PESO" fill="#ffc107">
-                <LabelList dataKey="PESO" position="top" style={{ fill: theme.palette.text.primary, fontSize: '0.7rem', fontWeight: 'bold' }} />
+                <LabelList dataKey="PESO" position="top" style={{ fill: '#000', fontSize: '0.85rem', fontWeight: '900' }} />
               </Bar>
             </BarChart>
           </ResponsiveContainer>
