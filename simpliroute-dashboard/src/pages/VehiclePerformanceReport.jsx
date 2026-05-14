@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, forwardRef } from 'react';
 import { 
   Box, 
   Typography, 
@@ -16,19 +16,31 @@ import {
   CardContent, 
   Grid, 
   useMediaQuery, 
-  Divider 
+  Divider,
+  Fab,
+  Dialog,
+  AppBar,
+  Toolbar,
+  IconButton,
+  Slide
 } from '@mui/material';
 import { useFleet } from '../context/FleetContext';
 import api from '../services/api';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LabelList, PieChart, Pie, Cell } from 'recharts';
 import { useTheme } from '@mui/material/styles';
 import DetailsModal from '../components/DetailsModal';
+import { FaDatabase, FaTimes } from 'react-icons/fa';
+
+const Transition = forwardRef(function Transition(props, ref) {
+  return <Slide direction="up" ref={ref} {...props} />;
+});
 
 function VehiclePerformanceReport() {
   const { vehicles, loading: fleetLoading, selectedDate, activeApi } = useFleet();
   const [visits, setVisits] = useState([]);
   const [visitsLoading, setVisitsLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [openDataDialog, setOpenDataDialog] = useState(false);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
@@ -113,9 +125,15 @@ function VehiclePerformanceReport() {
 
   if (error) return <Alert severity="error">{error}</Alert>;
 
+  const DataFilters = () => (
+    <Box sx={{ flexShrink: 0 }}>
+        <TextField label="Buscar placa..." variant="outlined" size="small" fullWidth value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
+    </Box>
+  );
+
   return (
     <Box sx={{ p: isMobile ? 1 : 2, height: '100%', display: 'flex', flexDirection: 'column', gap: 2 }}>
-      {/* Chart Section */}
+      {/* Chart Section - PRESERVED ORIGINAL DESIGN */}
       <Box sx={{ flexShrink: 0, display: 'flex', flexDirection: isMobile ? 'column' : 'row', gap: 2, minHeight: isMobile ? 'auto' : '45%' }}>
         <Paper elevation={3} sx={{ flex: isMobile ? '0 0 40vh' : '0 1 30%', p: 1, backgroundColor: 'transparent', backgroundImage: 'none' }}>
           <ResponsiveContainer width="100%" height="100%">
@@ -144,67 +162,88 @@ function VehiclePerformanceReport() {
         </Paper>
       </Box>
 
-      {/* Filters */}
-      <Box sx={{ flexShrink: 0 }}>
-          <TextField label="Buscar placa..." variant="outlined" size="small" fullWidth value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
-      </Box>
-
-      {/* Content Section */}
-      <Box sx={{ flexGrow: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-        {isMobile ? (
-          <Box sx={{ flexGrow: 1, overflowY: 'auto' }}>
-            <Grid container spacing={2}>
-              {filteredPerformanceData.map((vehicle) => (
-                <Grid xs={12} key={vehicle.id}>
-                  <Card elevation={2} onClick={() => handleRowClick(vehicle)} sx={{ cursor: 'pointer' }}>
-                    <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
-                      <Typography variant="subtitle1" fontWeight="bold" color="primary" gutterBottom>{vehicle.name}</Typography>
-                      <Divider sx={{ my: 1 }} />
-                      <Box display="flex" justifyContent="space-between">
-                        <Box>
-                          <Typography variant="caption" color="textSecondary" display="block">Capacidad</Typography>
-                          <Typography variant="body2" fontWeight="bold">{vehicle.Capacidad}</Typography>
-                        </Box>
-                        <Box textAlign="center">
-                          <Typography variant="caption" color="textSecondary" display="block">CF</Typography>
-                          <Typography variant="body2" fontWeight="bold" sx={{ color: '#28a745' }}>{vehicle.CF}</Typography>
-                        </Box>
-                        <Box textAlign="right">
-                          <Typography variant="caption" color="textSecondary" display="block">PESO</Typography>
-                          <Typography variant="body2" fontWeight="bold" sx={{ color: '#ffc107' }}>{vehicle.PESO}</Typography>
-                        </Box>
-                      </Box>
-                    </CardContent>
-                  </Card>
-                </Grid>
-              ))}
-            </Grid>
+      {!isMobile && (
+        <>
+          <DataFilters />
+          {/* Content Section */}
+          <Box sx={{ flexGrow: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+            <TableContainer component={Paper} elevation={3} sx={{ flexGrow: 1, overflow: 'auto', backgroundColor: 'transparent', backgroundImage: 'none' }}>
+                <Table stickyHeader>
+                  <TableHead>
+                      <TableRow>
+                          <TableCell>Placa</TableCell>
+                          <TableCell align="right">Capacidad</TableCell>
+                          <TableCell align="right">CF</TableCell>
+                          <TableCell align="right">PESO</TableCell>
+                      </TableRow>
+                  </TableHead>
+                  <TableBody>
+                      {filteredPerformanceData.map((vehicle) => (
+                          <TableRow key={vehicle.id} onClick={() => handleRowClick(vehicle)} sx={{ cursor: 'pointer', '&:hover': { backgroundColor: theme.palette.action.hover } }}>
+                              <TableCell fontWeight="bold">{vehicle.name}</TableCell>
+                              <TableCell align="right">{vehicle.Capacidad}</TableCell>
+                              <TableCell align="right">{vehicle.CF}</TableCell>
+                              <TableCell align="right">{vehicle.PESO}</TableCell>
+                          </TableRow>
+                      ))}
+                  </TableBody>
+                </Table>
+            </TableContainer>
           </Box>
-        ) : (
-          <TableContainer component={Paper} elevation={3} sx={{ flexGrow: 1, overflow: 'auto', backgroundColor: 'transparent', backgroundImage: 'none' }}>
-              <Table stickyHeader>
-                <TableHead>
-                    <TableRow>
-                        <TableCell>Placa</TableCell>
-                        <TableCell align="right">Capacidad</TableCell>
-                        <TableCell align="right">CF</TableCell>
-                        <TableCell align="right">PESO</TableCell>
-                    </TableRow>
-                </TableHead>
-                <TableBody>
-                    {filteredPerformanceData.map((vehicle) => (
-                        <TableRow key={vehicle.id} onClick={() => handleRowClick(vehicle)} sx={{ cursor: 'pointer', '&:hover': { backgroundColor: theme.palette.action.hover } }}>
-                            <TableCell fontWeight="bold">{vehicle.name}</TableCell>
-                            <TableCell align="right">{vehicle.Capacidad}</TableCell>
-                            <TableCell align="right">{vehicle.CF}</TableCell>
-                            <TableCell align="right">{vehicle.PESO}</TableCell>
-                        </TableRow>
-                    ))}
-                </TableBody>
-              </Table>
-          </TableContainer>
-        )}
-      </Box>
+        </>
+      )}
+
+      {isMobile && (
+        <>
+          <Fab color="primary" sx={{ position: 'fixed', bottom: 72, right: 16, zIndex: 1000 }} onClick={() => setOpenDataDialog(true)}>
+            <FaDatabase />
+          </Fab>
+          <Dialog fullScreen open={openDataDialog} onClose={() => setOpenDataDialog(false)} TransitionComponent={Transition}>
+            <AppBar sx={{ position: 'relative' }}>
+              <Toolbar>
+                <IconButton edge="start" color="inherit" onClick={() => setOpenDataDialog(false)} aria-label="close">
+                  <FaTimes />
+                </IconButton>
+                <Typography sx={{ ml: 2, flex: 1 }} variant="h6">Rendimiento Detallado</Typography>
+              </Toolbar>
+            </AppBar>
+            <Box sx={{ display: 'flex', flexDirection: 'column', height: 'calc(100% - 64px)', overflow: 'hidden' }}>
+              <Box sx={{ p: 2, flexShrink: 0, borderBottom: `1px solid ${theme.palette.divider}` }}>
+                <DataFilters />
+              </Box>
+              <Box sx={{ flexGrow: 1, overflowY: 'auto', p: 2 }}>
+                <Grid container spacing={2}>
+                  {filteredPerformanceData.map((vehicle) => (
+                    <Grid item xs={12} key={vehicle.id}>
+                      <Card elevation={2} onClick={() => handleRowClick(vehicle)} sx={{ width: '100%', cursor: 'pointer' }}>
+                        <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
+                          <Typography variant="subtitle1" fontWeight="bold" color="primary" gutterBottom>{vehicle.name}</Typography>
+                          <Divider sx={{ my: 1 }} />
+                          <Box display="flex" justifyContent="space-between">
+                            <Box>
+                              <Typography variant="caption" color="textSecondary" display="block">Capacidad</Typography>
+                              <Typography variant="body2" fontWeight="bold">{vehicle.Capacidad}</Typography>
+                            </Box>
+                            <Box textAlign="center">
+                              <Typography variant="caption" color="textSecondary" display="block">CF</Typography>
+                              <Typography variant="body2" fontWeight="bold" sx={{ color: '#28a745' }}>{vehicle.CF}</Typography>
+                            </Box>
+                            <Box textAlign="right">
+                              <Typography variant="caption" color="textSecondary" display="block">PESO</Typography>
+                              <Typography variant="body2" fontWeight="bold" sx={{ color: '#ffc107' }}>{vehicle.PESO}</Typography>
+                            </Box>
+                          </Box>
+                        </CardContent>
+                      </Card>
+                    </Grid>
+                  ))}
+                </Grid>
+              </Box>
+            </Box>
+          </Dialog>
+        </>
+      )}
+
       <DetailsModal open={openModal} onClose={handleCloseModal} data={selectedRecord} />
     </Box>
   );

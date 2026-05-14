@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo, forwardRef } from "react";
 import {
   Alert,
   Box,
@@ -24,6 +24,11 @@ import {
   useMediaQuery,
   IconButton,
   Divider,
+  Fab,
+  Dialog,
+  AppBar,
+  Toolbar,
+  Slide
 } from "@mui/material";
 import {
   BarChart,
@@ -39,17 +44,22 @@ import {
   Legend,
   LabelList,
 } from "recharts";
-import { FaFileCsv, FaMapMarkerAlt } from "react-icons/fa";
+import { FaFileCsv, FaMapMarkerAlt, FaDatabase, FaTimes } from "react-icons/fa";
 import api from "../services/api";
 import { useFleet } from "../context/FleetContext";
 import DetailsModal from '../components/DetailsModal';
 import { useTheme } from '@mui/material/styles';
+
+const Transition = forwardRef(function Transition(props, ref) {
+  return <Slide direction="up" ref={ref} {...props} />;
+});
 
 function OnTimeDeliveryReport() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [visits, setVisits] = useState([]);
   const [openModal, setOpenModal] = useState(false);
+  const [openDataDialog, setOpenDataDialog] = useState(false);
   const [selectedRecord, setSelectedRecord] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
@@ -195,17 +205,33 @@ function OnTimeDeliveryReport() {
     { name: 'Fallida', value: reportData.failedVisits },
   ];
 
+  const DataFilters = ({ hideDownload = false }) => (
+    <Box sx={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', gap: 1 }}>
+      <TextField label="Buscar cliente..." variant="outlined" size="small" fullWidth value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
+      <Box display="flex" gap={1}>
+        <FormControl size="small" sx={{ minWidth: 120, flexGrow: 1 }}>
+            <InputLabel>Estado</InputLabel>
+            <Select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} label="Estado">
+                <MenuItem value="">Todos</MenuItem>
+                {Object.keys(STATUS_COLORS).map(s => <MenuItem key={s} value={s}>{s}</MenuItem>)}
+            </Select>
+        </FormControl>
+        {!hideDownload && <Button variant="contained" onClick={handleDownloadCsv}><FaFileCsv /></Button>}
+      </Box>
+    </Box>
+  );
+
   return (
     <Box sx={{ p: isMobile ? 1 : 2, height: '100%', display: 'flex', flexDirection: 'column', gap: 2 }}>
       {/* Summary Stats */}
-      <Paper elevation={3} sx={{ p: 1, display: 'flex', justifyContent: 'space-around', backgroundColor: 'transparent', backgroundImage: 'none' }}>
+      <Paper elevation={3} sx={{ p: 1, display: 'flex', justifyContent: 'space-around', backgroundColor: 'transparent', backgroundImage: 'none', flexShrink: 0 }}>
         <Box textAlign="center"><Typography variant="caption" color="textSecondary">Total</Typography><Typography variant="subtitle1" fontWeight="bold">{reportData.totalVisits}</Typography></Box>
         <Box textAlign="center"><Typography variant="caption" color="success.main">OK</Typography><Typography variant="subtitle1" fontWeight="bold" color="success.main">{reportData.satisfactoryVisits}</Typography></Box>
         <Box textAlign="center"><Typography variant="caption" color="warning.main">Pnd</Typography><Typography variant="subtitle1" fontWeight="bold" color="warning.main">{reportData.pendingVisits}</Typography></Box>
         <Box textAlign="center"><Typography variant="caption" color="error.main">Fail</Typography><Typography variant="subtitle1" fontWeight="bold" color="error.main">{reportData.failedVisits}</Typography></Box>
       </Paper>
       
-      {/* Charts Section */}
+      {/* Charts Section - PRESERVED ORIGINAL DESIGN */}
       <Box display="flex" flexDirection={isMobile ? 'column' : 'row'} gap={2} sx={{ flexShrink: 0, minHeight: isMobile ? 'auto' : '40%' }}>
         <Paper elevation={3} sx={{ flex: isMobile ? '0 0 40vh' : '0 1 30%', p: 1, backgroundColor: 'transparent', backgroundImage: 'none' }}>
           <ResponsiveContainer width="100%" height="100%">
@@ -234,80 +260,91 @@ function OnTimeDeliveryReport() {
         </Paper>
       </Box>
 
-      {/* Filters */}
-      <Box sx={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', gap: 1 }}>
-          <TextField label="Buscar cliente..." variant="outlined" size="small" fullWidth value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
-          <Box display="flex" gap={1}>
-            <FormControl size="small" sx={{ minWidth: 120, flexGrow: 1 }}>
-                <InputLabel>Estado</InputLabel>
-                <Select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} label="Estado">
-                    <MenuItem value="">Todos</MenuItem>
-                    {Object.keys(STATUS_COLORS).map(s => <MenuItem key={s} value={s}>{s}</MenuItem>)}
-                </Select>
-            </FormControl>
-            <Button variant="contained" onClick={handleDownloadCsv}><FaFileCsv /></Button>
-          </Box>
-      </Box>
-
-      {/* Content Section */}
-      <Box sx={{ flexGrow: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-        {isMobile ? (
-          <Box sx={{ flexGrow: 1, overflowY: 'auto' }}>
-            <Grid container spacing={1}>
-              {filteredDetails.map((detail) => (
-                <Grid xs={12} key={detail.id}>
-                  <Card elevation={2} onClick={() => handleRowClick(detail)} sx={{ cursor: 'pointer' }}>
-                    <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
-                      <Box display="flex" justifyContent="space-between" mb={0.5}>
-                        <Typography variant="subtitle2" fontWeight="bold" noWrap sx={{ maxWidth: '70%' }}>{detail.title}</Typography>
-                        <Typography variant="caption" sx={{ color: STATUS_COLORS[detail.status], fontWeight: 'bold' }}>{detail.status}</Typography>
-                      </Box>
-                      <Typography variant="caption" color="textSecondary" display="block" noWrap>{detail.address}</Typography>
-                      <Divider sx={{ my: 1 }} />
-                      <Box display="flex" justifyContent="space-between" alignItems="center">
-                        <Typography variant="caption">{detail.driverName}</Typography>
-                        <Box display="flex" gap={2} alignItems="center">
-                          <Typography variant="caption" fontWeight="bold">{detail.checkout_time}</Typography>
-                          {detail.googleMapsUrl && (
-                            <IconButton size="small" component="a" href={detail.googleMapsUrl} target="_blank" onClick={(e) => e.stopPropagation()}>
-                              <FaMapMarkerAlt size={14} color={theme.palette.primary.main} />
-                            </IconButton>
-                          )}
-                        </Box>
-                      </Box>
-                    </CardContent>
-                  </Card>
-                </Grid>
-              ))}
-            </Grid>
-          </Box>
-        ) : (
-          <TableContainer component={Paper} elevation={3} sx={{ flexGrow: 1, overflow: 'auto', backgroundColor: 'transparent', backgroundImage: 'none' }}>
-            <Table stickyHeader>
-              <TableHead>
-                <TableRow>
-                  <TableCell>Cliente</TableCell>
-                  <TableCell>Dirección</TableCell>
-                  <TableCell>Conductor</TableCell>
-                  <TableCell align="right">Estado</TableCell>
-                  <TableCell align="right">Checkout</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {filteredDetails.map((detail) => (
-                  <TableRow key={detail.id} onClick={() => handleRowClick(detail)} sx={{ cursor: 'pointer', '&:hover': { backgroundColor: theme.palette.action.hover } }}>
-                    <TableCell>{detail.title}</TableCell>
-                    <TableCell>{detail.address}</TableCell>
-                    <TableCell>{detail.driverName}</TableCell>
-                    <TableCell align="right" sx={{ color: STATUS_COLORS[detail.status], fontWeight: 'bold' }}>{detail.status}</TableCell>
-                    <TableCell align="right">{detail.checkout_time}</TableCell>
+      {!isMobile && (
+        <>
+          <DataFilters />
+          {/* Content Section */}
+          <Box sx={{ flexGrow: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+            <TableContainer component={Paper} elevation={3} sx={{ flexGrow: 1, overflow: 'auto', backgroundColor: 'transparent', backgroundImage: 'none' }}>
+              <Table stickyHeader>
+                <TableHead>
+                  <TableRow>
+                    <TableCell>Cliente</TableCell>
+                    <TableCell>Dirección</TableCell>
+                    <TableCell>Conductor</TableCell>
+                    <TableCell align="right">Estado</TableCell>
+                    <TableCell align="right">Checkout</TableCell>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
-        )}
-      </Box>
+                </TableHead>
+                <TableBody>
+                  {filteredDetails.map((detail) => (
+                    <TableRow key={detail.id} onClick={() => handleRowClick(detail)} sx={{ cursor: 'pointer', '&:hover': { backgroundColor: theme.palette.action.hover } }}>
+                      <TableCell>{detail.title}</TableCell>
+                      <TableCell>{detail.address}</TableCell>
+                      <TableCell>{detail.driverName}</TableCell>
+                      <TableCell align="right" sx={{ color: STATUS_COLORS[detail.status], fontWeight: 'bold' }}>{detail.status}</TableCell>
+                      <TableCell align="right">{detail.checkout_time}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
+          </Box>
+        </>
+      )}
+
+      {isMobile && (
+        <>
+          <Fab color="primary" sx={{ position: 'fixed', bottom: 72, right: 16, zIndex: 1000 }} onClick={() => setOpenDataDialog(true)}>
+            <FaDatabase />
+          </Fab>
+          <Dialog fullScreen open={openDataDialog} onClose={() => setOpenDataDialog(false)} TransitionComponent={Transition}>
+            <AppBar sx={{ position: 'relative' }}>
+              <Toolbar>
+                <IconButton edge="start" color="inherit" onClick={() => setOpenDataDialog(false)} aria-label="close">
+                  <FaTimes />
+                </IconButton>
+                <Typography sx={{ ml: 2, flex: 1 }} variant="h6">Entregas Detalladas</Typography>
+              </Toolbar>
+            </AppBar>
+            <Box sx={{ display: 'flex', flexDirection: 'column', height: 'calc(100% - 64px)', overflow: 'hidden' }}>
+              <Box sx={{ p: 2, flexShrink: 0, borderBottom: `1px solid ${theme.palette.divider}` }}>
+                <DataFilters hideDownload />
+              </Box>
+              <Box sx={{ flexGrow: 1, overflowY: 'auto', p: 2 }}>
+                <Grid container spacing={2}>
+                  {filteredDetails.map((detail) => (
+                    <Grid item xs={12} key={detail.id}>
+                      <Card elevation={2} onClick={() => handleRowClick(detail)} sx={{ width: '100%', cursor: 'pointer' }}>
+                        <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
+                          <Box display="flex" justifyContent="space-between" mb={0.5}>
+                            <Typography variant="subtitle2" fontWeight="bold" noWrap sx={{ maxWidth: '70%' }}>{detail.title}</Typography>
+                            <Typography variant="caption" sx={{ color: STATUS_COLORS[detail.status], fontWeight: 'bold' }}>{detail.status}</Typography>
+                          </Box>
+                          <Typography variant="caption" color="textSecondary" display="block" noWrap>{detail.address}</Typography>
+                          <Divider sx={{ my: 1 }} />
+                          <Box display="flex" justifyContent="space-between" alignItems="center">
+                            <Typography variant="caption">{detail.driverName}</Typography>
+                            <Box display="flex" gap={2} alignItems="center">
+                              <Typography variant="caption" fontWeight="bold">{detail.checkout_time}</Typography>
+                              {detail.googleMapsUrl && (
+                                <IconButton size="small" component="a" href={detail.googleMapsUrl} target="_blank" onClick={(e) => e.stopPropagation()}>
+                                  <FaMapMarkerAlt size={14} color={theme.palette.primary.main} />
+                                </IconButton>
+                              )}
+                            </Box>
+                          </Box>
+                        </CardContent>
+                      </Card>
+                    </Grid>
+                  ))}
+                </Grid>
+              </Box>
+            </Box>
+          </Dialog>
+        </>
+      )}
+
       <DetailsModal open={openModal} onClose={handleCloseModal} data={selectedRecord} />
     </Box>
   );
