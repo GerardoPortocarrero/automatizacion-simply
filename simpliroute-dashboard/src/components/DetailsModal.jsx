@@ -1,10 +1,11 @@
 import React from 'react';
-import { Dialog, DialogTitle, DialogContent, DialogActions, Button, Typography, Box , Link } from '@mui/material';
+import { Dialog, DialogTitle, DialogContent, DialogActions, Button, Typography, Box , Link, useMediaQuery } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 
 
 function DetailsModal({ open, onClose, data }) {
   const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
   return (
     <Dialog 
@@ -12,10 +13,11 @@ function DetailsModal({ open, onClose, data }) {
       onClose={onClose} 
       fullWidth 
       maxWidth="sm"
+      fullScreen={isMobile}
       PaperProps={{
         sx: {
-          borderRadius: 0,
-          border: `1px solid ${theme.palette.divider}`,
+          borderRadius: isMobile ? 0 : 2,
+          border: isMobile ? 'none' : `1px solid ${theme.palette.divider}`,
           backgroundColor: theme.palette.background.paper,
           color: theme.palette.text.primary,
         }
@@ -31,10 +33,14 @@ function DetailsModal({ open, onClose, data }) {
           Detalles del Registro
         </Typography>
       </DialogTitle>
-      <DialogContent sx={{ paddingY: 2, paddingX: 3, backgroundColor: theme.palette.background.default }}>
+      <DialogContent sx={{ paddingY: 2, paddingX: isMobile ? 2 : 3, backgroundColor: theme.palette.background.default }}>
         {data ? (
           <Box sx={{ overflowX: 'auto', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
-            <pre style={{ margin: 0, color: theme.palette.text.primary }}>
+            <pre style={{ 
+              margin: 0, 
+              color: theme.palette.text.primary,
+              fontSize: isMobile ? '0.75rem' : '0.875rem'
+            }}>
               {JSON.stringify(data, null, 2)}
             </pre>
           </Box>
@@ -47,7 +53,7 @@ function DetailsModal({ open, onClose, data }) {
         borderTop: `1px solid ${theme.palette.divider}`,
         padding: 1,
       }}>
-        <Button onClick={onClose} color="primary" variant="contained">Cerrar</Button>
+        <Button onClick={onClose} color="primary" variant="contained" fullWidth={isMobile}>Cerrar</Button>
       </DialogActions>
     </Dialog>
   );

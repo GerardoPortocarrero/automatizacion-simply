@@ -1,22 +1,57 @@
-import React, { useEffect, useState, useMemo } from 'react';
-import { Box, Typography, CircularProgress, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, TextField, Select, MenuItem, FormControl, InputLabel, Alert } from '@mui/material';
+import React, { useEffect, useState, useMemo, forwardRef } from 'react';
+import { 
+  Box, 
+  Typography, 
+  CircularProgress, 
+  Table, 
+  TableBody, 
+  TableCell, 
+  TableContainer, 
+  TableHead, 
+  TableRow, 
+  Paper, 
+  TextField, 
+  Select, 
+  MenuItem, 
+  FormControl, 
+  InputLabel, 
+  Alert, 
+  Card, 
+  CardContent, 
+  useMediaQuery, 
+  Divider,
+  Fab,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Button,
+  Slide
+} from '@mui/material';
 import api from '../services/api';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LabelList } from 'recharts';
 import DetailsModal from '../components/DetailsModal';
 import { useTheme } from '@mui/material/styles';
-import { useFleet } from '../context/FleetContext'; // Import useFleet
+import { useFleet } from '../context/FleetContext';
+import { FaDatabase } from 'react-icons/fa';
+
+const Transition = forwardRef(function Transition(props, ref) {
+  return <Slide direction="up" ref={ref} {...props} />;
+});
 
 function DailyRouteReport() {
   const [loading, setLoading] = useState(true);
   const [routes, setRoutes] = useState([]);
   const [error, setError] = useState(null);
   const [openModal, setOpenModal] = useState(false);
+  const [openDataDialog, setOpenDataDialog] = useState(false);
   const [selectedRecord, setSelectedRecord] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
 
   const theme = useTheme();
-  const { selectedDate, activeApi } = useFleet(); // Get selectedDate and activeApi from context
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+  const { selectedDate, activeApi } = useFleet();
 
   useEffect(() => {
     const fetchDailyRoutes = async () => {
@@ -85,14 +120,14 @@ function DailyRouteReport() {
       } catch (err) {
         console.error('Error fetching daily routes:', err);
         setError(`No se pudieron cargar las rutas para la fecha ${selectedDate}.`);
-        setRoutes([]); // Clear routes on error
+        setRoutes([]);
       } finally {
         setLoading(false);
       }
     };
 
     fetchDailyRoutes();
-  }, [selectedDate, activeApi]); // Re-run effect when selectedDate or activeApi changes
+  }, [selectedDate, activeApi]);
 
   const handleRowClick = (record) => {
     setSelectedRecord(record);
@@ -101,7 +136,7 @@ function DailyRouteReport() {
 
   const handleCloseModal = () => {
     setOpenModal(false);
-    setSelectedRecord(null); // Clear selected record on close
+    setSelectedRecord(null);
   };
   
   const uniqueStatuses = useMemo(() => [...new Set(routes.map(route => route.status))], [routes]);
@@ -145,14 +180,45 @@ function DailyRouteReport() {
     );
   }
 
+  const DataFilters = () => (
+    <Box sx={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', gap: 2, flexShrink: 0 }}>
+      <TextField
+          label="Buscar Vehículo o Conductor"
+          variant="outlined"
+          size="small"
+          fullWidth
+          value={searchTerm}
+          onChange={e => setSearchTerm(e.target.value)}
+      />
+      <FormControl size="small" fullWidth={isMobile} sx={{ minWidth: isMobile ? '100%' : 200 }}>
+          <InputLabel>Estado</InputLabel>
+          <Select
+              value={statusFilter}
+              onChange={e => setStatusFilter(e.target.value)}
+              label="Estado"
+          >
+              <MenuItem value="">Todos</MenuItem>
+              {uniqueStatuses.map(status => (
+                  <MenuItem key={status} value={status}>{status}</MenuItem>
+              ))}
+          </Select>
+      </FormControl>
+    </Box>
+  );
+
   return (
-    <Box sx={{ p: 2, height: '100%', display: 'flex', flexDirection: 'column' }}>
+    <Box sx={{ p: isMobile ? 1 : 2, height: '100%', display: 'flex', flexDirection: 'column', gap: 2 }}>
       {/* Chart Section */}
-      <Paper elevation={3} sx={{ flex: '0 1 45%', backgroundColor: 'transparent', backgroundImage: 'none' }}>
+      <Paper elevation={3} sx={{ 
+        flex: isMobile ? '0 0 60vh' : '0 1 45%', 
+        backgroundColor: 'transparent', 
+        backgroundImage: 'none',
+        p: 1
+      }}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
             data={chartData}
-            margin={{ top: 20, right: 20, left: 20, bottom: 75 }}
+            margin={{ top: 20, right: 10, left: -20, bottom: isMobile ? 60 : 75 }}
           >
             <CartesianGrid stroke={theme.palette.divider} strokeDasharray="3 3" />
             <XAxis 
@@ -160,121 +226,189 @@ function DailyRouteReport() {
                 angle={-45} 
                 textAnchor="end" 
                 interval={0}
-                style={{ fontSize: '0.9rem' }}
+                style={{ fontSize: isMobile ? '0.7rem' : '0.9rem' }}
                 stroke={theme.palette.text.secondary}
-                axisLine={{ stroke: theme.palette.divider }} 
-                tick={{ fill: theme.palette.text.secondary }}
             />
-            <YAxis yAxisId="left" orientation="left" stroke={theme.palette.primary.main} axisLine={{ stroke: theme.palette.divider }} tick={{ fill: theme.palette.text.secondary }} domain={[0, dataMax => Math.round(dataMax * 1.1)]} />
-            <YAxis yAxisId="right" orientation="right" stroke={theme.palette.secondary.main} axisLine={{ stroke: theme.palette.divider }} tick={{ fill: theme.palette.text.secondary }} domain={[0, dataMax => Math.round(dataMax * 1.1)]} />
+            <YAxis yAxisId="left" orientation="left" stroke={theme.palette.primary.main} tick={{ fontSize: '0.8rem' }} />
+            <YAxis yAxisId="right" orientation="right" stroke={theme.palette.secondary.main} tick={{ fontSize: '0.8rem' }} />
             <Tooltip content={<CustomTooltip />} />
-            <Legend verticalAlign="top" align="center" wrapperStyle={{ paddingBottom: '10px', color: theme.palette.text.primary }} />
+            <Legend verticalAlign="top" align="center" wrapperStyle={{ paddingBottom: '10px', fontSize: '0.8rem' }} />
             <Bar yAxisId="left" dataKey="Visitas" fill={theme.palette.primary.main}>
-                <LabelList dataKey="Visitas" position="top" style={{ fill: theme.palette.text.secondary }} formatter={(value) => value === 0 ? '' : value} />
+                <LabelList dataKey="Visitas" position="top" style={{ fill: theme.palette.text.primary, fontSize: '0.9rem', fontWeight: 'bold' }} />
             </Bar>
             <Bar yAxisId="right" dataKey="Distancia (km)" fill={theme.palette.secondary.main}>
-                <LabelList dataKey="Distancia (km)" position="top" style={{ fill: theme.palette.text.secondary }} formatter={(value) => value === 0 ? '' : value} />
+                <LabelList dataKey="Distancia (km)" position="top" style={{ fill: theme.palette.text.primary, fontSize: '0.9rem', fontWeight: 'bold' }} />
             </Bar>
           </BarChart>
         </ResponsiveContainer>
       </Paper>
       
-      {/* Table Section */}
-      <Box sx={{ flex: '1 1 55%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-        {/* Filter and Search Section */}
-        <Box sx={{ display: 'flex', gap: 2, mb: 2, flexShrink: 0, mt: 2 }}>
-            <TextField
-                label="Buscar por Vehículo o Conductor"
-                variant="outlined"
-                value={searchTerm}
-                onChange={e => setSearchTerm(e.target.value)}
-                sx={{ flexGrow: 1 }}
-            />
-            <FormControl sx={{ minWidth: 200 }}>
-                <InputLabel>Filtrar por Estado</InputLabel>
-                <Select
-                    value={statusFilter}
-                    onChange={e => setStatusFilter(e.target.value)}
-                    label="Filtrar por Estado"
-                >
-                    <MenuItem value="">Todos</MenuItem>
-                    {uniqueStatuses.map(status => (
-                        <MenuItem key={status} value={status}>{status}</MenuItem>
+      {!isMobile && (
+        <>
+          <DataFilters />
+          <Box sx={{ flexGrow: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+            <TableContainer component={Paper} elevation={3} sx={{ flexGrow: 1, overflow: 'auto', backgroundColor: 'transparent', backgroundImage: 'none' }}>
+                <Table stickyHeader>
+                <TableHead>
+                    <TableRow>
+                    <TableCell>N°</TableCell>
+                    <TableCell>Vehículo</TableCell>
+                    <TableCell align="right">Conductor</TableCell>
+                    <TableCell align="right">Estado</TableCell>
+                    <TableCell align="right">Visitas</TableCell>
+                    <TableCell align="right">Distancia (km)</TableCell>
+                    <TableCell align="right">Duración Est.</TableCell>
+                    <TableCell align="right">Hora Inicio Real</TableCell>
+                    </TableRow>
+                </TableHead>
+                <TableBody>
+                    {filteredRoutes.map((route, index) => (
+                    <TableRow
+                        key={route.id}
+                        sx={{ 
+                            cursor: 'pointer',
+                            '&:hover': { backgroundColor: theme.palette.action.hover }
+                        }}
+                        onClick={() => handleRowClick(route)}
+                    >
+                        <TableCell>{index + 1}</TableCell>
+                        <TableCell fontWeight="bold">{route.vehicle_plate}</TableCell>
+                        <TableCell align="right">{route.driver_name}</TableCell>
+                        <TableCell align="right">{route.status}</TableCell>
+                        <TableCell align="right">{route.total_visits}</TableCell>
+                        <TableCell align="right">{route.total_distance_km}</TableCell>
+                        <TableCell align="right">{route.total_duration}</TableCell>
+                        <TableCell align="right">{route.real_start_time_formatted}</TableCell>
+                    </TableRow>
                     ))}
-                </Select>
-            </FormControl>
-        </Box>
+                </TableBody>
+                </Table>
+            </TableContainer>
+          </Box>
+        </>
+      )}
 
-        <TableContainer component={Paper} elevation={3} sx={{ flexGrow: 1, overflow: 'auto', backgroundColor: 'transparent', backgroundImage: 'none' }}>
-            <Table sx={{ minWidth: 650 }} stickyHeader>
-            <TableHead>
-                <TableRow>
-                <TableCell>N°</TableCell>
-                <TableCell>Vehículo</TableCell>
-                <TableCell align="right">Conductor</TableCell>
-                <TableCell align="right">Estado</TableCell>
-                <TableCell align="right">Visitas</TableCell>
-                <TableCell align="right">Distancia (km)</TableCell>
-                <TableCell align="right">Duración Est.</TableCell>
-                <TableCell align="right">Hora Inicio Real</TableCell>
-                </TableRow>
-            </TableHead>
-            <TableBody>
-                {filteredRoutes.map((route, index) => (
-                <TableRow
+      {isMobile && (
+        <>
+          <Fab 
+            color="primary" 
+            aria-label="data" 
+            sx={{ position: 'fixed', bottom: 72, right: 16, zIndex: 1000 }}
+            onClick={() => setOpenDataDialog(true)}
+          >
+            <FaDatabase />
+          </Fab>
+
+          <Dialog
+            fullScreen
+            open={openDataDialog}
+            onClose={() => setOpenDataDialog(false)}
+            TransitionComponent={Transition}
+            PaperProps={{
+              sx: {
+                backgroundColor: theme.palette.background.default,
+              }
+            }}
+          >
+            <DialogTitle sx={{ 
+              backgroundColor: theme.palette.background.paper, 
+              borderBottom: `1px solid ${theme.palette.divider}`,
+              p: 2,
+              flexShrink: 0
+            }}>
+              <Typography variant="h6" fontWeight="bold">Datos de Rutas</Typography>
+              <Box sx={{ mt: 2 }}>
+                <DataFilters />
+              </Box>
+            </DialogTitle>
+            
+            <DialogContent sx={{ p: 2, backgroundColor: theme.palette.background.default }}>
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, width: '100%', pt: 1 }}>
+                {filteredRoutes.map((route) => (
+                  <Card 
                     key={route.id}
-                    sx={{ 
-                        '&:last-child td, &:last-child th': { border: 0 },
-                        cursor: 'pointer',
-                        '&:hover': {
-                            backgroundColor: theme.palette.action.hover,
-                        }
-                    }}
+                    elevation={2} 
                     onClick={() => handleRowClick(route)}
-                >
-                    <TableCell>{index + 1}</TableCell>
-                    <TableCell component="th" scope="row">
-                    {route.vehicle_plate || 'N/A'}
-                    </TableCell>
-                    <TableCell align="right">{route.driver_name || 'N/A'}</TableCell>
-                    <TableCell align="right">{route.status || 'N/A'}</TableCell>
-                    <TableCell align="right">{route.total_visits || 0}</TableCell>
-                    <TableCell align="right">{route.total_distance_km}</TableCell>
-                    <TableCell align="right">{route.total_duration || 'N/A'}</TableCell>
-                    <TableCell align="right">{route.real_start_time_formatted}</TableCell>
-                </TableRow>
+                    sx={{ 
+                      width: '100%',
+                      cursor: 'pointer',
+                      '&:hover': { backgroundColor: theme.palette.action.hover }
+                    }}
+                  >
+                    <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
+                      <Box display="flex" justifyContent="space-between" alignItems="center" mb={1}>
+                        <Typography variant="subtitle1" fontWeight="bold" color="primary">
+                          {route.vehicle_plate}
+                        </Typography>
+                        <Typography variant="caption" sx={{ 
+                          px: 1, py: 0.5, borderRadius: 1, 
+                          backgroundColor: theme.palette.action.selected,
+                          fontWeight: 'bold'
+                        }}>
+                          {route.status}
+                        </Typography>
+                      </Box>
+                      <Typography variant="body2" color="textSecondary" gutterBottom>
+                        {route.driver_name}
+                      </Typography>
+                      <Divider sx={{ my: 1 }} />
+                      <Box display="flex" justifyContent="space-between">
+                        <Box>
+                          <Typography variant="caption" display="block" color="textSecondary">Visitas</Typography>
+                          <Typography variant="body2" fontWeight="bold">{route.total_visits}</Typography>
+                        </Box>
+                        <Box textAlign="center">
+                          <Typography variant="caption" display="block" color="textSecondary">Distancia</Typography>
+                          <Typography variant="body2" fontWeight="bold">{route.total_distance_km} km</Typography>
+                        </Box>
+                        <Box textAlign="right">
+                          <Typography variant="caption" display="block" color="textSecondary">Inicio</Typography>
+                          <Typography variant="body2" fontWeight="bold">{route.real_start_time_formatted}</Typography>
+                        </Box>
+                      </Box>
+                    </CardContent>
+                  </Card>
                 ))}
-            </TableBody>
-            </Table>
-        </TableContainer>
-      </Box>
+              </Box>
+            </DialogContent>
+
+            <DialogActions sx={{ 
+              backgroundColor: theme.palette.background.paper, 
+              borderTop: `1px solid ${theme.palette.divider}`,
+              p: 2,
+              flexShrink: 0
+            }}>
+              <Button onClick={() => setOpenDataDialog(false)} color="primary" variant="contained" fullWidth>
+                Cerrar
+              </Button>
+            </DialogActions>
+          </Dialog>
+        </>
+      )}
+
       <DetailsModal open={openModal} onClose={handleCloseModal} data={selectedRecord} />
     </Box>
   );
 }
 
-// Custom Recharts Tooltip component
 const CustomTooltip = ({ active, payload, label }) => {
-  const theme = useTheme(); // Use theme inside the custom component
-
+  const theme = useTheme();
   if (active && payload && payload.length) {
     return (
       <Paper elevation={3} sx={{
         padding: theme.spacing(1),
         backgroundColor: theme.palette.background.paper,
         border: `1px solid ${theme.palette.divider}`,
-        color: theme.palette.text.primary, // Ensure text color is primary
       }}>
         <Typography variant="body2" sx={{ fontWeight: 'bold' }}>{label}</Typography>
         {payload.map((entry, index) => (
-          <Typography key={`item-${index}`} variant="caption" sx={{ color: entry.color || theme.palette.text.primary }}>
-            {`${entry.name}: ${entry.value === 0 || entry.value === null || entry.value === undefined ? "N/A" : entry.value}`}
+          <Typography key={`item-${index}`} variant="caption" display="block" sx={{ color: entry.color }}>
+            {`${entry.name}: ${entry.value || "N/A"}`}
           </Typography>
         ))}
       </Paper>
     );
   }
-
   return null;
 };
 

@@ -19,8 +19,6 @@ body.light {
 }
 
 * {
-  border-radius: 0 !important;
-  box-shadow: none !important;
   scrollbar-width: thin;
   scrollbar-color: var(--theme-scrollbar-thumb) var(--theme-scrollbar-track);
 }
