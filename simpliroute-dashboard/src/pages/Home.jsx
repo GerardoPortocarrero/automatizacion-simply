@@ -239,16 +239,16 @@ function Home() {
             
             <Box sx={{ 
               position: 'absolute', 
-              bottom: '25%', 
+              bottom: '18%', 
               left: '50%', 
               transform: 'translateX(-50%)', 
               textAlign: 'center',
               width: '100%'
             }}>
-              <Typography variant={isMobile ? "h2" : "h1"} sx={{ fontWeight: 900, color: getRejectionColor(needleValue), lineHeight: 0.9, fontSize: isMobile ? '4rem' : '8.5rem' }}>
+              <Typography variant={isMobile ? "h2" : "h1"} sx={{ fontWeight: 900, color: getRejectionColor(needleValue), lineHeight: 0.8, fontSize: isMobile ? '3.5rem' : '6.5rem' }}>
                 {stats.rejectionPerc}%
               </Typography>
-              <Typography variant="h6" sx={{ fontWeight: 900, color: theme.palette.text.secondary, mt: 1, textTransform: 'uppercase', letterSpacing: 3 }}>
+              <Typography variant="h6" sx={{ fontWeight: 900, color: theme.palette.text.secondary, mt: 0, textTransform: 'uppercase', letterSpacing: 2, fontSize: isMobile ? '0.7rem' : '1rem' }}>
                 RECHAZO TOTAL
               </Typography>
             </Box>
