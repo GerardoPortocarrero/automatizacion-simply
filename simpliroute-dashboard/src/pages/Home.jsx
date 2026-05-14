@@ -79,7 +79,7 @@ function Home() {
     return {
       total: { load: totalLoad.toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), clients: totalClients },
       rejected: { load: rejectedLoad.toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), clients: rejectedClients },
-      rejectionPerc: rejectionPercentage.toFixed(1),
+      rejectionPerc: rejectionPercentage.toFixed(2),
       progress: { load: progressLoad.toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), clients: progressClients, perc: progressPercentage.toFixed(1) },
       pending: { load: pendingLoad.toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), clients: pendingClients }
     };
@@ -216,13 +216,13 @@ function Home() {
 
         {/* Speedometer - Rejection Rate */}
         <Box sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
-          <Box sx={{ width: '100%', height: '100%', maxWidth: '800px', position: 'relative' }}>
+          <Box sx={{ width: '100%', height: '100%', maxWidth: isMobile ? '800px' : '1000px', maxHeight: isMobile ? '450px' : '550px', position: 'relative' }}>
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
                   data={chartData}
                   cx="50%"
-                  cy="90%"
+                  cy="75%"
                   startAngle={180}
                   endAngle={0}
                   innerRadius="70%"
@@ -239,13 +239,13 @@ function Home() {
             
             <Box sx={{ 
               position: 'absolute', 
-              bottom: '10%', 
+              bottom: '25%', 
               left: '50%', 
               transform: 'translateX(-50%)', 
               textAlign: 'center',
               width: '100%'
             }}>
-              <Typography variant={isMobile ? "h2" : "h1"} sx={{ fontWeight: 900, color: getRejectionColor(needleValue), lineHeight: 0.9, fontSize: isMobile ? '4rem' : '7rem' }}>
+              <Typography variant={isMobile ? "h2" : "h1"} sx={{ fontWeight: 900, color: getRejectionColor(needleValue), lineHeight: 0.9, fontSize: isMobile ? '4rem' : '8.5rem' }}>
                 {stats.rejectionPerc}%
               </Typography>
               <Typography variant="h6" sx={{ fontWeight: 900, color: theme.palette.text.secondary, mt: 1, textTransform: 'uppercase', letterSpacing: 3 }}>
