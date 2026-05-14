@@ -119,6 +119,13 @@ function OnTimeDeliveryReport() {
         if (words.length >= 2) chartDriverName = `${words[0]} ${words[1][0]}.`;
       }
       
+      let estimatedTime = 'N/A';
+      if (visit.estimated_arrival_time) {
+          try {
+              estimatedTime = new Date(visit.estimated_arrival_time).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+          } catch(e) {}
+      }
+
       return {
         id: visit.id,
         title: visit.title || `Visita ${visit.id}`,
@@ -131,7 +138,8 @@ function OnTimeDeliveryReport() {
           ? `https://www.google.com/maps/search/?api=1&query=${visit.latitude},${visit.longitude}`
           : null,
         status: visitStatus,
-        checkout_time: visit.checkout_time ? new Date(visit.checkout_time).toLocaleTimeString('es-ES') : 'N/A',
+        estimated_time: estimatedTime,
+        checkout_time: visit.checkout_time ? new Date(visit.checkout_time).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) : 'N/A',
         originalVisitId: visit.id,
       };
     });
@@ -224,29 +232,33 @@ function OnTimeDeliveryReport() {
 
   return (
     <Box sx={{ p: isMobile ? 1 : 2, height: '100%', display: 'flex', flexDirection: 'column', gap: 2 }}>
-      {/* Summary Stats - Professional Rectangular Style */}
+      {/* Summary Stats - Ultra Compact Horizontal Design */}
       <Box sx={{ 
         display: 'grid', 
         gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(4, 1fr)',
-        gap: 2,
+        gap: 1.5,
         flexShrink: 0 
       }}>
-        <Paper elevation={0} sx={{ p: 2, border: `1px solid ${theme.palette.divider}`, borderRadius: 0, borderTop: `4px solid ${theme.palette.primary.main}`, backgroundColor: 'transparent', backgroundImage: 'none' }}>
-          <Typography variant="caption" sx={{ fontWeight: 800, color: theme.palette.primary.main, textTransform: 'uppercase' }}>Total Visitas</Typography>
-          <Typography variant="h4" sx={{ fontWeight: 900, mt: 0.5 }}>{reportData.totalVisits}</Typography>
-        </Paper>
-        <Paper elevation={0} sx={{ p: 2, border: `1px solid ${theme.palette.divider}`, borderRadius: 0, borderTop: `4px solid ${theme.palette.success.main}`, backgroundColor: 'transparent', backgroundImage: 'none' }}>
-          <Typography variant="caption" sx={{ fontWeight: 800, color: theme.palette.success.main, textTransform: 'uppercase' }}>Satisfactorio</Typography>
-          <Typography variant="h4" sx={{ fontWeight: 900, mt: 0.5 }}>{reportData.satisfactoryVisits}</Typography>
-        </Paper>
-        <Paper elevation={0} sx={{ p: 2, border: `1px solid ${theme.palette.divider}`, borderRadius: 0, borderTop: `4px solid ${theme.palette.warning.main}`, backgroundColor: 'transparent', backgroundImage: 'none' }}>
-          <Typography variant="caption" sx={{ fontWeight: 800, color: theme.palette.warning.main, textTransform: 'uppercase' }}>Pendiente</Typography>
-          <Typography variant="h4" sx={{ fontWeight: 900, mt: 0.5 }}>{reportData.pendingVisits}</Typography>
-        </Paper>
-        <Paper elevation={0} sx={{ p: 2, border: `1px solid ${theme.palette.divider}`, borderRadius: 0, borderTop: `4px solid ${theme.palette.error.main}`, backgroundColor: 'transparent', backgroundImage: 'none' }}>
-          <Typography variant="caption" sx={{ fontWeight: 800, color: theme.palette.error.main, textTransform: 'uppercase' }}>Fallida</Typography>
-          <Typography variant="h4" sx={{ fontWeight: 900, mt: 0.5 }}>{reportData.failedVisits}</Typography>
-        </Paper>
+        {[
+          { label: 'Total Visitas', value: reportData.totalVisits, color: theme.palette.primary.main },
+          { label: 'Satisfactorio', value: reportData.satisfactoryVisits, color: theme.palette.success.main },
+          { label: 'Pendiente', value: reportData.pendingVisits, color: theme.palette.warning.main },
+          { label: 'Fallida', value: reportData.failedVisits, color: theme.palette.error.main }
+        ].map((item) => (
+          <Paper key={item.label} elevation={0} sx={{ 
+            px: 2, py: 0.5, 
+            border: `1px solid ${theme.palette.divider}`, 
+            borderRadius: 0, 
+            borderLeft: `4px solid ${item.color}`, 
+            backgroundColor: theme.palette.background.paper,
+            display: 'flex', 
+            alignItems: 'center', 
+            justifyContent: 'space-between'
+          }}>
+            <Typography variant="caption" sx={{ fontWeight: 800, color: theme.palette.text.secondary, textTransform: 'uppercase', fontSize: '0.65rem' }}>{item.label}</Typography>
+            <Typography variant="h6" sx={{ fontWeight: 900, color: item.color }}>{item.value}</Typography>
+          </Paper>
+        ))}
       </Box>
       
       {/* Charts Section */}
@@ -292,26 +304,27 @@ function OnTimeDeliveryReport() {
               <Table stickyHeader>
                 <TableHead>
                   <TableRow>
-                    <TableCell sx={{ fontSize: '0.95rem', fontWeight: 'bold' }}>N°</TableCell>
-                    <TableCell sx={{ fontSize: '0.95rem', fontWeight: 'bold' }}>Cliente</TableCell>
-                    <TableCell sx={{ fontSize: '0.95rem', fontWeight: 'bold' }}>Dirección</TableCell>
-                    <TableCell sx={{ fontSize: '0.95rem', fontWeight: 'bold' }}>Conductor</TableCell>
-                    <TableCell sx={{ fontSize: '0.95rem', fontWeight: 'bold' }}>Vehículo</TableCell>
-                    <TableCell align="right" sx={{ fontSize: '0.95rem', fontWeight: 'bold' }}>Carga</TableCell>
-                    <TableCell align="center" sx={{ fontSize: '0.95rem', fontWeight: 'bold' }}>Mapa</TableCell>
-                    <TableCell align="right" sx={{ fontSize: '0.95rem', fontWeight: 'bold' }}>Estado</TableCell>
-                    <TableCell align="right" sx={{ fontSize: '0.95rem', fontWeight: 'bold' }}>Checkout</TableCell>
+                    <TableCell sx={{ fontSize: '0.9rem', fontWeight: 'bold' }}>N°</TableCell>
+                    <TableCell sx={{ fontSize: '0.9rem', fontWeight: 'bold' }}>Cliente</TableCell>
+                    <TableCell sx={{ fontSize: '0.9rem', fontWeight: 'bold' }}>Dirección</TableCell>
+                    <TableCell sx={{ fontSize: '0.9rem', fontWeight: 'bold' }}>Conductor</TableCell>
+                    <TableCell sx={{ fontSize: '0.9rem', fontWeight: 'bold' }}>Vehículo</TableCell>
+                    <TableCell align="right" sx={{ fontSize: '0.9rem', fontWeight: 'bold' }}>Carga</TableCell>
+                    <TableCell align="center" sx={{ fontSize: '0.9rem', fontWeight: 'bold' }}>Mapa</TableCell>
+                    <TableCell align="right" sx={{ fontSize: '0.9rem', fontWeight: 'bold' }}>Estado</TableCell>
+                    <TableCell align="right" sx={{ fontSize: '0.9rem', fontWeight: 'bold' }}>Hora</TableCell>
+                    <TableCell align="right" sx={{ fontSize: '0.9rem', fontWeight: 'bold' }}>Checkout</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
                   {filteredDetails.map((detail, index) => (
                     <TableRow key={detail.id} onClick={() => handleRowClick(detail)} sx={{ cursor: 'pointer', '&:hover': { backgroundColor: theme.palette.action.hover } }}>
-                      <TableCell sx={{ fontSize: '0.9rem' }}>{index + 1}</TableCell>
-                      <TableCell sx={{ fontWeight: 'bold', fontSize: '0.9rem' }}>{detail.title}</TableCell>
-                      <TableCell sx={{ fontSize: '0.9rem' }}>{detail.address}</TableCell>
-                      <TableCell sx={{ fontSize: '0.9rem' }}>{detail.driverName}</TableCell>
-                      <TableCell sx={{ fontSize: '0.9rem' }}>{detail.vehiclePlate}</TableCell>
-                      <TableCell align="right" sx={{ fontSize: '0.9rem' }}>{detail.load} CF</TableCell>
+                      <TableCell sx={{ fontSize: '0.85rem' }}>{index + 1}</TableCell>
+                      <TableCell sx={{ fontWeight: 'bold', fontSize: '0.85rem' }}>{detail.title}</TableCell>
+                      <TableCell sx={{ fontSize: '0.85rem' }}>{detail.address}</TableCell>
+                      <TableCell sx={{ fontSize: '0.85rem' }}>{detail.driverName}</TableCell>
+                      <TableCell sx={{ fontSize: '0.85rem' }}>{detail.vehiclePlate}</TableCell>
+                      <TableCell align="right" sx={{ fontSize: '0.85rem' }}>{detail.load} CF</TableCell>
                       <TableCell align="center">
                         {detail.googleMapsUrl && (
                           <Button 
@@ -323,19 +336,21 @@ function OnTimeDeliveryReport() {
                             target="_blank" 
                             onClick={(e) => e.stopPropagation()}
                             sx={{ 
-                                minWidth: '80px', 
-                                p: 1, 
+                                minWidth: '100px', 
+                                py: 0.5, 
                                 borderRadius: 0,
-                                '& .MuiButton-startIcon': { margin: 0 },
+                                fontWeight: 'bold',
+                                fontSize: '0.7rem',
                                 '&:active, &:focus': { backgroundColor: theme.palette.primary.dark }
                             }}
                           >
-                            <FaMapMarkerAlt style={{ color: '#fff' }} />
+                            MAPA
                           </Button>
                         )}
                       </TableCell>
-                      <TableCell align="right" sx={{ color: STATUS_COLORS[detail.status], fontWeight: 'bold', fontSize: '0.9rem' }}>{detail.status}</TableCell>
-                      <TableCell align="right" sx={{ fontSize: '0.9rem' }}>{detail.checkout_time}</TableCell>
+                      <TableCell align="right" sx={{ color: STATUS_COLORS[detail.status], fontWeight: 'bold', fontSize: '0.85rem' }}>{detail.status}</TableCell>
+                      <TableCell align="right" sx={{ fontSize: '0.85rem' }}>{detail.estimated_time}</TableCell>
+                      <TableCell align="right" sx={{ fontSize: '0.85rem' }}>{detail.checkout_time}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -396,6 +411,10 @@ function OnTimeDeliveryReport() {
                         <Grid item xs={6}>
                           <Typography variant="caption" color="textSecondary" display="block">Vehículo / Carga</Typography>
                           <Typography variant="body2" sx={{ fontSize: '0.75rem', fontWeight: 600 }}>{detail.vehiclePlate} • {detail.load} CF</Typography>
+                        </Grid>
+                        <Grid item xs={6} sx={{ mt: 1 }}>
+                          <Typography variant="caption" color="textSecondary" display="block">Hora Est.</Typography>
+                          <Typography variant="body2" sx={{ fontSize: '0.75rem', fontWeight: 600 }}>{detail.estimated_time}</Typography>
                         </Grid>
                         <Grid item xs={6} sx={{ mt: 1 }}>
                           <Typography variant="caption" color="textSecondary" display="block">Checkout</Typography>
