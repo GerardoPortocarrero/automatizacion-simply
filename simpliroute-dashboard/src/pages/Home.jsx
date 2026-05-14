@@ -85,24 +85,49 @@ function Home() {
     };
   }, [visits]);
 
-  const getRejectionColor = (value) => {
-    const val = parseFloat(value);
+  // Speedometer Scale Configuration
+  const gaugeConfig = useMemo(() => {
     if (activeApi === 'CHALA') {
-      if (val < 25) return theme.palette.success.main;
-      if (val < 50) return theme.palette.warning.main;
-      return theme.palette.error.main;
+      return {
+        cut1: 0.25,
+        cut2: 0.50,
+        final: 1.0,
+        zones: [
+          { value: 0.25, color: theme.palette.success.main }, // Green
+          { value: 0.25, color: theme.palette.warning.main }, // Yellow
+          { value: 0.50, color: theme.palette.error.main },   // Red
+        ]
+      };
     } else {
-      if (val < 40) return theme.palette.success.main;
-      if (val < 80) return theme.palette.warning.main;
-      return theme.palette.error.main;
+      return {
+        cut1: 0.40,
+        cut2: 0.80,
+        final: 1.6,
+        zones: [
+          { value: 0.40, color: theme.palette.success.main }, // Green
+          { value: 0.40, color: theme.palette.warning.main }, // Yellow
+          { value: 0.80, color: theme.palette.error.main },   // Red
+        ]
+      };
     }
+  }, [activeApi, theme]);
+
+  const rejectionValue = parseFloat(stats.rejectionPerc);
+  
+  // Calculate needle/fill data based on the custom scale
+  const getFillData = () => {
+    const clampedValue = Math.min(rejectionValue, gaugeConfig.final);
+    return [
+      { value: clampedValue },
+      { value: gaugeConfig.final - clampedValue }
+    ];
   };
 
-  const needleValue = parseFloat(stats.rejectionPerc);
-  const chartData = [
-    { name: 'Rejection', value: needleValue },
-    { name: 'Remaining', value: 100 - needleValue },
-  ];
+  const getRejectionColor = (value) => {
+    if (value < gaugeConfig.cut1) return theme.palette.success.main;
+    if (value < gaugeConfig.cut2) return theme.palette.warning.main;
+    return theme.palette.error.main;
+  };
 
   if (loading || fleetLoading) {
     return <Box display="flex" justifyContent="center" alignItems="center" sx={{ height: '100%' }}><CircularProgress /></Box>;
@@ -148,7 +173,7 @@ function Home() {
         )}
       </Box>
       {clients !== undefined && (
-        <Typography variant="caption" color="textSecondary" sx={{ fontWeight: 600 }}>
+        <Typography variant="body2" color="textSecondary" sx={{ fontWeight: 700, fontSize: isMobile ? '0.8rem' : '0.9rem' }}>
           <strong>{clients}</strong> Clientes
         </Typography>
       )}
@@ -167,7 +192,7 @@ function Home() {
       boxSizing: 'border-box',
       gap: 2
     }}>
-      {/* KPI GRID - STRETCHES TO FULL WIDTH */}
+      {/* KPI GRID */}
       <Box sx={{ 
         display: 'grid', 
         gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(4, 1fr)',
@@ -180,7 +205,7 @@ function Home() {
         <Box><StatCard title="Rechazo" load={stats.rejected.load} clients={stats.rejected.clients} icon={<FaTimesCircle />} color={theme.palette.error.main} /></Box>
       </Box>
 
-      {/* ANALYSIS UNIT - STRETCHES TO FILL REMAINING SPACE */}
+      {/* ANALYSIS UNIT */}
       <Box sx={{ 
         flexGrow: 1, 
         display: 'flex', 
@@ -193,7 +218,7 @@ function Home() {
       }}>
         
         {/* Advance Current */}
-        <Box sx={{ width: '100%', mb: 4, maxWidth: '100%', mx: 'auto' }}>
+        <Box sx={{ width: '100%', mb: isMobile ? 2 : 4, maxWidth: '100%', mx: 'auto' }}>
           <Box display="flex" justifyContent="space-between" alignItems="baseline" mb={1.5}>
             <Typography variant="h6" sx={{ fontWeight: 900, color: theme.palette.text.secondary, letterSpacing: 2 }}>
               AVANCE ACTUAL
@@ -214,25 +239,44 @@ function Home() {
           />
         </Box>
 
-        {/* Speedometer - Rejection Rate */}
+        {/* Speedometer - Custom Rejection Scale */}
         <Box sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
-          <Box sx={{ width: '100%', height: '100%', maxWidth: isMobile ? '800px' : '1000px', maxHeight: isMobile ? '450px' : '550px', position: 'relative' }}>
+          <Box sx={{ width: '100%', height: '100%', maxWidth: '1000px', maxHeight: '550px', position: 'relative' }}>
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
+                {/* Background Zones Pie */}
                 <Pie
-                  data={chartData}
+                  data={gaugeConfig.zones}
                   cx="50%"
                   cy="75%"
                   startAngle={180}
                   endAngle={0}
-                  innerRadius="70%"
+                  innerRadius="75%"
+                  outerRadius="100%"
+                  paddingAngle={0}
+                  dataKey="value"
+                  stroke="none"
+                  isAnimationActive={false}
+                >
+                  {gaugeConfig.zones.map((entry, index) => (
+                    <Cell key={`zone-${index}`} fill={entry.color} opacity={0.2} />
+                  ))}
+                </Pie>
+                {/* Active Fill Pie */}
+                <Pie
+                  data={getFillData()}
+                  cx="50%"
+                  cy="75%"
+                  startAngle={180}
+                  endAngle={0}
+                  innerRadius="75%"
                   outerRadius="100%"
                   paddingAngle={0}
                   dataKey="value"
                   stroke="none"
                 >
-                  <Cell fill={getRejectionColor(needleValue)} />
-                  <Cell fill={theme.palette.action.selected} />
+                  <Cell fill={getRejectionColor(rejectionValue)} />
+                  <Cell fill="transparent" />
                 </Pie>
               </PieChart>
             </ResponsiveContainer>
@@ -245,7 +289,7 @@ function Home() {
               textAlign: 'center',
               width: '100%'
             }}>
-              <Typography variant={isMobile ? "h2" : "h1"} sx={{ fontWeight: 900, color: getRejectionColor(needleValue), lineHeight: 0.8, fontSize: isMobile ? '3.5rem' : '6.5rem' }}>
+              <Typography variant={isMobile ? "h2" : "h1"} sx={{ fontWeight: 900, color: getRejectionColor(rejectionValue), lineHeight: 0.8, fontSize: isMobile ? '3.5rem' : '6.5rem' }}>
                 {stats.rejectionPerc}%
               </Typography>
               <Typography variant="h6" sx={{ fontWeight: 900, color: theme.palette.text.secondary, mt: 0, textTransform: 'uppercase', letterSpacing: 2, fontSize: isMobile ? '0.7rem' : '1rem' }}>
