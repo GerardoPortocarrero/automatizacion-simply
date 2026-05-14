@@ -14,13 +14,14 @@ import {
   Alert, 
   Card, 
   CardContent, 
-  Grid, 
   useMediaQuery, 
   Divider,
   Fab,
   Dialog,
-  AppBar,
-  Toolbar,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Button,
   IconButton,
   Slide
 } from '@mui/material';
@@ -165,7 +166,6 @@ function VehiclePerformanceReport() {
       {!isMobile && (
         <>
           <DataFilters />
-          {/* Content Section */}
           <Box sx={{ flexGrow: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
             <TableContainer component={Paper} elevation={3} sx={{ flexGrow: 1, overflow: 'auto', backgroundColor: 'transparent', backgroundImage: 'none' }}>
                 <Table stickyHeader>
@@ -198,48 +198,66 @@ function VehiclePerformanceReport() {
           <Fab color="primary" sx={{ position: 'fixed', bottom: 72, right: 16, zIndex: 1000 }} onClick={() => setOpenDataDialog(true)}>
             <FaDatabase />
           </Fab>
-          <Dialog fullScreen open={openDataDialog} onClose={() => setOpenDataDialog(false)} TransitionComponent={Transition}>
-            <AppBar sx={{ position: 'relative' }}>
-              <Toolbar>
-                <IconButton edge="start" color="inherit" onClick={() => setOpenDataDialog(false)} aria-label="close">
-                  <FaTimes />
-                </IconButton>
-                <Typography sx={{ ml: 2, flex: 1 }} variant="h6">Rendimiento Detallado</Typography>
-              </Toolbar>
-            </AppBar>
-            <Box sx={{ display: 'flex', flexDirection: 'column', height: 'calc(100% - 64px)', overflow: 'hidden' }}>
-              <Box sx={{ p: 2, flexShrink: 0, borderBottom: `1px solid ${theme.palette.divider}` }}>
+          <Dialog 
+            fullScreen 
+            open={openDataDialog} 
+            onClose={() => setOpenDataDialog(false)} 
+            TransitionComponent={Transition}
+            PaperProps={{
+              sx: {
+                backgroundColor: theme.palette.background.default,
+              }
+            }}
+          >
+            <DialogTitle sx={{ 
+              backgroundColor: theme.palette.background.paper, 
+              borderBottom: `1px solid ${theme.palette.divider}`,
+              p: 2,
+              flexShrink: 0
+            }}>
+              <Typography variant="h6" fontWeight="bold">Rendimiento Detallado</Typography>
+              <Box sx={{ mt: 2 }}>
                 <DataFilters />
               </Box>
-              <Box sx={{ flexGrow: 1, overflowY: 'auto', p: 2 }}>
-                <Grid container spacing={2}>
-                  {filteredPerformanceData.map((vehicle) => (
-                    <Grid item xs={12} key={vehicle.id}>
-                      <Card elevation={2} onClick={() => handleRowClick(vehicle)} sx={{ width: '100%', cursor: 'pointer' }}>
-                        <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
-                          <Typography variant="subtitle1" fontWeight="bold" color="primary" gutterBottom>{vehicle.name}</Typography>
-                          <Divider sx={{ my: 1 }} />
-                          <Box display="flex" justifyContent="space-between">
-                            <Box>
-                              <Typography variant="caption" color="textSecondary" display="block">Capacidad</Typography>
-                              <Typography variant="body2" fontWeight="bold">{vehicle.Capacidad}</Typography>
-                            </Box>
-                            <Box textAlign="center">
-                              <Typography variant="caption" color="textSecondary" display="block">CF</Typography>
-                              <Typography variant="body2" fontWeight="bold" sx={{ color: '#28a745' }}>{vehicle.CF}</Typography>
-                            </Box>
-                            <Box textAlign="right">
-                              <Typography variant="caption" color="textSecondary" display="block">PESO</Typography>
-                              <Typography variant="body2" fontWeight="bold" sx={{ color: '#ffc107' }}>{vehicle.PESO}</Typography>
-                            </Box>
-                          </Box>
-                        </CardContent>
-                      </Card>
-                    </Grid>
-                  ))}
-                </Grid>
+            </DialogTitle>
+
+            <DialogContent sx={{ p: 2, backgroundColor: theme.palette.background.default }}>
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, width: '100%', pt: 1 }}>
+                {filteredPerformanceData.map((vehicle) => (
+                  <Card key={vehicle.id} elevation={2} onClick={() => handleRowClick(vehicle)} sx={{ width: '100%', cursor: 'pointer' }}>
+                    <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
+                      <Typography variant="subtitle1" fontWeight="bold" color="primary" gutterBottom>{vehicle.name}</Typography>
+                      <Divider sx={{ my: 1 }} />
+                      <Box display="flex" justifyContent="space-between">
+                        <Box>
+                          <Typography variant="caption" color="textSecondary" display="block">Capacidad</Typography>
+                          <Typography variant="body2" fontWeight="bold">{vehicle.Capacidad}</Typography>
+                        </Box>
+                        <Box textAlign="center">
+                          <Typography variant="caption" color="textSecondary" display="block">CF</Typography>
+                          <Typography variant="body2" fontWeight="bold" sx={{ color: '#28a745' }}>{vehicle.CF}</Typography>
+                        </Box>
+                        <Box textAlign="right">
+                          <Typography variant="caption" color="textSecondary" display="block">PESO</Typography>
+                          <Typography variant="body2" fontWeight="bold" sx={{ color: '#ffc107' }}>{vehicle.PESO}</Typography>
+                        </Box>
+                      </Box>
+                    </CardContent>
+                  </Card>
+                ))}
               </Box>
-            </Box>
+            </DialogContent>
+
+            <DialogActions sx={{ 
+              backgroundColor: theme.palette.background.paper, 
+              borderTop: `1px solid ${theme.palette.divider}`,
+              p: 2,
+              flexShrink: 0
+            }}>
+              <Button onClick={() => setOpenDataDialog(false)} color="primary" variant="contained" fullWidth>
+                Cerrar
+              </Button>
+            </DialogActions>
           </Dialog>
         </>
       )}

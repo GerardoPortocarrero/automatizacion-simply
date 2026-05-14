@@ -20,14 +20,14 @@ import {
   InputLabel,
   Card,
   CardContent,
-  Grid,
   useMediaQuery,
   IconButton,
   Divider,
   Fab,
   Dialog,
-  AppBar,
-  Toolbar,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
   Slide
 } from "@mui/material";
 import {
@@ -44,7 +44,7 @@ import {
   Legend,
   LabelList,
 } from "recharts";
-import { FaFileCsv, FaMapMarkerAlt, FaDatabase, FaTimes } from "react-icons/fa";
+import { FaFileCsv, FaMapMarkerAlt, FaDatabase } from "react-icons/fa";
 import api from "../services/api";
 import { useFleet } from "../context/FleetContext";
 import DetailsModal from '../components/DetailsModal';
@@ -231,7 +231,7 @@ function OnTimeDeliveryReport() {
         <Box textAlign="center"><Typography variant="caption" color="error.main">Fail</Typography><Typography variant="subtitle1" fontWeight="bold" color="error.main">{reportData.failedVisits}</Typography></Box>
       </Paper>
       
-      {/* Charts Section - PRESERVED ORIGINAL DESIGN */}
+      {/* Charts Section */}
       <Box display="flex" flexDirection={isMobile ? 'column' : 'row'} gap={2} sx={{ flexShrink: 0, minHeight: isMobile ? 'auto' : '40%' }}>
         <Paper elevation={3} sx={{ flex: isMobile ? '0 0 40vh' : '0 1 30%', p: 1, backgroundColor: 'transparent', backgroundImage: 'none' }}>
           <ResponsiveContainer width="100%" height="100%">
@@ -263,7 +263,6 @@ function OnTimeDeliveryReport() {
       {!isMobile && (
         <>
           <DataFilters />
-          {/* Content Section */}
           <Box sx={{ flexGrow: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
             <TableContainer component={Paper} elevation={3} sx={{ flexGrow: 1, overflow: 'auto', backgroundColor: 'transparent', backgroundImage: 'none' }}>
               <Table stickyHeader>
@@ -298,49 +297,67 @@ function OnTimeDeliveryReport() {
           <Fab color="primary" sx={{ position: 'fixed', bottom: 72, right: 16, zIndex: 1000 }} onClick={() => setOpenDataDialog(true)}>
             <FaDatabase />
           </Fab>
-          <Dialog fullScreen open={openDataDialog} onClose={() => setOpenDataDialog(false)} TransitionComponent={Transition}>
-            <AppBar sx={{ position: 'relative' }}>
-              <Toolbar>
-                <IconButton edge="start" color="inherit" onClick={() => setOpenDataDialog(false)} aria-label="close">
-                  <FaTimes />
-                </IconButton>
-                <Typography sx={{ ml: 2, flex: 1 }} variant="h6">Entregas Detalladas</Typography>
-              </Toolbar>
-            </AppBar>
-            <Box sx={{ display: 'flex', flexDirection: 'column', height: 'calc(100% - 64px)', overflow: 'hidden' }}>
-              <Box sx={{ p: 2, flexShrink: 0, borderBottom: `1px solid ${theme.palette.divider}` }}>
+          <Dialog 
+            fullScreen 
+            open={openDataDialog} 
+            onClose={() => setOpenDataDialog(false)} 
+            TransitionComponent={Transition}
+            PaperProps={{
+              sx: {
+                backgroundColor: theme.palette.background.default,
+              }
+            }}
+          >
+            <DialogTitle sx={{ 
+              backgroundColor: theme.palette.background.paper, 
+              borderBottom: `1px solid ${theme.palette.divider}`,
+              p: 2,
+              flexShrink: 0
+            }}>
+              <Typography variant="h6" fontWeight="bold">Entregas Detalladas</Typography>
+              <Box sx={{ mt: 2 }}>
                 <DataFilters hideDownload />
               </Box>
-              <Box sx={{ flexGrow: 1, overflowY: 'auto', p: 2 }}>
-                <Grid container spacing={2}>
-                  {filteredDetails.map((detail) => (
-                    <Grid item xs={12} key={detail.id}>
-                      <Card elevation={2} onClick={() => handleRowClick(detail)} sx={{ width: '100%', cursor: 'pointer' }}>
-                        <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
-                          <Box display="flex" justifyContent="space-between" mb={0.5}>
-                            <Typography variant="subtitle2" fontWeight="bold" noWrap sx={{ maxWidth: '70%' }}>{detail.title}</Typography>
-                            <Typography variant="caption" sx={{ color: STATUS_COLORS[detail.status], fontWeight: 'bold' }}>{detail.status}</Typography>
-                          </Box>
-                          <Typography variant="caption" color="textSecondary" display="block" noWrap>{detail.address}</Typography>
-                          <Divider sx={{ my: 1 }} />
-                          <Box display="flex" justifyContent="space-between" alignItems="center">
-                            <Typography variant="caption">{detail.driverName}</Typography>
-                            <Box display="flex" gap={2} alignItems="center">
-                              <Typography variant="caption" fontWeight="bold">{detail.checkout_time}</Typography>
-                              {detail.googleMapsUrl && (
-                                <IconButton size="small" component="a" href={detail.googleMapsUrl} target="_blank" onClick={(e) => e.stopPropagation()}>
-                                  <FaMapMarkerAlt size={14} color={theme.palette.primary.main} />
-                                </IconButton>
-                              )}
-                            </Box>
-                          </Box>
-                        </CardContent>
-                      </Card>
-                    </Grid>
-                  ))}
-                </Grid>
+            </DialogTitle>
+
+            <DialogContent sx={{ p: 2, backgroundColor: theme.palette.background.default }}>
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, width: '100%', pt: 1 }}>
+                {filteredDetails.map((detail) => (
+                  <Card key={detail.id} elevation={2} onClick={() => handleRowClick(detail)} sx={{ width: '100%', cursor: 'pointer' }}>
+                    <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
+                      <Box display="flex" justifyContent="space-between" mb={0.5}>
+                        <Typography variant="subtitle2" fontWeight="bold" noWrap sx={{ maxWidth: '70%' }}>{detail.title}</Typography>
+                        <Typography variant="caption" sx={{ color: STATUS_COLORS[detail.status], fontWeight: 'bold' }}>{detail.status}</Typography>
+                      </Box>
+                      <Typography variant="caption" color="textSecondary" display="block" noWrap>{detail.address}</Typography>
+                      <Divider sx={{ my: 1 }} />
+                      <Box display="flex" justifyContent="space-between" alignItems="center">
+                        <Typography variant="caption">{detail.driverName}</Typography>
+                        <Box display="flex" gap={2} alignItems="center">
+                          <Typography variant="caption" fontWeight="bold">{detail.checkout_time}</Typography>
+                          {detail.googleMapsUrl && (
+                            <IconButton size="small" component="a" href={detail.googleMapsUrl} target="_blank" onClick={(e) => e.stopPropagation()}>
+                              <FaMapMarkerAlt size={14} color={theme.palette.primary.main} />
+                            </IconButton>
+                          )}
+                        </Box>
+                      </Box>
+                    </CardContent>
+                  </Card>
+                ))}
               </Box>
-            </Box>
+            </DialogContent>
+
+            <DialogActions sx={{ 
+              backgroundColor: theme.palette.background.paper, 
+              borderTop: `1px solid ${theme.palette.divider}`,
+              p: 2,
+              flexShrink: 0
+            }}>
+              <Button onClick={() => setOpenDataDialog(false)} color="primary" variant="contained" fullWidth>
+                Cerrar
+              </Button>
+            </DialogActions>
           </Dialog>
         </>
       )}

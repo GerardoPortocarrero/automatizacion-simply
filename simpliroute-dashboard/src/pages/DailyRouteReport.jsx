@@ -18,14 +18,14 @@ import {
   Alert, 
   Card, 
   CardContent, 
-  Grid, 
   useMediaQuery, 
   Divider,
-  IconButton,
   Fab,
   Dialog,
-  AppBar,
-  Toolbar,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Button,
   Slide
 } from '@mui/material';
 import api from '../services/api';
@@ -33,7 +33,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, Responsive
 import DetailsModal from '../components/DetailsModal';
 import { useTheme } from '@mui/material/styles';
 import { useFleet } from '../context/FleetContext';
-import { FaDatabase, FaTimes } from 'react-icons/fa';
+import { FaDatabase } from 'react-icons/fa';
 
 const Transition = forwardRef(function Transition(props, ref) {
   return <Slide direction="up" ref={ref} {...props} />;
@@ -208,7 +208,7 @@ function DailyRouteReport() {
 
   return (
     <Box sx={{ p: isMobile ? 1 : 2, height: '100%', display: 'flex', flexDirection: 'column', gap: 2 }}>
-      {/* Chart Section - PRESERVED ORIGINAL DESIGN */}
+      {/* Chart Section */}
       <Paper elevation={3} sx={{ 
         flex: isMobile ? '0 0 60vh' : '0 1 45%', 
         backgroundColor: 'transparent', 
@@ -246,7 +246,6 @@ function DailyRouteReport() {
       {!isMobile && (
         <>
           <DataFilters />
-          {/* Table/Cards Section */}
           <Box sx={{ flexGrow: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
             <TableContainer component={Paper} elevation={3} sx={{ flexGrow: 1, overflow: 'auto', backgroundColor: 'transparent', backgroundImage: 'none' }}>
                 <Table stickyHeader>
@@ -305,72 +304,84 @@ function DailyRouteReport() {
             open={openDataDialog}
             onClose={() => setOpenDataDialog(false)}
             TransitionComponent={Transition}
+            PaperProps={{
+              sx: {
+                backgroundColor: theme.palette.background.default,
+              }
+            }}
           >
-            <AppBar sx={{ position: 'relative' }}>
-              <Toolbar>
-                <IconButton edge="start" color="inherit" onClick={() => setOpenDataDialog(false)} aria-label="close">
-                  <FaTimes />
-                </IconButton>
-                <Typography sx={{ ml: 2, flex: 1 }} variant="h6" component="div">
-                  Datos de Rutas
-                </Typography>
-              </Toolbar>
-            </AppBar>
-            <Box sx={{ display: 'flex', flexDirection: 'column', height: 'calc(100% - 64px)', overflow: 'hidden' }}>
-              <Box sx={{ p: 2, flexShrink: 0, borderBottom: `1px solid ${theme.palette.divider}` }}>
+            <DialogTitle sx={{ 
+              backgroundColor: theme.palette.background.paper, 
+              borderBottom: `1px solid ${theme.palette.divider}`,
+              p: 2,
+              flexShrink: 0
+            }}>
+              <Typography variant="h6" fontWeight="bold">Datos de Rutas</Typography>
+              <Box sx={{ mt: 2 }}>
                 <DataFilters />
               </Box>
-              <Box sx={{ flexGrow: 1, overflowY: 'auto', p: 2 }}>
-                <Grid container spacing={2}>
-                  {filteredRoutes.map((route) => (
-                    <Grid item xs={12} key={route.id}>
-                      <Card 
-                        elevation={2} 
-                        onClick={() => handleRowClick(route)}
-                        sx={{ 
-                          width: '100%',
-                          cursor: 'pointer',
-                          '&:hover': { backgroundColor: theme.palette.action.hover }
-                        }}
-                      >
-                        <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
-                          <Box display="flex" justifyContent="space-between" alignItems="center" mb={1}>
-                            <Typography variant="subtitle1" fontWeight="bold" color="primary">
-                              {route.vehicle_plate}
-                            </Typography>
-                            <Typography variant="caption" sx={{ 
-                              px: 1, py: 0.5, borderRadius: 1, 
-                              backgroundColor: theme.palette.action.selected,
-                              fontWeight: 'bold'
-                            }}>
-                              {route.status}
-                            </Typography>
-                          </Box>
-                          <Typography variant="body2" color="textSecondary" gutterBottom>
-                            {route.driver_name}
-                          </Typography>
-                          <Divider sx={{ my: 1 }} />
-                          <Box display="flex" justifyContent="space-between">
-                            <Box>
-                              <Typography variant="caption" display="block" color="textSecondary">Visitas</Typography>
-                              <Typography variant="body2" fontWeight="bold">{route.total_visits}</Typography>
-                            </Box>
-                            <Box textAlign="center">
-                              <Typography variant="caption" display="block" color="textSecondary">Distancia</Typography>
-                              <Typography variant="body2" fontWeight="bold">{route.total_distance_km} km</Typography>
-                            </Box>
-                            <Box textAlign="right">
-                              <Typography variant="caption" display="block" color="textSecondary">Inicio</Typography>
-                              <Typography variant="body2" fontWeight="bold">{route.real_start_time_formatted}</Typography>
-                            </Box>
-                          </Box>
-                        </CardContent>
-                      </Card>
-                    </Grid>
-                  ))}
-                </Grid>
+            </DialogTitle>
+            
+            <DialogContent sx={{ p: 2, backgroundColor: theme.palette.background.default }}>
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, width: '100%', pt: 1 }}>
+                {filteredRoutes.map((route) => (
+                  <Card 
+                    key={route.id}
+                    elevation={2} 
+                    onClick={() => handleRowClick(route)}
+                    sx={{ 
+                      width: '100%',
+                      cursor: 'pointer',
+                      '&:hover': { backgroundColor: theme.palette.action.hover }
+                    }}
+                  >
+                    <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
+                      <Box display="flex" justifyContent="space-between" alignItems="center" mb={1}>
+                        <Typography variant="subtitle1" fontWeight="bold" color="primary">
+                          {route.vehicle_plate}
+                        </Typography>
+                        <Typography variant="caption" sx={{ 
+                          px: 1, py: 0.5, borderRadius: 1, 
+                          backgroundColor: theme.palette.action.selected,
+                          fontWeight: 'bold'
+                        }}>
+                          {route.status}
+                        </Typography>
+                      </Box>
+                      <Typography variant="body2" color="textSecondary" gutterBottom>
+                        {route.driver_name}
+                      </Typography>
+                      <Divider sx={{ my: 1 }} />
+                      <Box display="flex" justifyContent="space-between">
+                        <Box>
+                          <Typography variant="caption" display="block" color="textSecondary">Visitas</Typography>
+                          <Typography variant="body2" fontWeight="bold">{route.total_visits}</Typography>
+                        </Box>
+                        <Box textAlign="center">
+                          <Typography variant="caption" display="block" color="textSecondary">Distancia</Typography>
+                          <Typography variant="body2" fontWeight="bold">{route.total_distance_km} km</Typography>
+                        </Box>
+                        <Box textAlign="right">
+                          <Typography variant="caption" display="block" color="textSecondary">Inicio</Typography>
+                          <Typography variant="body2" fontWeight="bold">{route.real_start_time_formatted}</Typography>
+                        </Box>
+                      </Box>
+                    </CardContent>
+                  </Card>
+                ))}
               </Box>
-            </Box>
+            </DialogContent>
+
+            <DialogActions sx={{ 
+              backgroundColor: theme.palette.background.paper, 
+              borderTop: `1px solid ${theme.palette.divider}`,
+              p: 2,
+              flexShrink: 0
+            }}>
+              <Button onClick={() => setOpenDataDialog(false)} color="primary" variant="contained" fullWidth>
+                Cerrar
+              </Button>
+            </DialogActions>
           </Dialog>
         </>
       )}
