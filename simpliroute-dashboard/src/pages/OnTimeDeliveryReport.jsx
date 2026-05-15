@@ -129,6 +129,10 @@ function OnTimeDeliveryReport() {
             await new Promise(resolve => setTimeout(resolve, 1000));
         } catch (err) {
             console.warn("Geocoding error for", key, err);
+            // Marcar como N/A para evitar reintento constante
+            const result = { locality: 'N/A' };
+            geoCache.set(key, result);
+            setGeocodedData(prev => ({ ...prev, [key]: result }));
         }
     }
   };
@@ -167,7 +171,7 @@ function OnTimeDeliveryReport() {
         driverName: driverName,
         chartDriverName: chartDriverName,
         vehiclePlate: vehicleMap.get(visit.vehicle) || `ID: ${visit.vehicle}`,
-        load: Math.round(visit.load_3 || 0),
+        load: visit.load_3 || 0, // CARGA EXACTA SIN REDONDEO NI ETIQUETAS
         googleMapsUrl: (visit.latitude && visit.longitude) 
           ? `https://www.google.com/maps/search/?api=1&query=${visit.latitude},${visit.longitude}`
           : null,
@@ -247,9 +251,17 @@ function OnTimeDeliveryReport() {
     { name: 'Fallida', value: reportData.failedVisits },
   ];
 
-  const DataFilters = ({ hideDownload = false }) => (
+  // Componente de filtros extraído fuera del renderizado principal condicional para evitar pérdida de foco
+  const RenderFilters = ({ hideDownload = false }) => (
     <Box sx={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', gap: 1 }}>
-      <TextField label="Buscar cliente..." variant="outlined" size="small" fullWidth value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
+      <TextField 
+        label="Buscar cliente..." 
+        variant="outlined" 
+        size="small" 
+        fullWidth 
+        value={searchTerm} 
+        onChange={e => setSearchTerm(e.target.value)} 
+      />
       <Box display="flex" gap={1}>
         <FormControl size="small" sx={{ minWidth: 120, flexGrow: 1 }}>
             <InputLabel>Estado</InputLabel>
@@ -331,7 +343,7 @@ function OnTimeDeliveryReport() {
 
       {!isMobile && (
         <>
-          <DataFilters />
+          <RenderFilters />
           <Box sx={{ flexGrow: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
             <TableContainer component={Paper} elevation={3} sx={{ flexGrow: 1, overflow: 'auto', backgroundColor: 'transparent', backgroundImage: 'none', borderRadius: 0 }}>
               <Table stickyHeader>
@@ -356,7 +368,7 @@ function OnTimeDeliveryReport() {
                       <TableCell sx={{ fontSize: '0.85rem' }}>{detail.address}</TableCell>
                       <TableCell sx={{ fontSize: '0.85rem' }}>{detail.driverName}</TableCell>
                       <TableCell sx={{ fontSize: '0.85rem' }}>{detail.vehiclePlate}</TableCell>
-                      <TableCell align="right" sx={{ fontSize: '0.85rem' }}>{detail.load} CF</TableCell>
+                      <TableCell align="right" sx={{ fontSize: '0.85rem' }}>{detail.load}</TableCell>
                       <TableCell align="center">
                         {detail.googleMapsUrl && (
                           <Button 
@@ -393,7 +405,7 @@ function OnTimeDeliveryReport() {
           <Dialog fullScreen open={openDataDialog} onClose={() => setOpenDataDialog(false)} TransitionComponent={Transition} PaperProps={{ sx: { backgroundColor: theme.palette.background.default } }}>
             <DialogTitle sx={{ backgroundColor: theme.palette.background.paper, borderBottom: `1px solid ${theme.palette.divider}`, p: 2, flexShrink: 0, borderRadius: 0 }}>
               <Typography variant="h6" fontWeight="bold">Entregas Detalladas</Typography>
-              <Box sx={{ mt: 2 }}><DataFilters hideDownload /></Box>
+              <Box sx={{ mt: 2 }}><RenderFilters hideDownload /></Box>
             </DialogTitle>
             <DialogContent sx={{ p: 2, backgroundColor: theme.palette.background.default }}>
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, width: '100%', pt: 1 }}>
@@ -413,7 +425,7 @@ function OnTimeDeliveryReport() {
                         </Grid>
                         <Grid item xs={6}>
                           <Typography variant="caption" color="textSecondary" display="block">Vehículo / Carga</Typography>
-                          <Typography variant="body2" sx={{ fontSize: '0.75rem', fontWeight: 600 }}>{detail.vehiclePlate} • {detail.load} CF</Typography>
+                          <Typography variant="body2" sx={{ fontSize: '0.75rem', fontWeight: 600 }}>{detail.vehiclePlate} • {detail.load}</Typography>
                         </Grid>
                         <Grid item xs={12} sx={{ mt: 0.5 }}>
                           <Typography variant="caption" color="textSecondary" display="block">Dirección</Typography>
