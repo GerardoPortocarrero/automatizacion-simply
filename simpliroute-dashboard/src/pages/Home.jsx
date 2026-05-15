@@ -240,15 +240,30 @@ function Home() {
         </Box>
 
         {/* Speedometer - Custom Rejection Scale */}
-        <Box sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
-          <Box sx={{ width: '100%', height: '100%', maxWidth: '1000px', maxHeight: '550px', position: 'relative' }}>
+        <Box sx={{ 
+          flexGrow: 1, 
+          display: 'flex', 
+          flexDirection: 'column', 
+          alignItems: 'center', 
+          justifyContent: 'center', 
+          position: 'relative',
+          mt: isMobile ? -6 : 0 // Subir gráfica en móvil
+        }}>
+          <Box sx={{ 
+            width: isMobile ? '135%' : '100%', 
+            height: isMobile ? '300px' : '100%', 
+            maxWidth: '1000px', 
+            maxHeight: isMobile ? '300px' : '550px', 
+            position: 'relative',
+            mx: isMobile ? '-17.5%' : 0
+          }}>
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 {/* Background Zones Pie */}
                 <Pie
                   data={gaugeConfig.zones}
                   cx="50%"
-                  cy="75%"
+                  cy={isMobile ? "65%" : "75%"}
                   startAngle={180}
                   endAngle={0}
                   innerRadius="75%"
@@ -266,7 +281,7 @@ function Home() {
                 <Pie
                   data={getFillData()}
                   cx="50%"
-                  cy="75%"
+                  cy={isMobile ? "65%" : "75%"}
                   startAngle={180}
                   endAngle={0}
                   innerRadius="75%"
@@ -283,16 +298,21 @@ function Home() {
             
             <Box sx={{ 
               position: 'absolute', 
-              bottom: '18%', 
+              bottom: isMobile ? '32%' : '18%', 
               left: '50%', 
               transform: 'translateX(-50%)', 
               textAlign: 'center',
               width: '100%'
             }}>
-              <Typography variant={isMobile ? "h2" : "h1"} sx={{ fontWeight: 900, color: getRejectionColor(rejectionValue), lineHeight: 0.8, fontSize: isMobile ? '3.5rem' : '6.5rem' }}>
+              <Typography variant={isMobile ? "h2" : "h1"} sx={{ 
+                fontWeight: 900, 
+                color: getRejectionColor(rejectionValue), 
+                lineHeight: 0.8, 
+                fontSize: isMobile ? '2.8rem' : '6.5rem' // Reducir tamaño en móvil
+              }}>
                 {stats.rejectionPerc}%
               </Typography>
-              <Typography variant="h6" sx={{ fontWeight: 900, color: theme.palette.text.secondary, mt: 0, textTransform: 'uppercase', letterSpacing: 2, fontSize: isMobile ? '0.7rem' : '1rem' }}>
+              <Typography variant="h6" sx={{ fontWeight: 900, color: theme.palette.text.secondary, mt: 0.5, textTransform: 'uppercase', letterSpacing: 2, fontSize: isMobile ? '0.65rem' : '1rem' }}>
                 RECHAZO TOTAL
               </Typography>
             </Box>
