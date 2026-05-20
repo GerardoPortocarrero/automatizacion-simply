@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo, forwardRef, memo, useCallback } from "react";
+import React, { useEffect, useState, useMemo, forwardRef, memo, useCallback, useDeferredValue } from "react";
 import {
   Alert,
   Box,
@@ -56,47 +56,37 @@ const Transition = forwardRef(function Transition(props, ref) {
   return <Slide direction="up" ref={ref} {...props} />;
 });
 
-// Cache global persistente para evitar re-renderizados innecesarios
-const geoCache = new Map();
+// Cache global persistente para evitar re-consultas al filtrar la tabla
+const geoStore = new Map();
 
-// --- 1. COMPONENTE DE BÚSQUEDA AISLADO (EVITA RE-RENDERS AL ESCRIBIR) ---
-const SearchInput = memo(({ onSearch, initialValue }) => {
-  const [localValue, setLocalValue] = useState(initialValue);
-  useEffect(() => {
-    const timer = setTimeout(() => onSearch(localValue), 200);
-    return () => clearTimeout(timer);
-  }, [localValue, onSearch]);
-
-  return (
-    <TextField 
-      label="Buscar cliente..." variant="outlined" size="small" fullWidth 
-      value={localValue} onChange={e => setLocalValue(e.target.value)} 
-    />
-  );
-});
-
-// --- 2. CELDA DE UBICACIÓN AISLADA (FUERA PARA ESTABILIDAD TOTAL) ---
+// --- 1. CELDA DE UBICACIÓN AISLADA (FUERA PARA ESTABILIDAD TOTAL) ---
 const LocationCell = memo(({ lat, lon, url }) => {
   const cacheKey = `${lat},${lon}`;
-  const [locality, setLocality] = useState(geoCache.get(cacheKey) || "...");
+  const [locality, setLocality] = useState(geoStore.get(cacheKey) || "...");
 
   useEffect(() => {
     if (locality !== "..." || !lat || !lon) return;
+    
     let isMounted = true;
     const fetchAddr = async () => {
       try {
+        // Delay aleatorio + base para respetar el estricto 1 req/sec de Nominatim
+        await new Promise(r => setTimeout(r, 500 + Math.random() * 2000));
+        
         const res = await axios.get(`https://nominatim.openstreetmap.org/reverse`, {
           params: { lat, lon, format: 'json', 'accept-language': 'es' }
         });
         const name = res.data.address?.city || res.data.address?.town || res.data.address?.village || 'N/A';
-        geoCache.set(cacheKey, name);
+        
+        geoStore.set(cacheKey, name);
         if (isMounted) setLocality(name);
       } catch (e) {
         if (isMounted) setLocality('N/A');
       }
     };
-    const timer = setTimeout(fetchAddr, 1000 + Math.random() * 2000);
-    return () => { isMounted = false; clearTimeout(timer); };
+    
+    fetchAddr();
+    return () => { isMounted = false; };
   }, [lat, lon, locality, cacheKey]);
 
   return (
@@ -117,15 +107,20 @@ function OnTimeDeliveryReport() {
   const [openModal, setOpenModal] = useState(false);
   const [openDataDialog, setOpenDataDialog] = useState(false);
   const [selectedRecord, setSelectedRecord] = useState(null);
+  
+  // Búsqueda
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   
-  // --- CARGA INFINITA ---
-  const [visibleItems, setVisibleItems] = useState(30);
+  // Carga infinita
+  const [visibleCount, setVisibleCount] = useState(30);
 
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const { driverMap, vehicleMap, loading: fleetLoading, selectedDate, activeApi } = useFleet();
+
+  // useDeferredValue para teclado ultra-fluido
+  const deferredSearchTerm = useDeferredValue(searchTerm);
 
   const STATUS_COLORS = useMemo(() => ({
     'Satisfactorio': theme.palette.success.main,
@@ -133,6 +128,7 @@ function OnTimeDeliveryReport() {
     'Fallida': theme.palette.error.main,
   }), [theme]);
 
+  // Carga de datos
   useEffect(() => {
     const loadData = async () => {
       setLoading(true);
@@ -144,19 +140,20 @@ function OnTimeDeliveryReport() {
     loadData();
   }, [selectedDate, activeApi]);
 
+  // DATA PROCESADA (ESTABLE)
   const reportData = useMemo(() => {
     if (fleetLoading || !visits.length) return null;
-    let satisfactoryCount = 0;
-    let pendingCount = 0;
-    let failedCount = 0;
+    let satisfactoryVisits = 0;
+    let pendingVisits = 0;
+    let failedVisits = 0;
 
     const details = visits.map(v => {
       let status = 'Fallida';
       if (v.status === 'completed' && v.checkout_time) status = 'Satisfactorio';
       else if (v.status === 'pending') status = 'Pendiente';
-      if (status === 'Satisfactorio') satisfactoryCount++;
-      else if (status === 'Pendiente') pendingCount++;
-      else failedCount++;
+      if (status === 'Satisfactorio') satisfactoryVisits++;
+      else if (status === 'Pendiente') pendingVisits++;
+      else failedVisits++;
 
       const dName = driverMap.get(v.driver) || `ID: ${v.driver}`;
       let cName = dName;
@@ -165,7 +162,7 @@ function OnTimeDeliveryReport() {
         if (words.length >= 2) cName = `${words[0]} ${words[1][0]}.`;
       }
       return {
-        id: v.id, title: v.title || `V-${v.id}`, address: v.address || 'N/A', lat: v.latitude, lon: v.longitude,
+        id: v.id, title: v.title || `Visita ${v.id}`, address: v.address || 'N/A', lat: v.latitude, lon: v.longitude,
         driverName: dName, chartDriverName: cName, vehiclePlate: vehicleMap.get(v.vehicle) || v.vehicle,
         load: v.load_3 || 0, status, checkout_time: v.checkout_time ? new Date(v.checkout_time).toLocaleTimeString('es-ES', {hour:'2-digit', minute:'2-digit'}) : 'N/A',
         url: (v.latitude && v.longitude) ? `https://www.google.com/maps/search/?api=1&query=${v.latitude},${v.longitude}` : null,
@@ -182,22 +179,23 @@ function OnTimeDeliveryReport() {
       return acc;
     }, {});
 
-    return { totalVisits: visits.length, satisfactoryVisits: satisfactoryCount, pendingVisits: pendingCount, failedVisits: failedCount, details, driverPerformance: Object.values(performance) };
+    return { totalVisits: visits.length, satisfactoryVisits, pendingVisits, failedVisits, details, driverPerformance: Object.values(performance) };
   }, [visits, driverMap, vehicleMap, fleetLoading]);
 
+  // FILTRADO
   const filtered = useMemo(() => {
     if (!reportData) return [];
-    const t = searchTerm.toLowerCase();
+    const t = deferredSearchTerm.toLowerCase();
     return reportData.details.filter(d => (d.title.toLowerCase().includes(t) || d.driverName.toLowerCase().includes(t) || d.vehiclePlate.toLowerCase().includes(t)) && (statusFilter === '' || d.status === statusFilter));
-  }, [reportData, searchTerm, statusFilter]);
+  }, [reportData, deferredSearchTerm, statusFilter]);
 
   // SCROLL LOGIC
-  const displayList = useMemo(() => filtered.slice(0, visibleItems), [filtered, visibleItems]);
+  const displayList = useMemo(() => filtered.slice(0, visibleCount), [filtered, visibleCount]);
   const handleScroll = (e) => {
     const { scrollTop, scrollHeight, clientHeight } = e.target;
-    if (scrollHeight - scrollTop <= clientHeight + 100) setVisibleItems(p => p + 25);
+    if (scrollHeight - scrollTop <= clientHeight + 150) setVisibleCount(p => p + 30);
   };
-  useEffect(() => setVisibleItems(30), [searchTerm, statusFilter]);
+  useEffect(() => setVisibleCount(30), [searchTerm, statusFilter]);
 
   const pieChartData = useMemo(() => reportData ? [
     { name: 'Satisfactorio', value: reportData.satisfactoryVisits },
@@ -209,7 +207,7 @@ function OnTimeDeliveryReport() {
   const handleCloseModal = () => { setOpenModal(false); setSelectedRecord(null); };
 
   const handleDownloadCsv = () => {
-    const headers = ['Cliente', 'Ciudad', 'Direccion', 'Conductor', 'Vehiculo', 'Estado', 'Checkout'];
+    const headers = ['Cliente', 'Direccion', 'Conductor', 'Vehiculo', 'Estado', 'Checkout'];
     const rows = filtered.map(d => [d.title, d.address, d.driverName, d.vehiclePlate, d.status, d.checkout_time].map(v => `"${v}"`).join(','));
     const blob = new Blob([`\uFEFF${headers.join(',')}\n${rows.join('\n')}`], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement('a');
@@ -276,7 +274,7 @@ function OnTimeDeliveryReport() {
 
       {/* FILTROS */}
       <Box sx={{ display: 'flex', gap: 1, flexShrink: 0 }}>
-        <SearchInput onSearch={setSearchTerm} initialValue={searchTerm} />
+        <TextField label="Buscar..." variant="outlined" size="small" fullWidth value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
         <FormControl size="small" sx={{ minWidth: 120 }}>
             <InputLabel>Estado</InputLabel>
             <Select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} label="Estado">
