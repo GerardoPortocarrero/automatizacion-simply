@@ -98,7 +98,19 @@ function Home() {
           { value: 0.50, color: theme.palette.error.main },   // Red
         ]
       };
-    } else {
+    } if (activeApi === 'ATICO') {
+      return {
+        cut1: 0.12,
+        cut2: 0.24,
+        final: 1.0,
+        zones: [
+          { value: 0.12, color: theme.palette.success.main }, // Green
+          { value: 0.12, color: theme.palette.warning.main }, // Yellow
+          { value: 0.24, color: theme.palette.error.main },   // Red
+        ]
+      };
+    }
+    else {
       return {
         cut1: 0.40,
         cut2: 0.80,
