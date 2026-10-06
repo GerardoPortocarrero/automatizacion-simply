@@ -207,17 +207,19 @@ function DailyRouteReport() {
         </ResponsiveContainer>
       </Paper>
 
-      {/* FILTROS (Misma estructura flex que 'Entregas') */}
-      <Box sx={{ display: 'flex', gap: 1, flexShrink: 0 }}>
-        <TextField label="Buscar Vehículo o Conductor..." variant="outlined" size="small" fullWidth value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
-        <FormControl size="small" sx={{ minWidth: 120 }}>
-            <InputLabel>Estado</InputLabel>
-            <Select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} label="Estado">
-                <MenuItem value="">Todos</MenuItem>
-                {uniqueStatuses.map(s => <MenuItem key={s} value={s}>{s}</MenuItem>)}
-            </Select>
-        </FormControl>
-      </Box>
+      {/* FILTROS (solo desktop; en móvil van dentro del modal) */}
+      {!isMobile && (
+        <Box sx={{ display: 'flex', gap: 1, flexShrink: 0 }}>
+          <TextField label="Buscar Vehículo o Conductor..." variant="outlined" size="small" fullWidth value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
+          <FormControl size="small" sx={{ minWidth: 120 }}>
+              <InputLabel>Estado</InputLabel>
+              <Select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} label="Estado">
+                  <MenuItem value="">Todos</MenuItem>
+                  {uniqueStatuses.map(s => <MenuItem key={s} value={s}>{s}</MenuItem>)}
+              </Select>
+          </FormControl>
+        </Box>
+      )}
 
       {/* TABLA DESKTOP (Con Scroll y Carga Infinita) */}
       {!isMobile && (
@@ -261,6 +263,17 @@ function DailyRouteReport() {
             <DialogTitle sx={{ backgroundColor: theme.palette.background.paper, borderBottom: `1px solid ${theme.palette.divider}`, p: 2, flexShrink: 0, borderRadius: 0 }}>
               <Typography variant="h6" fontWeight="bold">Rutas Detalladas</Typography>
             </DialogTitle>
+            {/* BARRA DE FILTROS FIJA (fuera del scroller) */}
+            <Box sx={{ display: 'flex', gap: 1, flexShrink: 0, px: 2, py: 1.5, backgroundColor: theme.palette.background.paper, borderBottom: `1px solid ${theme.palette.divider}` }}>
+              <TextField label="Buscar Vehículo o Conductor..." variant="outlined" size="small" fullWidth value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
+              <FormControl size="small" sx={{ minWidth: 120 }}>
+                <InputLabel>Estado</InputLabel>
+                <Select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} label="Estado">
+                  <MenuItem value="">Todos</MenuItem>
+                  {uniqueStatuses.map(s => <MenuItem key={s} value={s}>{s}</MenuItem>)}
+                </Select>
+              </FormControl>
+            </Box>
             <DialogContent sx={{ p: 2, backgroundColor: theme.palette.background.default }} onScroll={handleScroll}>
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
                 {displayList.map((route, index) => (
