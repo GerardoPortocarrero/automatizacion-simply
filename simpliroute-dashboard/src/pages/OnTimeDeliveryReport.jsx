@@ -20,7 +20,6 @@ import {
   InputLabel,
   Card,
   CardContent,
-  Grid,
   useMediaQuery,
   IconButton,
   Divider,
@@ -354,11 +353,21 @@ function OnTimeDeliveryReport() {
                       </Box>
                       <Typography variant="subtitle2" fontWeight="bold">{detail.title}</Typography>
                       <Divider sx={{ my: 1 }} />
-                      <Grid container spacing={1}>
-                        <Grid item xs={6}><Typography variant="caption" display="block">Conductor</Typography><Typography variant="body2" fontWeight={600}>{detail.driverName}</Typography></Grid>
-                        <Grid item xs={6}><Typography variant="caption" display="block">Vehículo</Typography><Typography variant="body2" fontWeight={600}>{detail.vehiclePlate}</Typography></Grid>
-                        <Grid item xs={12} sx={{ mt: 1 }}><LocationCell lat={detail.lat} lon={detail.lon} url={detail.url} /></Grid>
-                      </Grid>
+                      {/* PROPUEDA A: conductor en línea propia, vehículo + carga en su fila, ubicación full-width */}
+                      <Typography variant="body2" fontWeight={600} sx={{ wordBreak: 'break-word' }}>{detail.driverName}</Typography>
+                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 1, mt: 1 }}>
+                        <Box sx={{ minWidth: 0 }}>
+                          <Typography variant="caption" display="block">Vehículo</Typography>
+                          <Typography variant="body2" fontWeight={600}>{detail.vehiclePlate}</Typography>
+                        </Box>
+                        <Box sx={{ textAlign: 'right', flexShrink: 0 }}>
+                          <Typography variant="caption" display="block">Carga</Typography>
+                          <Typography variant="body2" fontWeight={600}>{detail.load}</Typography>
+                        </Box>
+                      </Box>
+                      <Box sx={{ mt: 1, width: '100%', '& .MuiButton-root': { width: '100%' } }}>
+                        <LocationCell lat={detail.lat} lon={detail.lon} url={detail.url} />
+                      </Box>
                     </CardContent>
                   </Card>
                 ))}
