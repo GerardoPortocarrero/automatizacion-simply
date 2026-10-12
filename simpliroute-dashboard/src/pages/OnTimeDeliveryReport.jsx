@@ -20,7 +20,6 @@ import {
   InputLabel,
   Card,
   CardContent,
-  Grid,
   useMediaQuery,
   IconButton,
   Divider,
@@ -99,6 +98,43 @@ const LocationCell = memo(({ lat, lon, url }) => {
     </Button>
   );
 });
+
+// --- 2. GRÁFICAS AISLADAS (memo: no se re-renderizan al tipear/filtrar) ---
+const EntregasCharts = memo(({ pieData, driverPerformance, statusColors, isMobile }) => (
+  <Box display="flex" flexDirection={isMobile ? 'column' : 'row'} gap={2} sx={{ flexShrink: 0, minHeight: isMobile ? 'auto' : '40%' }}>
+    <Paper elevation={3} sx={{ flex: isMobile ? '0 0 40vh' : '0 1 30%', p: 1, backgroundColor: 'transparent', backgroundImage: 'none', borderRadius: 0 }}>
+      <ResponsiveContainer width="100%" height="100%">
+        <PieChart>
+          <Pie data={pieData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={isMobile ? "70%" : "80%"} label={({ percent }) => `${(percent * 100).toFixed(0)}%`}>
+            {pieData.map((e) => <Cell key={e.name} fill={statusColors[e.name]} />)}
+          </Pie>
+          <Tooltip />
+          <Legend verticalAlign="bottom" wrapperStyle={{ fontSize: '0.75rem' }} />
+        </PieChart>
+      </ResponsiveContainer>
+    </Paper>
+    <Paper elevation={3} sx={{ flex: isMobile ? '0 0 50vh' : '0 1 70%', p: 1, backgroundColor: 'transparent', backgroundImage: 'none', borderRadius: 0 }}>
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart data={driverPerformance} layout="vertical" margin={{ left: isMobile ? 20 : 50, right: 35 }}>
+          <CartesianGrid strokeDasharray="3 3" />
+          <XAxis type="number" hide={isMobile} />
+          <YAxis type="category" dataKey="driver" width={isMobile ? 80 : 150} style={{ fontSize: '0.75rem' }} />
+          <Tooltip />
+          <Legend verticalAlign="top" wrapperStyle={{ fontSize: '0.75rem' }} />
+          <Bar dataKey="Satisfactorio" stackId="a" fill={statusColors['Satisfactorio']} isAnimationActive={false}>
+            <LabelList dataKey="Satisfactorio" position="inside" formatter={(val) => val > 0 ? val : ''} style={{ fill: '#000', fontSize: '1rem', fontWeight: '900' }} />
+          </Bar>
+          <Bar dataKey="Pendiente" stackId="a" fill={statusColors['Pendiente']} isAnimationActive={false}>
+            <LabelList dataKey="Pendiente" position="inside" formatter={(val) => val > 0 ? val : ''} style={{ fill: '#000', fontSize: '1rem', fontWeight: '900' }} />
+          </Bar>
+          <Bar dataKey="Fallida" stackId="a" fill={statusColors['Fallida']} isAnimationActive={false}>
+            <LabelList dataKey="Fallida" position="inside" formatter={(val) => val > 0 ? val : ''} style={{ fill: '#fff', fontSize: '1rem', fontWeight: '900' }} />
+          </Bar>
+        </BarChart>
+      </ResponsiveContainer>
+    </Paper>
+  </Box>
+));
 
 function OnTimeDeliveryReport() {
   const [loading, setLoading] = useState(true);
@@ -238,52 +274,27 @@ function OnTimeDeliveryReport() {
       </Box>
       
       {/* GRÁFICOS */}
-      <Box display="flex" flexDirection={isMobile ? 'column' : 'row'} gap={2} sx={{ flexShrink: 0, minHeight: isMobile ? 'auto' : '40%' }}>
-        <Paper elevation={3} sx={{ flex: isMobile ? '0 0 40vh' : '0 1 30%', p: 1, backgroundColor: 'transparent', backgroundImage: 'none', borderRadius: 0 }}>
-          <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
-              <Pie data={pieChartData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={isMobile ? "70%" : "80%"} label={({ percent }) => `${(percent * 100).toFixed(0)}%`}>
-                {pieChartData.map((e) => <Cell key={e.name} fill={STATUS_COLORS[e.name]} />)}
-              </Pie>
-              <Tooltip />
-              <Legend verticalAlign="bottom" wrapperStyle={{ fontSize: '0.75rem' }} />
-            </PieChart>
-          </ResponsiveContainer>
-        </Paper>
-        <Paper elevation={3} sx={{ flex: isMobile ? '0 0 50vh' : '0 1 70%', p: 1, backgroundColor: 'transparent', backgroundImage: 'none', borderRadius: 0 }}>
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={reportData.driverPerformance} layout="vertical" margin={{ left: isMobile ? 20 : 50, right: 35 }}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis type="number" hide={isMobile} />
-              <YAxis type="category" dataKey="driver" width={isMobile ? 80 : 150} style={{ fontSize: '0.75rem' }} />
-              <Tooltip />
-              <Legend verticalAlign="top" wrapperStyle={{ fontSize: '0.75rem' }} />
-              <Bar dataKey="Satisfactorio" stackId="a" fill={STATUS_COLORS['Satisfactorio']} isAnimationActive={false}>
-                <LabelList dataKey="Satisfactorio" position="inside" formatter={(val) => val > 0 ? val : ''} style={{ fill: '#000', fontSize: '1rem', fontWeight: '900' }} />
-              </Bar>
-              <Bar dataKey="Pendiente" stackId="a" fill={STATUS_COLORS['Pendiente']} isAnimationActive={false}>
-                <LabelList dataKey="Pendiente" position="inside" formatter={(val) => val > 0 ? val : ''} style={{ fill: '#000', fontSize: '1rem', fontWeight: '900' }} />
-              </Bar>
-              <Bar dataKey="Fallida" stackId="a" fill={STATUS_COLORS['Fallida']} isAnimationActive={false}>
-                <LabelList dataKey="Fallida" position="inside" formatter={(val) => val > 0 ? val : ''} style={{ fill: '#fff', fontSize: '1rem', fontWeight: '900' }} />
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
-        </Paper>
-      </Box>
+      <EntregasCharts
+        pieData={pieChartData}
+        driverPerformance={reportData.driverPerformance}
+        statusColors={STATUS_COLORS}
+        isMobile={isMobile}
+      />
 
-      {/* FILTROS */}
-      <Box sx={{ display: 'flex', gap: 1, flexShrink: 0 }}>
-        <TextField label="Buscar..." variant="outlined" size="small" fullWidth value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
-        <FormControl size="small" sx={{ minWidth: 120 }}>
-            <InputLabel>Estado</InputLabel>
-            <Select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} label="Estado">
-                <MenuItem value="">Todos</MenuItem>
-                {Object.keys(STATUS_COLORS).map(s => <MenuItem key={s} value={s}>{s}</MenuItem>)}
-            </Select>
-        </FormControl>
-        <Button variant="contained" onClick={handleDownloadCsv} sx={{ borderRadius: 0 }}><FaFileCsv /></Button>
-      </Box>
+      {/* FILTROS (solo desktop; en móvil van dentro del modal) */}
+      {!isMobile && (
+        <Box sx={{ display: 'flex', gap: 1, flexShrink: 0 }}>
+          <TextField label="Buscar..." variant="outlined" size="small" fullWidth value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
+          <FormControl size="small" sx={{ minWidth: 120 }}>
+              <InputLabel>Estado</InputLabel>
+              <Select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} label="Estado">
+                  <MenuItem value="">Todos</MenuItem>
+                  {Object.keys(STATUS_COLORS).map(s => <MenuItem key={s} value={s}>{s}</MenuItem>)}
+              </Select>
+          </FormControl>
+          <Button variant="contained" onClick={handleDownloadCsv} sx={{ borderRadius: 0 }}><FaFileCsv /></Button>
+        </Box>
+      )}
 
       {/* VISTA DESKTOP */}
       {!isMobile && (
@@ -329,6 +340,18 @@ function OnTimeDeliveryReport() {
             <DialogTitle sx={{ backgroundColor: theme.palette.background.paper, borderBottom: `1px solid ${theme.palette.divider}`, p: 2, flexShrink: 0, borderRadius: 0 }}>
               <Typography variant="h6" fontWeight="bold">Entregas Detalladas</Typography>
             </DialogTitle>
+            {/* BARRA DE FILTROS FIJA (fuera del scroller) */}
+            <Box sx={{ display: 'flex', gap: 1, flexShrink: 0, px: 2, py: 1.5, backgroundColor: theme.palette.background.paper, borderBottom: `1px solid ${theme.palette.divider}` }}>
+              <TextField label="Buscar..." variant="outlined" size="small" fullWidth value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
+              <FormControl size="small" sx={{ minWidth: 120 }}>
+                <InputLabel>Estado</InputLabel>
+                <Select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} label="Estado">
+                  <MenuItem value="">Todos</MenuItem>
+                  {Object.keys(STATUS_COLORS).map(s => <MenuItem key={s} value={s}>{s}</MenuItem>)}
+                </Select>
+              </FormControl>
+              <Button variant="contained" onClick={handleDownloadCsv} sx={{ borderRadius: 0 }}><FaFileCsv /></Button>
+            </Box>
             <DialogContent sx={{ p: 2, backgroundColor: theme.palette.background.default }} onScroll={handleScroll}>
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
                 {displayList.map((detail, index) => (
@@ -340,11 +363,21 @@ function OnTimeDeliveryReport() {
                       </Box>
                       <Typography variant="subtitle2" fontWeight="bold">{detail.title}</Typography>
                       <Divider sx={{ my: 1 }} />
-                      <Grid container spacing={1}>
-                        <Grid item xs={6}><Typography variant="caption" display="block">Conductor</Typography><Typography variant="body2" fontWeight={600}>{detail.driverName}</Typography></Grid>
-                        <Grid item xs={6}><Typography variant="caption" display="block">Vehículo</Typography><Typography variant="body2" fontWeight={600}>{detail.vehiclePlate}</Typography></Grid>
-                        <Grid item xs={12} sx={{ mt: 1 }}><LocationCell lat={detail.lat} lon={detail.lon} url={detail.url} /></Grid>
-                      </Grid>
+                      {/* PROPUEDA A: conductor en línea propia, vehículo + carga en su fila, ubicación full-width */}
+                      <Typography variant="body2" fontWeight={600} sx={{ wordBreak: 'break-word' }}>{detail.driverName}</Typography>
+                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 1, mt: 1 }}>
+                        <Box sx={{ minWidth: 0 }}>
+                          <Typography variant="caption" display="block">Vehículo</Typography>
+                          <Typography variant="body2" fontWeight={600}>{detail.vehiclePlate}</Typography>
+                        </Box>
+                        <Box sx={{ textAlign: 'right', flexShrink: 0 }}>
+                          <Typography variant="caption" display="block">Carga</Typography>
+                          <Typography variant="body2" fontWeight={600}>{detail.load}</Typography>
+                        </Box>
+                      </Box>
+                      <Box sx={{ mt: 1, width: '100%', '& .MuiButton-root': { width: '100%' } }}>
+                        <LocationCell lat={detail.lat} lon={detail.lon} url={detail.url} />
+                      </Box>
                     </CardContent>
                   </Card>
                 ))}

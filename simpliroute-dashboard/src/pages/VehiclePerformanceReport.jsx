@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, forwardRef, useCallback, useDeferredValue } from 'react';
+import React, { useState, useMemo, useEffect, forwardRef, useCallback, useDeferredValue, memo } from 'react';
 import { 
   Box, 
   Typography, 
@@ -33,6 +33,46 @@ import { FaDatabase } from 'react-icons/fa';
 
 const Transition = forwardRef(function Transition(props, ref) {
   return <Slide direction="up" ref={ref} {...props} />;
+});
+
+// --- GRÁFICAS AISLADAS (memo: no se re-renderizan al tipear/filtrar) ---
+const CapacidadCharts = memo(({ pieData, details, isMobile }) => {
+  const theme = useTheme();
+  return (
+    <Box sx={{ flexShrink: 0, display: 'flex', flexDirection: isMobile ? 'column' : 'row', gap: 2, minHeight: isMobile ? 'auto' : '45%' }}>
+      <Paper elevation={3} sx={{ flex: isMobile ? '0 0 40vh' : '0 1 30%', p: 1, backgroundColor: 'transparent', backgroundImage: 'none', borderRadius: 0 }}>
+        <ResponsiveContainer width="100%" height="100%">
+          <PieChart>
+            <Pie data={pieData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={isMobile ? "70%" : "80%"} label={({ percent }) => `${(percent * 100).toFixed(0)}%`}>
+              {pieData.map((entry, index) => <Cell key={index} fill={entry.color} />)}
+            </Pie>
+            <Tooltip />
+            <Legend verticalAlign="bottom" wrapperStyle={{ fontSize: '0.75rem' }} />
+          </PieChart>
+        </ResponsiveContainer>
+      </Paper>
+      <Paper elevation={3} sx={{ flex: isMobile ? '0 0 50vh' : '0 1 70%', p: 1, backgroundColor: 'transparent', backgroundImage: 'none', borderRadius: 0 }}>
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={details} margin={{ top: 50, right: 10, left: -20, bottom: isMobile ? 60 : 75 }}>
+            <CartesianGrid strokeDasharray="3 3" />
+            <XAxis dataKey="name" angle={-45} textAnchor="end" interval={0} style={{ fontSize: '0.75rem' }} />
+            <YAxis style={{ fontSize: '0.75rem' }} />
+            <Tooltip content={<CustomTooltip />} />
+            <Legend verticalAlign="top" wrapperStyle={{ fontSize: '0.75rem' }} />
+            <Bar dataKey="Capacidad" fill={theme.palette.primary.main} isAnimationActive={false}>
+              <LabelList dataKey="Capacidad" position="top" angle={-90} offset={15} style={{ fill: theme.palette.text.primary, fontSize: '0.8rem', fontWeight: 'bold' }} />
+            </Bar>
+            <Bar dataKey="CF" fill="#28a745" isAnimationActive={false}>
+              <LabelList dataKey="CF" position="top" angle={-90} offset={15} style={{ fill: theme.palette.text.primary, fontSize: '0.8rem', fontWeight: 'bold' }} />
+            </Bar>
+            <Bar dataKey="PESO" fill="#ffc107" isAnimationActive={false}>
+              <LabelList dataKey="PESO" position="top" angle={-90} offset={15} style={{ fill: theme.palette.text.primary, fontSize: '0.8rem', fontWeight: 'bold' }} />
+            </Bar>
+          </BarChart>
+        </ResponsiveContainer>
+      </Paper>
+    </Box>
+  );
 });
 
 function VehiclePerformanceReport() {
@@ -133,44 +173,14 @@ function VehiclePerformanceReport() {
     <Box sx={{ p: isMobile ? 1 : 2, height: '100%', display: 'flex', flexDirection: 'column', gap: 2 }}>
       
       {/* GRÁFICOS (Estaticos usando reportData) */}
-      <Box sx={{ flexShrink: 0, display: 'flex', flexDirection: isMobile ? 'column' : 'row', gap: 2, minHeight: isMobile ? 'auto' : '45%' }}>
-        <Paper elevation={3} sx={{ flex: isMobile ? '0 0 40vh' : '0 1 30%', p: 1, backgroundColor: 'transparent', backgroundImage: 'none', borderRadius: 0 }}>
-          <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
-              <Pie data={reportData.pieData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={isMobile ? "70%" : "80%"} label={({ percent }) => `${(percent * 100).toFixed(0)}%`}>
-                {reportData.pieData.map((entry, index) => <Cell key={index} fill={entry.color} />)}
-              </Pie>
-              <Tooltip />
-              <Legend verticalAlign="bottom" wrapperStyle={{ fontSize: '0.75rem' }} />
-            </PieChart>
-          </ResponsiveContainer>
-        </Paper>
-        <Paper elevation={3} sx={{ flex: isMobile ? '0 0 50vh' : '0 1 70%', p: 1, backgroundColor: 'transparent', backgroundImage: 'none', borderRadius: 0 }}>
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={reportData.details} margin={{ top: 50, right: 10, left: -20, bottom: isMobile ? 60 : 75 }}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="name" angle={-45} textAnchor="end" interval={0} style={{ fontSize: '0.75rem' }} />
-              <YAxis style={{ fontSize: '0.75rem' }} />
-              <Tooltip content={<CustomTooltip />} />
-              <Legend verticalAlign="top" wrapperStyle={{ fontSize: '0.75rem' }} />
-              <Bar dataKey="Capacidad" fill={theme.palette.primary.main} isAnimationActive={false}>
-                <LabelList dataKey="Capacidad" position="top" angle={-90} offset={15} style={{ fill: theme.palette.text.primary, fontSize: '0.8rem', fontWeight: 'bold' }} />
-              </Bar>
-              <Bar dataKey="CF" fill="#28a745" isAnimationActive={false}>
-                <LabelList dataKey="CF" position="top" angle={-90} offset={15} style={{ fill: theme.palette.text.primary, fontSize: '0.8rem', fontWeight: 'bold' }} />
-              </Bar>
-              <Bar dataKey="PESO" fill="#ffc107" isAnimationActive={false}>
-                <LabelList dataKey="PESO" position="top" angle={-90} offset={15} style={{ fill: theme.palette.text.primary, fontSize: '0.8rem', fontWeight: 'bold' }} />
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
-        </Paper>
-      </Box>
+      <CapacidadCharts pieData={reportData.pieData} details={reportData.details} isMobile={isMobile} />
 
-      {/* FILTRO */}
-      <Box sx={{ flexShrink: 0 }}>
-        <TextField label="Buscar placa..." variant="outlined" size="small" fullWidth value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
-      </Box>
+      {/* FILTRO (solo desktop; en móvil va dentro del modal) */}
+      {!isMobile && (
+        <Box sx={{ flexShrink: 0 }}>
+          <TextField label="Buscar placa..." variant="outlined" size="small" fullWidth value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
+        </Box>
+      )}
 
       {/* TABLA DESKTOP */}
       {!isMobile && (
@@ -206,6 +216,10 @@ function VehiclePerformanceReport() {
             <DialogTitle sx={{ backgroundColor: theme.palette.background.paper, borderBottom: `1px solid ${theme.palette.divider}`, p: 2, flexShrink: 0, borderRadius: 0 }}>
               <Typography variant="h6" fontWeight="bold">Rendimiento Detallado</Typography>
             </DialogTitle>
+            {/* BARRA DE FILTRO FIJA (fuera del scroller) */}
+            <Box sx={{ display: 'flex', gap: 1, flexShrink: 0, px: 2, py: 1.5, backgroundColor: theme.palette.background.paper, borderBottom: `1px solid ${theme.palette.divider}` }}>
+              <TextField label="Buscar placa..." variant="outlined" size="small" fullWidth value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
+            </Box>
             <DialogContent sx={{ p: 2, backgroundColor: theme.palette.background.default }} onScroll={handleScroll}>
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
                 {displayList.map((v) => (

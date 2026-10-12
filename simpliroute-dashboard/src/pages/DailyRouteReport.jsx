@@ -39,6 +39,35 @@ const Transition = forwardRef(function Transition(props, ref) {
   return <Slide direction="up" ref={ref} {...props} />;
 });
 
+// --- GRÁFICA AISLADA (memo: no se re-renderiza al tipear/filtrar) ---
+const RutaChart = memo(({ chartData, isMobile }) => {
+  const theme = useTheme();
+  return (
+    <Paper elevation={3} sx={{
+      flex: isMobile ? '0 0 45vh' : '0 1 45%',
+      backgroundColor: 'transparent', backgroundImage: 'none',
+      p: 1, borderRadius: 0
+    }}>
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart data={chartData} margin={{ top: 20, right: 10, left: -20, bottom: isMobile ? 60 : 75 }}>
+          <CartesianGrid stroke={theme.palette.divider} strokeDasharray="3 3" />
+          <XAxis dataKey="name" angle={-45} textAnchor="end" interval={0} style={{ fontSize: isMobile ? '0.7rem' : '0.8rem' }} />
+          <YAxis yAxisId="left" orientation="left" stroke={theme.palette.primary.main} />
+          <YAxis yAxisId="right" orientation="right" stroke={theme.palette.secondary.main} />
+          <Tooltip content={<CustomTooltip />} />
+          <Legend verticalAlign="top" align="center" wrapperStyle={{ paddingBottom: '10px', fontSize: '0.8rem' }} />
+          <Bar yAxisId="left" dataKey="Visitas" fill={theme.palette.primary.main} isAnimationActive={false}>
+              <LabelList dataKey="Visitas" position="top" style={{ fill: theme.palette.text.primary, fontSize: '0.9rem', fontWeight: 'bold' }} />
+          </Bar>
+          <Bar yAxisId="right" dataKey="Distancia (km)" fill={theme.palette.secondary.main} isAnimationActive={false}>
+              <LabelList dataKey="Distancia (km)" position="top" style={{ fill: theme.palette.text.primary, fontSize: '0.9rem', fontWeight: 'bold' }} />
+          </Bar>
+        </BarChart>
+      </ResponsiveContainer>
+    </Paper>
+  );
+});
+
 function DailyRouteReport() {
   const [loading, setLoading] = useState(true);
   const [routes, setRoutes] = useState([]);
@@ -184,40 +213,21 @@ function DailyRouteReport() {
     <Box sx={{ p: isMobile ? 1 : 2, height: '100%', display: 'flex', flexDirection: 'column', gap: 2 }}>
       
       {/* GRÁFICOS (Estaticos, usando reportData.chartData) */}
-      <Paper elevation={3} sx={{ 
-        flex: isMobile ? '0 0 45vh' : '0 1 45%', 
-        backgroundColor: 'transparent', backgroundImage: 'none',
-        p: 1, borderRadius: 0
-      }}>
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={reportData.chartData} margin={{ top: 20, right: 10, left: -20, bottom: isMobile ? 60 : 75 }}>
-            <CartesianGrid stroke={theme.palette.divider} strokeDasharray="3 3" />
-            <XAxis dataKey="name" angle={-45} textAnchor="end" interval={0} style={{ fontSize: isMobile ? '0.7rem' : '0.8rem' }} />
-            <YAxis yAxisId="left" orientation="left" stroke={theme.palette.primary.main} />
-            <YAxis yAxisId="right" orientation="right" stroke={theme.palette.secondary.main} />
-            <Tooltip content={<CustomTooltip />} />
-            <Legend verticalAlign="top" align="center" wrapperStyle={{ paddingBottom: '10px', fontSize: '0.8rem' }} />
-            <Bar yAxisId="left" dataKey="Visitas" fill={theme.palette.primary.main} isAnimationActive={false}>
-                <LabelList dataKey="Visitas" position="top" style={{ fill: theme.palette.text.primary, fontSize: '0.9rem', fontWeight: 'bold' }} />
-            </Bar>
-            <Bar yAxisId="right" dataKey="Distancia (km)" fill={theme.palette.secondary.main} isAnimationActive={false}>
-                <LabelList dataKey="Distancia (km)" position="top" style={{ fill: theme.palette.text.primary, fontSize: '0.9rem', fontWeight: 'bold' }} />
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
-      </Paper>
+      <RutaChart chartData={reportData.chartData} isMobile={isMobile} />
 
-      {/* FILTROS (Misma estructura flex que 'Entregas') */}
-      <Box sx={{ display: 'flex', gap: 1, flexShrink: 0 }}>
-        <TextField label="Buscar Vehículo o Conductor..." variant="outlined" size="small" fullWidth value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
-        <FormControl size="small" sx={{ minWidth: 120 }}>
-            <InputLabel>Estado</InputLabel>
-            <Select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} label="Estado">
-                <MenuItem value="">Todos</MenuItem>
-                {uniqueStatuses.map(s => <MenuItem key={s} value={s}>{s}</MenuItem>)}
-            </Select>
-        </FormControl>
-      </Box>
+      {/* FILTROS (solo desktop; en móvil van dentro del modal) */}
+      {!isMobile && (
+        <Box sx={{ display: 'flex', gap: 1, flexShrink: 0 }}>
+          <TextField label="Buscar Vehículo o Conductor..." variant="outlined" size="small" fullWidth value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
+          <FormControl size="small" sx={{ minWidth: 120 }}>
+              <InputLabel>Estado</InputLabel>
+              <Select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} label="Estado">
+                  <MenuItem value="">Todos</MenuItem>
+                  {uniqueStatuses.map(s => <MenuItem key={s} value={s}>{s}</MenuItem>)}
+              </Select>
+          </FormControl>
+        </Box>
+      )}
 
       {/* TABLA DESKTOP (Con Scroll y Carga Infinita) */}
       {!isMobile && (
@@ -261,6 +271,17 @@ function DailyRouteReport() {
             <DialogTitle sx={{ backgroundColor: theme.palette.background.paper, borderBottom: `1px solid ${theme.palette.divider}`, p: 2, flexShrink: 0, borderRadius: 0 }}>
               <Typography variant="h6" fontWeight="bold">Rutas Detalladas</Typography>
             </DialogTitle>
+            {/* BARRA DE FILTROS FIJA (fuera del scroller) */}
+            <Box sx={{ display: 'flex', gap: 1, flexShrink: 0, px: 2, py: 1.5, backgroundColor: theme.palette.background.paper, borderBottom: `1px solid ${theme.palette.divider}` }}>
+              <TextField label="Buscar Vehículo o Conductor..." variant="outlined" size="small" fullWidth value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
+              <FormControl size="small" sx={{ minWidth: 120 }}>
+                <InputLabel>Estado</InputLabel>
+                <Select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} label="Estado">
+                  <MenuItem value="">Todos</MenuItem>
+                  {uniqueStatuses.map(s => <MenuItem key={s} value={s}>{s}</MenuItem>)}
+                </Select>
+              </FormControl>
+            </Box>
             <DialogContent sx={{ p: 2, backgroundColor: theme.palette.background.default }} onScroll={handleScroll}>
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
                 {displayList.map((route, index) => (
