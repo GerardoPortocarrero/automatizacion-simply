@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useMemo, forwardRef, memo, useCallback, useDeferredValue } from "react";
+import { resolveVisitStatus, STATUS_MAP } from '../utils/statusHelper';
 import {
   Alert,
   Box,
@@ -121,14 +122,20 @@ const EntregasCharts = memo(({ pieData, driverPerformance, statusColors, isMobil
           <YAxis type="category" dataKey="driver" width={isMobile ? 80 : 150} style={{ fontSize: '0.75rem' }} />
           <Tooltip />
           <Legend verticalAlign="top" wrapperStyle={{ fontSize: '0.75rem' }} />
-          <Bar dataKey="Satisfactorio" stackId="a" fill={statusColors['Satisfactorio']} isAnimationActive={false}>
-            <LabelList dataKey="Satisfactorio" position="inside" formatter={(val) => val > 0 ? val : ''} style={{ fill: '#000', fontSize: '1rem', fontWeight: '900' }} />
+          <Bar dataKey="Completado" stackId="a" fill={statusColors['Completado']} isAnimationActive={false}>
+            <LabelList dataKey="Completado" position="inside" formatter={(val) => val > 0 ? val : ''} style={{ fill: '#000', fontSize: '0.8rem', fontWeight: '900' }} />
+          </Bar>
+          <Bar dataKey="Parcial" stackId="a" fill={statusColors['Parcial']} isAnimationActive={false}>
+            <LabelList dataKey="Parcial" position="inside" formatter={(val) => val > 0 ? val : ''} style={{ fill: '#000', fontSize: '0.8rem', fontWeight: '900' }} />
+          </Bar>
+          <Bar dataKey="Fallido" stackId="a" fill={statusColors['Fallido']} isAnimationActive={false}>
+            <LabelList dataKey="Fallido" position="inside" formatter={(val) => val > 0 ? val : ''} style={{ fill: '#fff', fontSize: '0.8rem', fontWeight: '900' }} />
           </Bar>
           <Bar dataKey="Pendiente" stackId="a" fill={statusColors['Pendiente']} isAnimationActive={false}>
-            <LabelList dataKey="Pendiente" position="inside" formatter={(val) => val > 0 ? val : ''} style={{ fill: '#000', fontSize: '1rem', fontWeight: '900' }} />
+            <LabelList dataKey="Pendiente" position="inside" formatter={(val) => val > 0 ? val : ''} style={{ fill: '#000', fontSize: '0.8rem', fontWeight: '900' }} />
           </Bar>
-          <Bar dataKey="Fallida" stackId="a" fill={statusColors['Fallida']} isAnimationActive={false}>
-            <LabelList dataKey="Fallida" position="inside" formatter={(val) => val > 0 ? val : ''} style={{ fill: '#fff', fontSize: '1rem', fontWeight: '900' }} />
+          <Bar dataKey="Cancelado" stackId="a" fill={statusColors['Cancelado']} isAnimationActive={false}>
+            <LabelList dataKey="Cancelado" position="inside" formatter={(val) => val > 0 ? val : ''} style={{ fill: '#fff', fontSize: '0.8rem', fontWeight: '900' }} />
           </Bar>
         </BarChart>
       </ResponsiveContainer>
@@ -159,10 +166,12 @@ function OnTimeDeliveryReport() {
   const deferredSearchTerm = useDeferredValue(searchTerm);
 
   const STATUS_COLORS = useMemo(() => ({
-    'Satisfactorio': theme.palette.success.main,
-    'Pendiente': theme.palette.warning.main,
-    'Fallida': theme.palette.error.main,
-  }), [theme]);
+    'Completado': STATUS_MAP.completed.color,
+    'Parcial': STATUS_MAP.partial.color,
+    'Fallido': STATUS_MAP.failed.color,
+    'Pendiente': STATUS_MAP.pending.color,
+    'Cancelado': STATUS_MAP.canceled.color,
+  }), []);
 
   // Carga de datos
   useEffect(() => {
@@ -179,17 +188,21 @@ function OnTimeDeliveryReport() {
   // DATA PROCESADA (ESTABLE)
   const reportData = useMemo(() => {
     if (fleetLoading || !visits.length) return null;
-    let satisfactoryVisits = 0;
-    let pendingVisits = 0;
+    let completedVisits = 0;
+    let partialVisits = 0;
     let failedVisits = 0;
+    let pendingVisits = 0;
+    let canceledVisits = 0;
 
     const details = visits.map(v => {
-      let status = 'Fallida';
-      if (v.status === 'completed' && v.checkout_time) status = 'Satisfactorio';
-      else if (v.status === 'pending') status = 'Pendiente';
-      if (status === 'Satisfactorio') satisfactoryVisits++;
-      else if (status === 'Pendiente') pendingVisits++;
-      else failedVisits++;
+      const st = resolveVisitStatus(v);
+      const status = st.label;
+
+      if (st.key === 'completed') completedVisits++;
+      else if (st.key === 'partial') partialVisits++;
+      else if (st.key === 'failed') failedVisits++;
+      else if (st.key === 'canceled') canceledVisits++;
+      else pendingVisits++;
 
       const dName = driverMap.get(v.driver) || `ID: ${v.driver}`;
       let cName = dName;
@@ -209,13 +222,24 @@ function OnTimeDeliveryReport() {
     const performance = details.reduce((acc, d) => {
       const n = d.chartDriverName;
       if (!n.startsWith('ID:')) {
-        if (!acc[n]) acc[n] = { driver: n, 'Satisfactorio': 0, 'Pendiente': 0, 'Fallida': 0 };
-        acc[n][d.status]++;
+        if (!acc[n]) acc[n] = { driver: n, 'Completado': 0, 'Parcial': 0, 'Fallido': 0, 'Pendiente': 0, 'Cancelado': 0 };
+        if (acc[n][d.status] !== undefined) {
+          acc[n][d.status]++;
+        }
       }
       return acc;
     }, {});
 
-    return { totalVisits: visits.length, satisfactoryVisits, pendingVisits, failedVisits, details, driverPerformance: Object.values(performance) };
+    return { 
+      totalVisits: visits.length, 
+      completedVisits, 
+      partialVisits, 
+      failedVisits, 
+      pendingVisits, 
+      canceledVisits, 
+      details, 
+      driverPerformance: Object.values(performance) 
+    };
   }, [visits, driverMap, vehicleMap, fleetLoading]);
 
   // FILTRADO
@@ -234,10 +258,12 @@ function OnTimeDeliveryReport() {
   useEffect(() => setVisibleCount(30), [searchTerm, statusFilter]);
 
   const pieChartData = useMemo(() => reportData ? [
-    { name: 'Satisfactorio', value: reportData.satisfactoryVisits },
+    { name: 'Completado', value: reportData.completedVisits },
+    { name: 'Parcial', value: reportData.partialVisits },
+    { name: 'Fallido', value: reportData.failedVisits },
     { name: 'Pendiente', value: reportData.pendingVisits },
-    { name: 'Fallida', value: reportData.failedVisits }
-  ] : [], [reportData]);
+    { name: 'Cancelado', value: reportData.canceledVisits }
+  ].filter(item => item.value > 0) : [], [reportData]);
 
   const handleRowClick = useCallback((d) => { setSelectedRecord(visits.find(v => v.id === d.vid)); setOpenModal(true); }, [visits]);
   const handleCloseModal = () => { setOpenModal(false); setSelectedRecord(null); };
@@ -259,12 +285,14 @@ function OnTimeDeliveryReport() {
   return (
     <Box sx={{ p: isMobile ? 1 : 2, height: '100%', display: 'flex', flexDirection: 'column', gap: 2 }}>
       {/* KPIS */}
-      <Box sx={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(4, 1fr)', gap: 1.5, flexShrink: 0 }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(6, 1fr)', gap: 1.5, flexShrink: 0 }}>
         {[
           { label: 'Total Visitas', value: reportData.totalVisits, color: theme.palette.primary.main },
-          { label: 'Satisfactorio', value: reportData.satisfactoryVisits, color: theme.palette.success.main },
-          { label: 'Pendiente', value: reportData.pendingVisits, color: theme.palette.warning.main },
-          { label: 'Fallida', value: reportData.failedVisits, color: theme.palette.error.main }
+          { label: 'Completado', value: reportData.completedVisits, color: STATUS_COLORS['Completado'] },
+          { label: 'Parcial', value: reportData.partialVisits, color: STATUS_COLORS['Parcial'] },
+          { label: 'Fallido', value: reportData.failedVisits, color: STATUS_COLORS['Fallido'] },
+          { label: 'Pendiente', value: reportData.pendingVisits, color: STATUS_COLORS['Pendiente'] },
+          { label: 'Cancelado', value: reportData.canceledVisits, color: STATUS_COLORS['Cancelado'] }
         ].map((item) => (
           <Paper key={item.label} elevation={0} sx={{ px: 2, py: 0.5, border: `1px solid ${theme.palette.divider}`, borderRadius: 0, borderLeft: `4px solid ${item.color}`, backgroundColor: theme.palette.background.paper, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <Typography variant="caption" sx={{ fontWeight: 800, color: theme.palette.text.secondary, textTransform: 'uppercase', fontSize: '0.65rem' }}>{item.label}</Typography>

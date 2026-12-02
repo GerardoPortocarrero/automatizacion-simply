@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useMemo, forwardRef, memo, useCallback, useDeferredValue } from 'react';
+import { translateRouteStatus } from '../utils/statusHelper';
 import { 
   Box, 
   Typography, 
@@ -142,6 +143,7 @@ function DailyRouteReport() {
             return {
                 ...simplifiedRoute,
                 ...routeDetails,
+                status: translateRouteStatus(routeDetails.status || simplifiedRoute.status),
                 total_distance_km: distanceKm,
                 real_start_time_formatted: realStartTime,
                 vid: simplifiedRoute.id // Para el modal
