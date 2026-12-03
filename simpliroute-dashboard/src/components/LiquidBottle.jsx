@@ -18,10 +18,17 @@ const BOTTLE_PATH = `
   Z
 `;
 
-function createFluidLayerPath(layerHeight, amplitude = 8, wavelength = 65) {
+function createFluidLayerPath(
+  layerHeight,
+  amplitude = 5,
+  wavelength = 65,
+  extraBottom = 0
+) {
   const safeHeight = Math.max(layerHeight, 2);
   const startX = -130;
   const endX = 330;
+  const bottomY = safeHeight + extraBottom;
+
   let d = `M ${startX} 0`;
 
   for (let x = startX; x < endX; x += wavelength) {
@@ -30,7 +37,6 @@ function createFluidLayerPath(layerHeight, amplitude = 8, wavelength = 65) {
     d += ` Q ${midX} ${-amplitude}, ${nextX} 0`;
   }
 
-  const bottomY = safeHeight + amplitude * 3;
   d += ` L ${endX} ${bottomY} L ${startX} ${bottomY} Z`;
   return d;
 }
@@ -49,7 +55,6 @@ export function LiquidBottle({
   maxCapacity,
   width = 180,
   height = 380,
-  highlightId = "completed",
   waveSpeed = 1.35,
   showBubbles = true,
 }) {
@@ -76,44 +81,33 @@ export function LiquidBottle({
 
   const activeHeight = MAX_USABLE_HEIGHT * fillRatio;
 
-  const highlightPercentage = useMemo(() => {
-    const target = data.find((d) => d.id === highlightId);
-    const val = target ? Number(target.value) || 0 : 0;
-    return capacity > 0 ? Math.round((val / capacity) * 100) : 0;
-  }, [data, highlightId, capacity]);
-
   const layers = useMemo(() => {
     if (activeHeight <= 0 || data.length === 0) return [];
 
-    const effectiveValues = data.map((item) => {
-      const val = Number(item.value) || 0;
-      if (val <= 0) return 0;
-      const minFloor = capacity * 0.06;
-      return Math.max(val, minFloor);
-    });
-
-    const effectiveTotal = effectiveValues.reduce((acc, v) => acc + v, 0);
-    if (effectiveTotal <= 0) return [];
+    const values = data.map((item) => Math.max(0, Number(item.value) || 0));
+    const total = values.reduce((acc, v) => acc + v, 0);
+    if (total <= 0) return [];
 
     let currentBottomY = LIQUID_BOTTOM_Y;
 
     return data
       .map((item, index) => {
-        const effVal = effectiveValues[index];
-        if (effVal <= 0) return null;
+        const val = values[index];
+        if (val <= 0) return null;
 
-        const ratio = effVal / effectiveTotal;
+        const ratio = val / total;
         const layerHeight = ratio * activeHeight;
         const topY = currentBottomY - layerHeight;
-        const amp = Math.min(9, Math.max(3.5, layerHeight * 0.16));
+        const amp = Math.min(5, Math.max(2, layerHeight * 0.22));
 
         const layer = {
           ...item,
           topY,
           bottomY: currentBottomY,
           height: layerHeight,
+          centerY: topY + layerHeight / 2,
+          pct: capacity > 0 ? Math.round((val / capacity) * 100) : 0,
           duration: Math.max(0.7, waveSpeed + (index % 3) * 0.22),
-          reverse: index % 2 === 1,
           waveAmplitude: amp,
         };
 
@@ -141,7 +135,7 @@ export function LiquidBottle({
         height={height}
         viewBox="0 0 200 500"
         role="img"
-        aria-label={`Botella con ${highlightPercentage}% completado`}
+        aria-label="Botella de estado de visitas"
         className="overflow-visible"
       >
         <defs>
@@ -197,14 +191,17 @@ export function LiquidBottle({
         />
 
         <g clipPath={`url(#${clipId})`}>
-          {layers.map((layer) => {
+          {layers.map((layer, index) => {
             const wavePath = createFluidLayerPath(
               layer.height,
               layer.waveAmplitude,
-              WAVELENGTH
+              WAVELENGTH,
+              index === 0 ? 30 : 0
             );
-            const fromX = layer.reverse ? -WAVELENGTH : 0;
-            const toX = layer.reverse ? 0 : -WAVELENGTH;
+            const fillColor =
+              layer.id === "pending" && layer.background
+                ? layer.background
+                : layer.color;
 
             return (
               <g key={layer.id} transform={`translate(0, ${layer.topY})`}>
@@ -212,23 +209,13 @@ export function LiquidBottle({
                   <animateTransform
                     attributeName="transform"
                     type="translate"
-                    values={`0 0; 0 ${-layer.waveAmplitude * 0.7}; 0 ${layer.waveAmplitude * 0.7}; 0 0`}
-                    dur={`${(layer.duration * 1.15).toFixed(2)}s`}
+                    from={`${-WAVELENGTH} 0`}
+                    to="0 0"
+                    dur={`${layer.duration.toFixed(2)}s`}
                     repeatCount="indefinite"
                   />
 
-                  <g>
-                    <animateTransform
-                      attributeName="transform"
-                      type="translate"
-                      from={`${fromX} 0`}
-                      to={`${toX} 0`}
-                      dur={`${layer.duration.toFixed(2)}s`}
-                      repeatCount="indefinite"
-                    />
-
-                    <path d={wavePath} fill={layer.color} />
-                  </g>
+                  <path d={wavePath} fill={fillColor} />
                 </g>
               </g>
             );
@@ -266,20 +253,29 @@ export function LiquidBottle({
           <path d={BOTTLE_PATH} fill={`url(#${sheenId})`} pointerEvents="none" />
         </g>
 
-        <text
-          x="100"
-          y="310"
-          textAnchor="middle"
-          dominantBaseline="middle"
-          filter={`url(#${shadowId})`}
-          style={{
-            fontSize: "36px",
-            fill: "#ffffff",
-            fontWeight: 900,
-          }}
-        >
-          {highlightPercentage}%
-        </text>
+        {/* Porcentaje centrado en cada franja */}
+        {layers.map(
+          (layer) =>
+            layer.height >= 22 &&
+            layer.pct > 0 && (
+              <text
+                key={`label-${layer.id}`}
+                x="100"
+                y={layer.centerY}
+                textAnchor="middle"
+                dominantBaseline="middle"
+                filter={`url(#${shadowId})`}
+                style={{
+                  fontSize: layer.height < 36 ? "13px" : "17px",
+                  fill: "#ffffff",
+                  fontWeight: 900,
+                  pointerEvents: "none",
+                }}
+              >
+                {layer.pct}%
+              </text>
+            )
+        )}
 
         <rect
           x="79"

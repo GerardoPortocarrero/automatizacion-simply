@@ -92,7 +92,13 @@ function Home() {
       completed: { id: 'completed', label: 'Completado', value: 0, color: STATUS_MAP.completed.color },
       partial: { id: 'partial', label: 'Parcial', value: 0, color: STATUS_MAP.partial.color },
       failed: { id: 'failed', label: 'Fallido', value: 0, color: STATUS_MAP.failed.color },
-      pending: { id: 'pending', label: 'Pendiente', value: 0, color: STATUS_MAP.pending.color },
+      pending: {
+        id: 'pending',
+        label: 'Pendiente',
+        value: 0,
+        color: STATUS_MAP.pending.color,
+        background: STATUS_MAP.pending.background,
+      },
       canceled: { id: 'canceled', label: 'Cancelado', value: 0, color: STATUS_MAP.canceled.color },
     };
 
@@ -242,10 +248,18 @@ function Home() {
         gap: 1.5,
         flexShrink: 0
       }}>
-        <Box><StatCard title="Programado" load={stats.total.load} clients={stats.total.clients} icon={<FaTruckLoading />} color={theme.palette.primary.main} /></Box>
+        <Box><StatCard title="Programado" load={stats.total.load} clients={stats.total.clients} icon={<FaTruckLoading />} color="#3b82f6" /></Box>
         <Box><StatCard title="Completado" load={stats.completed.load} clients={stats.completed.clients} icon={<FaCheckCircle />} color={STATUS_MAP.completed.color} /></Box>
         <Box><StatCard title="Parcial" load={stats.partial.load} clients={stats.partial.clients} icon={<FaCheckCircle />} color={STATUS_MAP.partial.color} /></Box>
-        <Box><StatCard title="Pendiente" load={stats.pending.load} clients={stats.pending.clients} icon={<FaClock />} color={STATUS_MAP.pending.color} /></Box>
+        <Box>
+          <StatCard
+            title="Pendiente"
+            load={stats.pending.load}
+            clients={stats.pending.clients}
+            icon={<FaClock />}
+            color={theme.palette.mode === 'dark' ? STATUS_MAP.pending.kpiDark : STATUS_MAP.pending.kpiLight}
+          />
+        </Box>
         <Box><StatCard title="Fallido" load={stats.failed.load} clients={stats.failed.clients} icon={<FaTimesCircle />} color={STATUS_MAP.failed.color} /></Box>
         <Box><StatCard title="Cancelado" load={stats.canceled.load} clients={stats.canceled.clients} icon={<FaTimesCircle />} color={STATUS_MAP.canceled.color} /></Box>
       </Box>
@@ -274,8 +288,8 @@ function Home() {
         }}>
           <LiquidBottle 
             data={bottleData} 
-            width={isMobile ? 150 : 180} 
-            height={isMobile ? 240 : 360} 
+            width={isMobile ? 150 : '100%'} 
+            height={isMobile ? 240 : '100%'} 
           />
         </Box>
 
