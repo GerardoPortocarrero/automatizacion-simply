@@ -1,4 +1,5 @@
 import React, { useId, useMemo } from "react";
+import { useTheme } from "@mui/material/styles";
 
 const BOTTLE_PATH = `
   M 82 25
@@ -17,7 +18,6 @@ const BOTTLE_PATH = `
   Z
 `;
 
-// Genera una onda continua que se extiende hacia abajo para evitar huecos o bordes duros
 function createFluidLayerPath(layerHeight, amplitude = 8, wavelength = 65) {
   const safeHeight = Math.max(layerHeight, 2);
   const startX = -130;
@@ -53,6 +53,8 @@ export function LiquidBottle({
   waveSpeed = 1.35,
   showBubbles = true,
 }) {
+  const theme = useTheme();
+  const mode = theme?.palette?.mode || "dark";
   const uid = useId().replace(/:/g, "");
 
   const LIQUID_TOP_Y = 130;
@@ -121,6 +123,13 @@ export function LiquidBottle({
       .filter(Boolean);
   }, [data, capacity, activeHeight, waveSpeed]);
 
+  const glassFill =
+    mode === "dark" ? "rgba(255, 255, 255, 0.03)" : "rgba(0, 0, 0, 0.03)";
+  const glassInnerStroke =
+    mode === "dark" ? "rgba(255, 255, 255, 0.25)" : "rgba(0, 0, 0, 0.2)";
+  const glassOuterStroke =
+    mode === "dark" ? "rgba(255, 255, 255, 0.35)" : "rgba(0, 0, 0, 0.35)";
+
   const clipId = `bottle-clip-${uid}`;
   const sheenId = `glass-sheen-${uid}`;
   const shadowId = `text-shadow-${uid}`;
@@ -141,11 +150,32 @@ export function LiquidBottle({
           </clipPath>
 
           <linearGradient id={sheenId} x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="rgba(255,255,255,0.42)" />
-            <stop offset="22%" stopColor="rgba(255,255,255,0.08)" />
-            <stop offset="52%" stopColor="rgba(0,0,0,0.15)" />
-            <stop offset="85%" stopColor="rgba(255,255,255,0.24)" />
-            <stop offset="100%" stopColor="rgba(255,255,255,0.06)" />
+            <stop
+              offset="0%"
+              stopColor={
+                mode === "dark" ? "rgba(255,255,255,0.42)" : "rgba(255,255,255,0.65)"
+              }
+            />
+            <stop
+              offset="22%"
+              stopColor={
+                mode === "dark" ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.18)"
+              }
+            />
+            <stop
+              offset="52%"
+              stopColor={mode === "dark" ? "rgba(0,0,0,0.15)" : "rgba(0,0,0,0.06)"}
+            />
+            <stop
+              offset="85%"
+              stopColor={
+                mode === "dark" ? "rgba(255,255,255,0.24)" : "rgba(255,255,255,0.45)"
+              }
+            />
+            <stop
+              offset="100%"
+              stopColor={mode === "dark" ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.08)"}
+            />
           </linearGradient>
 
           <filter id={shadowId} x="-20%" y="-20%" width="140%" height="140%">
@@ -159,15 +189,13 @@ export function LiquidBottle({
           </filter>
         </defs>
 
-        {/* Contenedor base del vidrio */}
         <path
           d={BOTTLE_PATH}
-          fill="rgba(255, 255, 255, 0.03)"
-          stroke="rgba(255, 255, 255, 0.25)"
+          fill={glassFill}
+          stroke={glassInnerStroke}
           strokeWidth="2.5"
         />
 
-        {/* Capas de líquido continuas sin bordes duros */}
         <g clipPath={`url(#${clipId})`}>
           {layers.map((layer) => {
             const wavePath = createFluidLayerPath(
@@ -180,17 +208,15 @@ export function LiquidBottle({
 
             return (
               <g key={layer.id} transform={`translate(0, ${layer.topY})`}>
-                {/* Vaivén vertical dinámico de la masa líquida */}
                 <g>
                   <animateTransform
                     attributeName="transform"
                     type="translate"
-                    values={`0 0; 0 ${-layer.waveAmplitude * 1}; 0 ${layer.waveAmplitude * 1}; 0 0`}
-                    dur={`${(layer.duration * 1.5).toFixed(1)}s`}
+                    values={`0 0; 0 ${-layer.waveAmplitude * 0.7}; 0 ${layer.waveAmplitude * 0.7}; 0 0`}
+                    dur={`${(layer.duration * 1.15).toFixed(2)}s`}
                     repeatCount="indefinite"
                   />
 
-                  {/* Desplazamiento horizontal rápido de la onda */}
                   <g>
                     <animateTransform
                       attributeName="transform"
@@ -208,7 +234,6 @@ export function LiquidBottle({
             );
           })}
 
-          {/* Burbujas sutiles en movimiento */}
           {showBubbles &&
             activeHeight > 20 &&
             BUBBLES.map((b, i) => (
@@ -217,7 +242,7 @@ export function LiquidBottle({
                 cx={b.cx}
                 cy={b.cy}
                 r={b.r}
-                fill="rgba(255, 255, 255, 0.70)"
+                fill="rgba(255, 255, 255, 0.28)"
               >
                 <animateTransform
                   attributeName="transform"
@@ -238,11 +263,9 @@ export function LiquidBottle({
               </circle>
             ))}
 
-          {/* Reflejo del vidrio */}
           <path d={BOTTLE_PATH} fill={`url(#${sheenId})`} pointerEvents="none" />
         </g>
 
-        {/* Porcentaje central */}
         <text
           x="100"
           y="310"
@@ -258,7 +281,6 @@ export function LiquidBottle({
           {highlightPercentage}%
         </text>
 
-        {/* Chapa superior */}
         <rect
           x="79"
           y="14"
@@ -270,11 +292,10 @@ export function LiquidBottle({
           strokeWidth="1.5"
         />
 
-        {/* Contorno exterior */}
         <path
           d={BOTTLE_PATH}
           fill="none"
-          stroke="rgba(255, 255, 255, 0.35)"
+          stroke={glassOuterStroke}
           strokeWidth="2"
         />
       </svg>
