@@ -229,7 +229,7 @@ export function LiquidBottle({
                 cx={b.cx}
                 cy={b.cy}
                 r={b.r}
-                fill="rgba(255, 255, 255, 0.28)"
+                fill="rgba(255, 255, 255, 0.7)"
               >
                 <animateTransform
                   attributeName="transform"
@@ -285,14 +285,14 @@ export function LiquidBottle({
           rx="3"
           fill="#dc2626"
           stroke="#991b1b"
-          strokeWidth="1.5"
+          strokeWidth="1"
         />
 
         <path
           d={BOTTLE_PATH}
           fill="none"
           stroke={glassOuterStroke}
-          strokeWidth="2"
+          strokeWidth="1"
         />
       </svg>
     </div>
