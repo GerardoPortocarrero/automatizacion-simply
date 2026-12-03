@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "skills": {
+    "clean-minimal-beige-light-mode": {
+      "source": "mengto/skills",
+      "sourceType": "github",
+      "skillPath": "agent-skills/web-design/clean-minimal-beige-light-mode/SKILL.md",
+      "computedHash": "124ee3995be9c4f91811435b23af6fcd4e262c22a218908f00f0f053043c0895"
+    }
+  }
+}

@@ -4,14 +4,15 @@ import {
   Typography, 
   CircularProgress, 
   Alert,
-  useMediaQuery,
-  LinearProgress
+  useMediaQuery
 } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import { useFleet } from '../context/FleetContext';
 import api from '../services/api';
 import { FaTruckLoading, FaTimesCircle, FaPercentage, FaCheckCircle, FaClock } from 'react-icons/fa';
 import { ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
+import { resolveVisitStatus, STATUS_MAP } from '../utils/statusHelper';
+import LiquidBottle from '../components/LiquidBottle';
 
 function Home() {
   const [loading, setLoading] = useState(true);
@@ -44,45 +45,75 @@ function Home() {
 
   const stats = useMemo(() => {
     let totalLoad = 0;
-    let rejectedLoad = 0;
-    let progressLoad = 0;
-    let pendingLoad = 0;
-    
+    let completedLoad = 0, partialLoad = 0, failedLoad = 0, pendingLoad = 0, canceledLoad = 0;
     let totalClients = visits.length;
-    let rejectedClients = 0;
-    let progressClients = 0;
-    let pendingClients = 0;
+    let completedClients = 0, partialClients = 0, failedClients = 0, pendingClients = 0, canceledClients = 0;
 
     visits.forEach(visit => {
       const load = visit.load_3 || 0;
       totalLoad += load;
 
-      let visitStatus = 'Fallida';
-      if (visit.status === 'completed' && visit.checkout_time) visitStatus = 'Satisfactorio';
-      else if (visit.status === 'pending') visitStatus = 'Pendiente';
+      const st = resolveVisitStatus(visit);
 
-      if (visitStatus === 'Satisfactorio') {
-        progressLoad += load;
-        progressClients++;
-      } else if (visitStatus === 'Pendiente') {
+      if (st.key === 'completed') {
+        completedLoad += load;
+        completedClients++;
+      } else if (st.key === 'partial') {
+        partialLoad += load;
+        partialClients++;
+      } else if (st.key === 'failed') {
+        failedLoad += load;
+        failedClients++;
+      } else if (st.key === 'canceled') {
+        canceledLoad += load;
+        canceledClients++;
+      } else {
         pendingLoad += load;
         pendingClients++;
-      } else {
-        rejectedLoad += load;
-        rejectedClients++;
       }
     });
 
-    const progressPercentage = totalLoad > 0 ? (progressLoad / totalLoad) * 100 : 0;
-    const rejectionPercentage = totalLoad > 0 ? (rejectedLoad / totalLoad) * 100 : 0;
+    const progressPercentage = totalLoad > 0 ? (completedLoad / totalLoad) * 100 : 0;
+    const rejectionPercentage = totalLoad > 0 ? ((failedLoad + canceledLoad) / totalLoad) * 100 : 0;
 
     return {
       total: { load: totalLoad.toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), clients: totalClients },
-      rejected: { load: rejectedLoad.toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), clients: rejectedClients },
+      completed: { load: completedLoad.toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), clients: completedClients, perc: progressPercentage.toFixed(1) },
+      partial: { load: partialLoad.toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), clients: partialClients },
+      failed: { load: failedLoad.toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), clients: failedClients },
+      pending: { load: pendingLoad.toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), clients: pendingClients },
+      canceled: { load: canceledLoad.toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), clients: canceledClients },
       rejectionPerc: rejectionPercentage.toFixed(2),
-      progress: { load: progressLoad.toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), clients: progressClients, perc: progressPercentage.toFixed(1) },
-      pending: { load: pendingLoad.toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), clients: pendingClients }
     };
+  }, [visits]);
+
+  const bottleData = useMemo(() => {
+    let counts = {
+      completed: { id: 'completed', label: 'Completado', value: 0, color: STATUS_MAP.completed.color },
+      partial: { id: 'partial', label: 'Parcial', value: 0, color: STATUS_MAP.partial.color },
+      failed: { id: 'failed', label: 'Fallido', value: 0, color: STATUS_MAP.failed.color },
+      pending: { id: 'pending', label: 'Pendiente', value: 0, color: STATUS_MAP.pending.color },
+      canceled: { id: 'canceled', label: 'Cancelado', value: 0, color: STATUS_MAP.canceled.color },
+    };
+
+    visits.forEach(visit => {
+      const load = visit.load_3 || 1;
+      const st = resolveVisitStatus(visit);
+      if (counts[st.key]) {
+        counts[st.key].value += load;
+      } else {
+        counts.pending.value += load;
+      }
+    });
+
+    // Bottom to top order in Coca-Cola bottle chart: completed, partial, failed, pending, canceled
+    return [
+      counts.completed,
+      counts.partial,
+      counts.failed,
+      counts.pending,
+      counts.canceled,
+    ];
   }, [visits]);
 
   // Speedometer Scale Configuration
@@ -207,59 +238,59 @@ function Home() {
       {/* KPI GRID */}
       <Box sx={{ 
         display: 'grid', 
-        gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(4, 1fr)',
-        gap: 2,
+        gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(6, 1fr)',
+        gap: 1.5,
         flexShrink: 0
       }}>
         <Box><StatCard title="Programado" load={stats.total.load} clients={stats.total.clients} icon={<FaTruckLoading />} color={theme.palette.primary.main} /></Box>
-        <Box><StatCard title="Avance" load={stats.progress.load} clients={stats.progress.clients} icon={<FaCheckCircle />} color={theme.palette.success.main} /></Box>
-        <Box><StatCard title="Pendiente" load={stats.pending.load} clients={stats.pending.clients} icon={<FaClock />} color={theme.palette.warning.main} /></Box>
-        <Box><StatCard title="Rechazo" load={stats.rejected.load} clients={stats.rejected.clients} icon={<FaTimesCircle />} color={theme.palette.error.main} /></Box>
+        <Box><StatCard title="Completado" load={stats.completed.load} clients={stats.completed.clients} icon={<FaCheckCircle />} color={STATUS_MAP.completed.color} /></Box>
+        <Box><StatCard title="Parcial" load={stats.partial.load} clients={stats.partial.clients} icon={<FaCheckCircle />} color={STATUS_MAP.partial.color} /></Box>
+        <Box><StatCard title="Pendiente" load={stats.pending.load} clients={stats.pending.clients} icon={<FaClock />} color={STATUS_MAP.pending.color} /></Box>
+        <Box><StatCard title="Fallido" load={stats.failed.load} clients={stats.failed.clients} icon={<FaTimesCircle />} color={STATUS_MAP.failed.color} /></Box>
+        <Box><StatCard title="Cancelado" load={stats.canceled.load} clients={stats.canceled.clients} icon={<FaTimesCircle />} color={STATUS_MAP.canceled.color} /></Box>
       </Box>
 
-      {/* ANALYSIS UNIT */}
+      {/* ANALYSIS UNIT - Dos contenedores totalmente independientes y separados */}
       <Box sx={{ 
         flexGrow: 1, 
         display: 'flex', 
-        flexDirection: 'column', 
+        flexDirection: isMobile ? 'column' : 'row', 
         minHeight: 0, 
-        border: `1px solid ${theme.palette.divider}`,
-        backgroundColor: theme.palette.background.paper,
-        p: 3,
+        gap: 2,
         boxSizing: 'border-box'
       }}>
         
-        {/* Advance Current */}
-        <Box sx={{ width: '100%', mb: isMobile ? 2 : 4, maxWidth: '100%', mx: 'auto' }}>
-          <Box display="flex" justifyContent="space-between" alignItems="baseline" mb={1.5}>
-            <Typography variant="h6" sx={{ fontWeight: 900, color: theme.palette.text.secondary, letterSpacing: 2 }}>
-              AVANCE ACTUAL
-            </Typography>
-            <Typography variant="h3" sx={{ fontWeight: 900, color: theme.palette.success.main }}>
-              {stats.progress.perc}%
-            </Typography>
-          </Box>
-          <LinearProgress 
-            variant="determinate" 
-            value={parseFloat(stats.progress.perc)} 
-            sx={{ 
-              height: 20, 
-              borderRadius: 0, 
-              bgcolor: theme.palette.action.disabledBackground,
-              '& .MuiLinearProgress-bar': { bgcolor: theme.palette.success.main }
-            }} 
+        {/* Contenedor 1: Botella Líquida (con sus propios bordes del sistema) */}
+        <Box sx={{
+          border: `1px solid ${theme.palette.divider}`,
+          backgroundColor: theme.palette.background.paper,
+          p: 3,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          flex: isMobile ? 'none' : '0 0 320px',
+          boxSizing: 'border-box'
+        }}>
+          <LiquidBottle 
+            data={bottleData} 
+            width={isMobile ? 150 : 180} 
+            height={isMobile ? 240 : 360} 
           />
         </Box>
 
-        {/* Speedometer - Custom Rejection Scale */}
+        {/* Contenedor 2: Velocímetro (con sus propios bordes del sistema) */}
         <Box sx={{ 
           flexGrow: 1, 
           display: 'flex', 
           flexDirection: 'column', 
           alignItems: 'center', 
           justifyContent: 'center', 
+          border: `1px solid ${theme.palette.divider}`,
+          backgroundColor: theme.palette.background.paper,
+          p: 3,
           position: 'relative',
-          mt: isMobile ? -6 : 0 // Subir gráfica en móvil
+          boxSizing: 'border-box'
         }}>
           <Box sx={{ 
             width: isMobile ? '135%' : '100%', 
