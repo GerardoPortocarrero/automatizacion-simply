@@ -18,10 +18,26 @@ const BOTTLE_PATH = `
   Z
 `;
 
+const BOTTLE_OUTLINE_NO_TOP = `
+  M 118 25
+  L 118 42
+  C 122 55, 125 85, 132 125
+  C 145 175, 162 215, 160 265
+  C 158 305, 142 330, 144 365
+  C 146 405, 162 440, 154 475
+  C 150 488, 138 492, 100 492
+  C 62 492, 50 488, 46 475
+  C 38 440, 54 405, 56 365
+  C 58 330, 42 305, 40 265
+  C 38 215, 55 175, 68 125
+  C 75 85, 78 55, 82 42
+  L 82 25
+`;
+
 function createFluidLayerPath(
   layerHeight,
-  amplitude = 5,
-  wavelength = 65,
+  amplitude = 9,
+  wavelength = 52,
   extraBottom = 0
 ) {
   const safeHeight = Math.max(layerHeight, 2);
@@ -55,17 +71,17 @@ export function LiquidBottle({
   maxCapacity,
   width = 180,
   height = 380,
-  waveSpeed = 1.35,
+  waveSpeed = 1.2,
   showBubbles = true,
 }) {
   const theme = useTheme();
   const mode = theme?.palette?.mode || "dark";
   const uid = useId().replace(/:/g, "");
 
-  const LIQUID_TOP_Y = 130;
+  const LIQUID_TOP_Y = 30;
   const LIQUID_BOTTOM_Y = 485;
   const MAX_USABLE_HEIGHT = LIQUID_BOTTOM_Y - LIQUID_TOP_Y;
-  const WAVELENGTH = 65;
+  const WAVELENGTH = 52;
 
   const totalValue = useMemo(
     () => data.reduce((acc, item) => acc + (Number(item.value) || 0), 0),
@@ -98,7 +114,7 @@ export function LiquidBottle({
         const ratio = val / total;
         const layerHeight = ratio * activeHeight;
         const topY = currentBottomY - layerHeight;
-        const amp = Math.min(5, Math.max(2, layerHeight * 0.22));
+        const amp = Math.min(11, Math.max(4, layerHeight * 0.28));
 
         const layer = {
           ...item,
@@ -107,7 +123,7 @@ export function LiquidBottle({
           height: layerHeight,
           centerY: topY + layerHeight / 2,
           pct: capacity > 0 ? Math.round((val / capacity) * 100) : 0,
-          duration: Math.max(0.7, waveSpeed + (index % 3) * 0.22),
+          duration: Math.max(0.65, waveSpeed + (index % 3) * 0.18),
           waveAmplitude: amp,
         };
 
@@ -119,8 +135,6 @@ export function LiquidBottle({
 
   const glassFill =
     mode === "dark" ? "rgba(255, 255, 255, 0.03)" : "rgba(0, 0, 0, 0.03)";
-  const glassInnerStroke =
-    mode === "dark" ? "rgba(255, 255, 255, 0.25)" : "rgba(0, 0, 0, 0.2)";
   const glassOuterStroke =
     mode === "dark" ? "rgba(255, 255, 255, 0.35)" : "rgba(0, 0, 0, 0.35)";
 
@@ -183,12 +197,7 @@ export function LiquidBottle({
           </filter>
         </defs>
 
-        <path
-          d={BOTTLE_PATH}
-          fill={glassFill}
-          stroke={glassInnerStroke}
-          strokeWidth="2.5"
-        />
+        <path d={BOTTLE_PATH} fill={glassFill} stroke="none" />
 
         <g clipPath={`url(#${clipId})`}>
           {layers.map((layer, index) => {
@@ -253,7 +262,6 @@ export function LiquidBottle({
           <path d={BOTTLE_PATH} fill={`url(#${sheenId})`} pointerEvents="none" />
         </g>
 
-        {/* Porcentaje centrado en cada franja */}
         {layers.map(
           (layer) =>
             layer.height >= 22 &&
@@ -277,19 +285,8 @@ export function LiquidBottle({
             )
         )}
 
-        <rect
-          x="79"
-          y="14"
-          width="42"
-          height="12"
-          rx="3"
-          fill="#dc2626"
-          stroke="#991b1b"
-          strokeWidth="1"
-        />
-
         <path
-          d={BOTTLE_PATH}
+          d={BOTTLE_OUTLINE_NO_TOP}
           fill="none"
           stroke={glassOuterStroke}
           strokeWidth="1"
