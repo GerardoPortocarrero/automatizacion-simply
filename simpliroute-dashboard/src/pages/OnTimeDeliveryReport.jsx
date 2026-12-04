@@ -5,7 +5,6 @@ import {
   Box,
   Button,
   CircularProgress,
-  Link,
   Paper,
   Table,
   TableBody,
@@ -22,7 +21,6 @@ import {
   Card,
   CardContent,
   useMediaQuery,
-  IconButton,
   Divider,
   Fab,
   Dialog,
@@ -52,6 +50,8 @@ import DetailsModal from '../components/DetailsModal';
 import { useTheme } from '@mui/material/styles';
 import axios from 'axios';
 
+const PROGRAMMED_COLOR = '#3b82f6';
+
 const Transition = forwardRef(function Transition(props, ref) {
   return <Slide direction="up" ref={ref} {...props} />;
 });
@@ -70,7 +70,6 @@ const LocationCell = memo(({ lat, lon, url }) => {
     let isMounted = true;
     const fetchAddr = async () => {
       try {
-        // Delay aleatorio + base para respetar el estricto 1 req/sec de Nominatim
         await new Promise(r => setTimeout(r, 500 + Math.random() * 2000));
         
         const res = await axios.get(`https://nominatim.openstreetmap.org/reverse`, {
@@ -162,7 +161,6 @@ function OnTimeDeliveryReport() {
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const { driverMap, vehicleMap, loading: fleetLoading, selectedDate, activeApi } = useFleet();
 
-  // useDeferredValue para teclado ultra-fluido
   const deferredSearchTerm = useDeferredValue(searchTerm);
 
   const STATUS_COLORS = useMemo(() => ({
@@ -173,7 +171,6 @@ function OnTimeDeliveryReport() {
     'Cancelado': STATUS_MAP.canceled.color,
   }), []);
 
-  // Carga de datos
   useEffect(() => {
     const loadData = async () => {
       setLoading(true);
@@ -185,7 +182,6 @@ function OnTimeDeliveryReport() {
     loadData();
   }, [selectedDate, activeApi]);
 
-  // DATA PROCESADA (ESTABLE)
   const reportData = useMemo(() => {
     if (fleetLoading || !visits.length) return null;
     let completedVisits = 0;
@@ -242,14 +238,12 @@ function OnTimeDeliveryReport() {
     };
   }, [visits, driverMap, vehicleMap, fleetLoading]);
 
-  // FILTRADO
   const filtered = useMemo(() => {
     if (!reportData) return [];
     const t = deferredSearchTerm.toLowerCase();
     return reportData.details.filter(d => (d.title.toLowerCase().includes(t) || d.driverName.toLowerCase().includes(t) || d.vehiclePlate.toLowerCase().includes(t)) && (statusFilter === '' || d.status === statusFilter));
   }, [reportData, deferredSearchTerm, statusFilter]);
 
-  // SCROLL LOGIC
   const displayList = useMemo(() => filtered.slice(0, visibleCount), [filtered, visibleCount]);
   const handleScroll = (e) => {
     const { scrollTop, scrollHeight, clientHeight } = e.target;
@@ -282,21 +276,59 @@ function OnTimeDeliveryReport() {
   if (error) return <Alert severity="error">{error}</Alert>;
   if (!reportData) return <Typography p={2}>No hay datos.</Typography>;
 
+  const kpiCards = [
+    { label: 'Total Visitas', value: reportData.totalVisits, accentColor: PROGRAMMED_COLOR, textColor: PROGRAMMED_COLOR },
+    { label: 'Completado', value: reportData.completedVisits, accentColor: STATUS_COLORS['Completado'], textColor: STATUS_COLORS['Completado'] },
+    { label: 'Parcial', value: reportData.partialVisits, accentColor: STATUS_COLORS['Parcial'], textColor: STATUS_COLORS['Parcial'] },
+    { label: 'Pendiente', value: reportData.pendingVisits, accentColor: STATUS_COLORS['Pendiente'], textColor: theme.palette.text.primary },
+    { label: 'Fallido', value: reportData.failedVisits, accentColor: STATUS_COLORS['Fallido'], textColor: STATUS_COLORS['Fallido'] },
+    { label: 'Cancelado', value: reportData.canceledVisits, accentColor: STATUS_COLORS['Cancelado'], textColor: STATUS_COLORS['Cancelado'] }
+  ];
+
   return (
     <Box sx={{ p: isMobile ? 1 : 2, height: '100%', display: 'flex', flexDirection: 'column', gap: 2 }}>
       {/* KPIS */}
       <Box sx={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(6, 1fr)', gap: 1.5, flexShrink: 0 }}>
-        {[
-          { label: 'Total Visitas', value: reportData.totalVisits, color: theme.palette.primary.main },
-          { label: 'Completado', value: reportData.completedVisits, color: STATUS_COLORS['Completado'] },
-          { label: 'Parcial', value: reportData.partialVisits, color: STATUS_COLORS['Parcial'] },
-          { label: 'Fallido', value: reportData.failedVisits, color: STATUS_COLORS['Fallido'] },
-          { label: 'Pendiente', value: reportData.pendingVisits, color: STATUS_COLORS['Pendiente'] },
-          { label: 'Cancelado', value: reportData.canceledVisits, color: STATUS_COLORS['Cancelado'] }
-        ].map((item) => (
-          <Paper key={item.label} elevation={0} sx={{ px: 2, py: 0.5, border: `1px solid ${theme.palette.divider}`, borderRadius: 0, borderLeft: `4px solid ${item.color}`, backgroundColor: theme.palette.background.paper, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Typography variant="caption" sx={{ fontWeight: 800, color: theme.palette.text.secondary, textTransform: 'uppercase', fontSize: '0.65rem' }}>{item.label}</Typography>
-            <Typography variant="h6" sx={{ fontWeight: 900, color: item.color }}>{item.value}</Typography>
+        {kpiCards.map((item) => (
+          <Paper
+            key={item.label}
+            elevation={0}
+            sx={{
+              position: 'relative',
+              px: 2,
+              py: 1,
+              border: `1px solid ${theme.palette.divider}`,
+              borderRadius: 0,
+              backgroundColor: theme.palette.background.paper,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              '&::before': {
+                content: '""',
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                width: '100%',
+                height: '3px',
+                backgroundColor: item.accentColor
+              }
+            }}
+          >
+            <Typography
+              variant="caption"
+              sx={{
+                fontWeight: 800,
+                color: item.label === 'Pendiente' ? theme.palette.text.secondary : item.accentColor,
+                textTransform: 'uppercase',
+                fontSize: '0.68rem',
+                letterSpacing: 0.8
+              }}
+            >
+              {item.label}
+            </Typography>
+            <Typography variant="h6" sx={{ fontWeight: 900, color: item.textColor }}>
+              {item.value}
+            </Typography>
           </Paper>
         ))}
       </Box>
@@ -368,7 +400,6 @@ function OnTimeDeliveryReport() {
             <DialogTitle sx={{ backgroundColor: theme.palette.background.paper, borderBottom: `1px solid ${theme.palette.divider}`, p: 2, flexShrink: 0, borderRadius: 0 }}>
               <Typography variant="h6" fontWeight="bold">Entregas Detalladas</Typography>
             </DialogTitle>
-            {/* BARRA DE FILTROS FIJA (fuera del scroller) */}
             <Box sx={{ display: 'flex', gap: 1, flexShrink: 0, px: 2, py: 1.5, backgroundColor: theme.palette.background.paper, borderBottom: `1px solid ${theme.palette.divider}` }}>
               <TextField label="Buscar..." variant="outlined" size="small" fullWidth value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
               <FormControl size="small" sx={{ minWidth: 120 }}>
@@ -391,7 +422,6 @@ function OnTimeDeliveryReport() {
                       </Box>
                       <Typography variant="subtitle2" fontWeight="bold">{detail.title}</Typography>
                       <Divider sx={{ my: 1 }} />
-                      {/* PROPUEDA A: conductor en línea propia, vehículo + carga en su fila, ubicación full-width */}
                       <Typography variant="body2" fontWeight={600} sx={{ wordBreak: 'break-word' }}>{detail.driverName}</Typography>
                       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 1, mt: 1 }}>
                         <Box sx={{ minWidth: 0 }}>
