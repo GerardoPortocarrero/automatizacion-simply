@@ -34,23 +34,29 @@ const BOTTLE_OUTLINE_NO_TOP = `
   L 82 25
 `;
 
-function createFluidLayerPath(
+function createFluidLayerPath({
   layerHeight,
-  amplitude = 9,
+  amplitude = 8,
   wavelength = 52,
-  extraBottom = 0
-) {
+  hasTopWave = true,
+  extraBottom = 0,
+}) {
   const safeHeight = Math.max(layerHeight, 2);
   const startX = -130;
   const endX = 330;
-  const bottomY = safeHeight + extraBottom;
+  const topOffset = hasTopWave ? amplitude : 0;
+  const bottomY = topOffset + safeHeight + amplitude + extraBottom;
 
-  let d = `M ${startX} 0`;
+  let d = `M ${startX} ${topOffset}`;
 
-  for (let x = startX; x < endX; x += wavelength) {
-    const midX = x + wavelength / 2;
-    const nextX = x + wavelength;
-    d += ` Q ${midX} ${-amplitude}, ${nextX} 0`;
+  if (hasTopWave) {
+    for (let x = startX; x < endX; x += wavelength) {
+      const midX = x + wavelength / 2;
+      const nextX = x + wavelength;
+      d += ` Q ${midX} ${topOffset - amplitude}, ${nextX} ${topOffset}`;
+    }
+  } else {
+    d += ` L ${endX} ${topOffset}`;
   }
 
   d += ` L ${endX} ${bottomY} L ${startX} ${bottomY} Z`;
@@ -82,6 +88,7 @@ export function LiquidBottle({
   const LIQUID_BOTTOM_Y = 485;
   const MAX_USABLE_HEIGHT = LIQUID_BOTTOM_Y - LIQUID_TOP_Y;
   const WAVELENGTH = 52;
+  const SHARED_DURATION = Math.max(0.65, waveSpeed);
 
   const totalValue = useMemo(
     () => data.reduce((acc, item) => acc + (Number(item.value) || 0), 0),
@@ -100,38 +107,41 @@ export function LiquidBottle({
   const layers = useMemo(() => {
     if (activeHeight <= 0 || data.length === 0) return [];
 
-    const values = data.map((item) => Math.max(0, Number(item.value) || 0));
-    const total = values.reduce((acc, v) => acc + v, 0);
+    const activeItems = data
+      .map((item) => ({
+        ...item,
+        rawVal: Math.max(0, Number(item.value) || 0),
+      }))
+      .filter((item) => item.rawVal > 0);
+
+    const total = activeItems.reduce((acc, item) => acc + item.rawVal, 0);
     if (total <= 0) return [];
 
     let currentBottomY = LIQUID_BOTTOM_Y;
 
-    return data
-      .map((item, index) => {
-        const val = values[index];
-        if (val <= 0) return null;
+    return activeItems.map((item, index) => {
+      const ratio = item.rawVal / total;
+      const layerHeight = ratio * activeHeight;
+      const topY = currentBottomY - layerHeight;
+      const amp = Math.min(9.5, Math.max(3, layerHeight * 0.24));
 
-        const ratio = val / total;
-        const layerHeight = ratio * activeHeight;
-        const topY = currentBottomY - layerHeight;
-        const amp = Math.min(11, Math.max(4, layerHeight * 0.28));
+      const layer = {
+        ...item,
+        topY,
+        bottomY: currentBottomY,
+        height: layerHeight,
+        centerY: topY + layerHeight / 2,
+        pct: capacity > 0 ? Math.round((item.rawVal / capacity) * 100) : 0,
+        duration: SHARED_DURATION,
+        waveAmplitude: amp,
+        hasTopWave: true,
+      };
 
-        const layer = {
-          ...item,
-          topY,
-          bottomY: currentBottomY,
-          height: layerHeight,
-          centerY: topY + layerHeight / 2,
-          pct: capacity > 0 ? Math.round((val / capacity) * 100) : 0,
-          duration: Math.max(0.65, waveSpeed + (index % 3) * 0.18),
-          waveAmplitude: amp,
-        };
-
-        currentBottomY = topY;
-        return layer;
-      })
-      .filter(Boolean);
-  }, [data, capacity, activeHeight, waveSpeed]);
+      // Sin hueco entre capas: cada capa siguiente inicia exactamente en el topY de la actual
+      currentBottomY = topY;
+      return layer;
+    });
+  }, [data, capacity, activeHeight, SHARED_DURATION]);
 
   const glassFill =
     mode === "dark" ? "rgba(255, 255, 255, 0.03)" : "rgba(0, 0, 0, 0.03)";
@@ -143,14 +153,32 @@ export function LiquidBottle({
   const shadowId = `text-shadow-${uid}`;
 
   return (
-    <div className="inline-flex items-center justify-center select-none">
+    <div
+      style={{
+        width: "100%",
+        height: "100%",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        overflow: "hidden",
+        userSelect: "none",
+      }}
+    >
       <svg
         width={width}
         height={height}
         viewBox="0 0 200 500"
+        preserveAspectRatio="xMidYMid meet"
         role="img"
         aria-label="Botella de estado de visitas"
-        className="overflow-visible"
+        style={{
+          maxWidth: "100%",
+          maxHeight: "100%",
+          width: "auto",
+          height: "100%",
+          aspectRatio: "200 / 500",
+          display: "block",
+        }}
       >
         <defs>
           <clipPath id={clipId}>
@@ -201,19 +229,23 @@ export function LiquidBottle({
 
         <g clipPath={`url(#${clipId})`}>
           {layers.map((layer, index) => {
-            const wavePath = createFluidLayerPath(
-              layer.height,
-              layer.waveAmplitude,
-              WAVELENGTH,
-              index === 0 ? 30 : 0
-            );
+            const wavePath = createFluidLayerPath({
+              layerHeight: layer.height,
+              amplitude: layer.waveAmplitude,
+              wavelength: WAVELENGTH,
+              hasTopWave: layer.hasTopWave,
+              extraBottom: index === 0 ? 30 : 0,
+            });
             const fillColor =
               layer.id === "pending" && layer.background
                 ? layer.background
                 : layer.color;
 
             return (
-              <g key={layer.id} transform={`translate(0, ${layer.topY})`}>
+              <g
+                key={layer.id}
+                transform={`translate(0, ${layer.topY - layer.waveAmplitude})`}
+              >
                 <g>
                   <animateTransform
                     attributeName="transform"
@@ -264,7 +296,7 @@ export function LiquidBottle({
 
         {layers.map(
           (layer) =>
-            layer.height >= 22 &&
+            layer.height >= 20 &&
             layer.pct > 0 && (
               <text
                 key={`label-${layer.id}`}
@@ -274,7 +306,7 @@ export function LiquidBottle({
                 dominantBaseline="middle"
                 filter={`url(#${shadowId})`}
                 style={{
-                  fontSize: layer.height < 36 ? "13px" : "17px",
+                  fontSize: layer.height < 36 ? "14px" : "18px",
                   fill: "#ffffff",
                   fontWeight: 900,
                   pointerEvents: "none",
