@@ -1,3 +1,4 @@
+
 import React, { useId, useMemo } from "react";
 import { useTheme } from "@mui/material/styles";
 
@@ -15,51 +16,67 @@ const BOTTLE_PATH = `
   C 58 330, 42 305, 40 265
   C 38 215, 55 175, 68 125
   C 75 85, 78 55, 82 42
-  Z
-`;
-
-const BOTTLE_OUTLINE_NO_TOP = `
-  M 118 25
-  L 118 42
-  C 122 55, 125 85, 132 125
-  C 145 175, 162 215, 160 265
-  C 158 305, 142 330, 144 365
-  C 146 405, 162 440, 154 475
-  C 150 488, 138 492, 100 492
-  C 62 492, 50 488, 46 475
-  C 38 440, 54 405, 56 365
-  C 58 330, 42 305, 40 265
-  C 38 215, 55 175, 68 125
-  C 75 85, 78 55, 82 42
   L 82 25
 `;
 
+const BOTTLE_OUTLINE_NO_TOP = BOTTLE_PATH;
+
+const WAVELENGTH = 52;
+const WAVE_AMPLITUDE = 5.5;
+const START_X = -130;
+const END_X = 390;
+
+// Genera una capa delimitada por dos ondas.
+// La onda inferior coincide exactamente con
+// la onda superior de la siguiente capa.
 function createFluidLayerPath({
   layerHeight,
-  amplitude = 8,
-  wavelength = 52,
-  hasTopWave = true,
-  extraBottom = 0,
+  amplitude = WAVE_AMPLITUDE,
+  wavelength = WAVELENGTH,
+  hasBottomWave = true,
 }) {
-  const safeHeight = Math.max(layerHeight, 2);
-  const startX = -130;
-  const endX = 330;
-  const topOffset = hasTopWave ? amplitude : 0;
-  const bottomY = topOffset + safeHeight + amplitude + extraBottom;
+  const height = Math.max(layerHeight, 0);
 
-  let d = `M ${startX} ${topOffset}`;
+  let d = `M ${START_X} 0`;
 
-  if (hasTopWave) {
-    for (let x = startX; x < endX; x += wavelength) {
-      const midX = x + wavelength / 2;
-      const nextX = x + wavelength;
-      d += ` Q ${midX} ${topOffset - amplitude}, ${nextX} ${topOffset}`;
-    }
-  } else {
-    d += ` L ${endX} ${topOffset}`;
+  // Frontera superior animada.
+  for (
+    let x = START_X;
+    x < END_X;
+    x += wavelength
+  ) {
+    const midX = x + wavelength / 2;
+    const nextX = x + wavelength;
+
+    d += ` Q ${midX} ${-amplitude}, ${nextX} 0`;
   }
 
-  d += ` L ${endX} ${bottomY} L ${startX} ${bottomY} Z`;
+  // Llegar al extremo derecho de la frontera inferior.
+  const bottomY = height;
+
+  d += ` L ${END_X} ${bottomY}`;
+
+  if (hasBottomWave) {
+    // Frontera inferior ondulada.
+    // Se dibuja en sentido inverso para que tenga
+    // exactamente la misma forma que la superior.
+    for (
+      let x = END_X;
+      x > START_X;
+      x -= wavelength
+    ) {
+      const midX = x - wavelength / 2;
+      const previousX = x - wavelength;
+
+      d += ` Q ${midX} ${bottomY - amplitude}, ${previousX} ${bottomY}`;
+    }
+  } else {
+    // La última capa termina en el fondo de la botella.
+    d += ` L ${START_X} ${bottomY}`;
+  }
+
+  d += " Z";
+
   return d;
 }
 
@@ -86,35 +103,58 @@ export function LiquidBottle({
 
   const LIQUID_TOP_Y = 30;
   const LIQUID_BOTTOM_Y = 485;
-  const MAX_USABLE_HEIGHT = LIQUID_BOTTOM_Y - LIQUID_TOP_Y;
-  const WAVELENGTH = 52;
+  const MAX_USABLE_HEIGHT =
+    LIQUID_BOTTOM_Y - LIQUID_TOP_Y;
+
   const SHARED_DURATION = Math.max(0.65, waveSpeed);
 
   const totalValue = useMemo(
-    () => data.reduce((acc, item) => acc + (Number(item.value) || 0), 0),
+    () =>
+      data.reduce(
+        (acc, item) =>
+          acc + (Number(item.value) || 0),
+        0
+      ),
     [data]
   );
 
-  const capacity = maxCapacity ?? (totalValue > 0 ? totalValue : 100);
+  const capacity =
+    maxCapacity ??
+    (totalValue > 0 ? totalValue : 100);
 
   const fillRatio = useMemo(() => {
     if (capacity <= 0) return 0;
-    return Math.min(Math.max(totalValue / capacity, 0), 1);
+
+    return Math.min(
+      Math.max(totalValue / capacity, 0),
+      1
+    );
   }, [totalValue, capacity]);
 
-  const activeHeight = MAX_USABLE_HEIGHT * fillRatio;
+  const activeHeight =
+    MAX_USABLE_HEIGHT * fillRatio;
 
+  // Construcción de las capas desde abajo hacia arriba.
   const layers = useMemo(() => {
-    if (activeHeight <= 0 || data.length === 0) return [];
+    if (activeHeight <= 0 || data.length === 0) {
+      return [];
+    }
 
     const activeItems = data
       .map((item) => ({
         ...item,
-        rawVal: Math.max(0, Number(item.value) || 0),
+        rawVal: Math.max(
+          0,
+          Number(item.value) || 0
+        ),
       }))
       .filter((item) => item.rawVal > 0);
 
-    const total = activeItems.reduce((acc, item) => acc + item.rawVal, 0);
+    const total = activeItems.reduce(
+      (acc, item) => acc + item.rawVal,
+      0
+    );
+
     if (total <= 0) return [];
 
     let currentBottomY = LIQUID_BOTTOM_Y;
@@ -122,31 +162,56 @@ export function LiquidBottle({
     return activeItems.map((item, index) => {
       const ratio = item.rawVal / total;
       const layerHeight = ratio * activeHeight;
+
       const topY = currentBottomY - layerHeight;
-      const amp = Math.min(9.5, Math.max(3, layerHeight * 0.24));
+      const bottomY = currentBottomY;
 
       const layer = {
         ...item,
         topY,
-        bottomY: currentBottomY,
+        bottomY,
         height: layerHeight,
         centerY: topY + layerHeight / 2,
-        pct: capacity > 0 ? Math.round((item.rawVal / capacity) * 100) : 0,
+
+        pct:
+          capacity > 0
+            ? Math.round(
+                (item.rawVal / capacity) * 100
+              )
+            : 0,
+
         duration: SHARED_DURATION,
-        waveAmplitude: amp,
+
+        // Todas las capas comparten el mismo movimiento.
+        waveAmplitude: WAVE_AMPLITUDE,
+
+        // Todas tienen onda superior.
         hasTopWave: true,
+
+        // La capa inferior termina en el fondo.
+        hasBottomWave: index !== 0,
       };
 
-      // Sin hueco entre capas: cada capa siguiente inicia exactamente en el topY de la actual
       currentBottomY = topY;
+
       return layer;
     });
-  }, [data, capacity, activeHeight, SHARED_DURATION]);
+  }, [
+    data,
+    capacity,
+    activeHeight,
+    SHARED_DURATION,
+  ]);
 
   const glassFill =
-    mode === "dark" ? "rgba(255, 255, 255, 0.03)" : "rgba(0, 0, 0, 0.03)";
+    mode === "dark"
+      ? "rgba(255, 255, 255, 0.03)"
+      : "rgba(0, 0, 0, 0.03)";
+
   const glassOuterStroke =
-    mode === "dark" ? "rgba(255, 255, 255, 0.35)" : "rgba(0, 0, 0, 0.35)";
+    mode === "dark"
+      ? "rgba(255, 255, 255, 0.35)"
+      : "rgba(0, 0, 0, 0.35)";
 
   const clipId = `bottle-clip-${uid}`;
   const sheenId = `glass-sheen-${uid}`;
@@ -160,8 +225,10 @@ export function LiquidBottle({
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        overflow: "hidden",
+        overflow: "visible",
         userSelect: "none",
+        minWidth: 0,
+        minHeight: 0,
       }}
     >
       <svg
@@ -176,8 +243,8 @@ export function LiquidBottle({
           maxHeight: "100%",
           width: "auto",
           height: "100%",
-          aspectRatio: "200 / 500",
           display: "block",
+          flexShrink: 0,
         }}
       >
         <defs>
@@ -185,36 +252,66 @@ export function LiquidBottle({
             <path d={BOTTLE_PATH} />
           </clipPath>
 
-          <linearGradient id={sheenId} x1="0%" y1="0%" x2="100%" y2="0%">
+          <linearGradient
+            id={sheenId}
+            x1="0%"
+            y1="0%"
+            x2="100%"
+            y2="0%"
+          >
             <stop
               offset="0%"
               stopColor={
-                mode === "dark" ? "rgba(255,255,255,0.42)" : "rgba(255,255,255,0.65)"
+                mode === "dark"
+                  ? "rgba(255,255,255,0.42)"
+                  : "rgba(255,255,255,0.65)"
               }
             />
+
             <stop
               offset="22%"
               stopColor={
-                mode === "dark" ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.18)"
+                mode === "dark"
+                  ? "rgba(255,255,255,0.08)"
+                  : "rgba(255,255,255,0.18)"
               }
             />
+
             <stop
               offset="52%"
-              stopColor={mode === "dark" ? "rgba(0,0,0,0.15)" : "rgba(0,0,0,0.06)"}
+              stopColor={
+                mode === "dark"
+                  ? "rgba(0,0,0,0.15)"
+                  : "rgba(0,0,0,0.06)"
+              }
             />
+
             <stop
               offset="85%"
               stopColor={
-                mode === "dark" ? "rgba(255,255,255,0.24)" : "rgba(255,255,255,0.45)"
+                mode === "dark"
+                  ? "rgba(255,255,255,0.24)"
+                  : "rgba(255,255,255,0.45)"
               }
             />
+
             <stop
               offset="100%"
-              stopColor={mode === "dark" ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.08)"}
+              stopColor={
+                mode === "dark"
+                  ? "rgba(255,255,255,0.06)"
+                  : "rgba(0,0,0,0.08)"
+              }
             />
           </linearGradient>
 
-          <filter id={shadowId} x="-20%" y="-20%" width="140%" height="140%">
+          <filter
+            id={shadowId}
+            x="-20%"
+            y="-20%"
+            width="140%"
+            height="140%"
+          >
             <feDropShadow
               dx="0"
               dy="2"
@@ -225,26 +322,34 @@ export function LiquidBottle({
           </filter>
         </defs>
 
-        <path d={BOTTLE_PATH} fill={glassFill} stroke="none" />
+        {/* Fondo de cristal */}
+        <path
+          d={BOTTLE_PATH}
+          fill={glassFill}
+          stroke="none"
+        />
 
         <g clipPath={`url(#${clipId})`}>
-          {layers.map((layer, index) => {
+
+          {/* CAPAS DE LÍQUIDO */}
+          {layers.map((layer) => {
             const wavePath = createFluidLayerPath({
               layerHeight: layer.height,
-              amplitude: layer.waveAmplitude,
+              amplitude: WAVE_AMPLITUDE,
               wavelength: WAVELENGTH,
-              hasTopWave: layer.hasTopWave,
-              extraBottom: index === 0 ? 30 : 0,
+              hasBottomWave: layer.hasBottomWave,
             });
+
             const fillColor =
-              layer.id === "pending" && layer.background
+              layer.id === "pending" &&
+              layer.background
                 ? layer.background
                 : layer.color;
 
             return (
               <g
                 key={layer.id}
-                transform={`translate(0, ${layer.topY - layer.waveAmplitude})`}
+                transform={`translate(0, ${layer.topY})`}
               >
                 <g>
                   <animateTransform
@@ -252,16 +357,21 @@ export function LiquidBottle({
                     type="translate"
                     from={`${-WAVELENGTH} 0`}
                     to="0 0"
-                    dur={`${layer.duration.toFixed(2)}s`}
+                    dur={`${SHARED_DURATION.toFixed(2)}s`}
                     repeatCount="indefinite"
                   />
 
-                  <path d={wavePath} fill={fillColor} />
+                  <path
+                    d={wavePath}
+                    fill={fillColor}
+                    stroke="none"
+                  />
                 </g>
               </g>
             );
           })}
 
+          {/* BURBUJAS */}
           {showBubbles &&
             activeHeight > 20 &&
             BUBBLES.map((b, i) => (
@@ -281,6 +391,7 @@ export function LiquidBottle({
                   begin={b.begin}
                   repeatCount="indefinite"
                 />
+
                 <animate
                   attributeName="opacity"
                   values="0; 0.7; 0"
@@ -291,9 +402,15 @@ export function LiquidBottle({
               </circle>
             ))}
 
-          <path d={BOTTLE_PATH} fill={`url(#${sheenId})`} pointerEvents="none" />
+          {/* REFLEJO DEL CRISTAL */}
+          <path
+            d={BOTTLE_PATH}
+            fill={`url(#${sheenId})`}
+            pointerEvents="none"
+          />
         </g>
 
+        {/* PORCENTAJES */}
         {layers.map(
           (layer) =>
             layer.height >= 20 &&
@@ -306,7 +423,10 @@ export function LiquidBottle({
                 dominantBaseline="middle"
                 filter={`url(#${shadowId})`}
                 style={{
-                  fontSize: layer.height < 36 ? "14px" : "18px",
+                  fontSize:
+                    layer.height < 36
+                      ? "14px"
+                      : "18px",
                   fill: "#ffffff",
                   fontWeight: 900,
                   pointerEvents: "none",
@@ -317,6 +437,7 @@ export function LiquidBottle({
             )
         )}
 
+        {/* CONTORNO COMPLETO */}
         <path
           d={BOTTLE_OUTLINE_NO_TOP}
           fill="none"
