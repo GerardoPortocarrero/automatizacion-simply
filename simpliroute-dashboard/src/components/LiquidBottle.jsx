@@ -175,9 +175,9 @@ export function LiquidBottle({
 
         pct:
           capacity > 0
-            ? Math.round(
+            ? (
                 (item.rawVal / capacity) * 100
-              )
+              ).toFixed(2)
             : 0,
 
         duration: SHARED_DURATION,

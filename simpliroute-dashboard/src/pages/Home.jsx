@@ -1,3 +1,4 @@
+
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Alert,
@@ -447,7 +448,7 @@ function Home() {
             sx={{
               color: theme.palette.text.secondary,
               fontWeight: 900,
-              fontSize: compact ? '0.8rem' : '0.85rem',
+              fontSize: compact ? '1rem' : '1.25rem',
               textTransform: 'uppercase',
               lineHeight: 1
             }}
@@ -657,9 +658,10 @@ function Home() {
     >
       {isCompactMobile ? (
         <>
+          {/* BOTELLA Y KPI: 66% */}
           <Box
             sx={{
-              flex: '0 0 58%',
+              flex: '0 0 66%',
               minHeight: 0,
               minWidth: 0,
               width: '100%',
@@ -715,6 +717,7 @@ function Home() {
             </Box>
           </Box>
 
+          {/* VELOCÍMETRO Y LEYENDA: ESPACIO RESTANTE */}
           <Box
             sx={{
               flex: '1 1 0',
@@ -723,28 +726,43 @@ function Home() {
               width: '100%',
               overflow: 'hidden',
               display: 'flex',
-              flexDirection: 'column',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: '4px',
-              p: '6px',
+              p: 0,
               border: `1px solid ${theme.palette.divider}`,
               backgroundColor: theme.palette.background.paper,
               boxSizing: 'border-box'
             }}
           >
+            {/* Conjunto centrado vertical y horizontalmente */}
             <Box
               sx={{
-                flex: '1 1 0',
+                width: '100%',
+                height: '100%',
                 minHeight: 0,
-                minWidth: 0,
-                width: '100%'
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '8px'
               }}
             >
-              <Gauge compact />
-            </Box>
+              <Box
+                sx={{
+                  width: '100%',
+                  maxWidth: '520px',
+                  flex: '1 1 0',
+                  minHeight: 0,
+                  minWidth: 0,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center'
+                }}
+              >
+                <Gauge compact />
+              </Box>
 
-            <GaugeLegend compact />
+            </Box>
           </Box>
         </>
       ) : (
