@@ -44,6 +44,10 @@ function Home() {
     fleetLoading
   } = useFleet();
 
+  /* ------------------------------------------------------------------------ */
+  /* CARGA DE DATOS                                                           */
+  /* ------------------------------------------------------------------------ */
+
   useEffect(() => {
     let mounted = true;
 
@@ -59,10 +63,13 @@ function Home() {
         });
 
         if (!mounted) return;
+
         setVisits(response.data.results || response.data || []);
       } catch (err) {
         console.error('Error fetching home data:', err);
+
         if (!mounted) return;
+
         setError('Error al cargar datos de inicio.');
         setVisits([]);
       } finally {
@@ -78,6 +85,10 @@ function Home() {
       mounted = false;
     };
   }, [selectedDate, activeApi]);
+
+  /* ------------------------------------------------------------------------ */
+  /* ESTADÍSTICAS                                                             */
+  /* ------------------------------------------------------------------------ */
 
   const stats = useMemo(() => {
     let totalLoad = 0;
@@ -158,6 +169,10 @@ function Home() {
     };
   }, [visits]);
 
+  /* ------------------------------------------------------------------------ */
+  /* DATOS DE LA BOTELLA                                                      */
+  /* ------------------------------------------------------------------------ */
+
   const bottleData = useMemo(() => {
     const counts = {
       completed: {
@@ -212,6 +227,10 @@ function Home() {
       counts.canceled
     ];
   }, [visits]);
+
+  /* ------------------------------------------------------------------------ */
+  /* CONFIGURACIÓN DEL VELOCÍMETRO                                            */
+  /* ------------------------------------------------------------------------ */
 
   const gaugeConfig = useMemo(() => {
     if (activeApi === 'CHALA') {
@@ -275,143 +294,214 @@ function Home() {
     ];
   }, [rejectionValue, gaugeConfig]);
 
-  const StatCard = ({
-    title,
-    load,
-    clients,
-    icon,
-    color,
-    variantMode = 'desktop'
-  }) => {
-    const isSideLegend = variantMode === 'legend';
-    const isMedium = variantMode === 'tablet';
+  /* ------------------------------------------------------------------------ */
+  /* COLORES Y DATOS DE KPI                                                   */
+  /* ------------------------------------------------------------------------ */
 
-    return (
+  const pendingColor =
+    theme.palette.mode === 'dark'
+      ? STATUS_MAP.pending.kpiDark
+      : STATUS_MAP.pending.kpiLight;
+
+  const kpiItems = [
+    {
+      id: 'total',
+      title: 'Programado',
+      load: stats.total.load,
+      clients: stats.total.clients,
+      icon: <FaTruckLoading />,
+      color: '#3b82f6'
+    },
+    {
+      id: 'completed',
+      title: 'Completado',
+      load: stats.completed.load,
+      clients: stats.completed.clients,
+      icon: <FaCheckCircle />,
+      color: STATUS_MAP.completed.color
+    },
+    {
+      id: 'partial',
+      title: 'Parcial',
+      load: stats.partial.load,
+      clients: stats.partial.clients,
+      icon: <FaCheckCircle />,
+      color: STATUS_MAP.partial.color
+    },
+    {
+      id: 'pending',
+      title: 'Pendiente',
+      load: stats.pending.load,
+      clients: stats.pending.clients,
+      icon: <FaClock />,
+      color: pendingColor
+    },
+    {
+      id: 'failed',
+      title: 'Fallido',
+      load: stats.failed.load,
+      clients: stats.failed.clients,
+      icon: <FaTimesCircle />,
+      color: STATUS_MAP.failed.color
+    },
+    {
+      id: 'canceled',
+      title: 'Cancelado',
+      load: stats.canceled.load,
+      clients: stats.canceled.clients,
+      icon: <FaTimesCircle />,
+      color: STATUS_MAP.canceled.color
+    }
+  ];
+
+  /* ------------------------------------------------------------------------ */
+  /* RENDER KPI                                                               */
+  /* Se llama como función, no como componente React anidado.                 */
+  /* ------------------------------------------------------------------------ */
+
+  const renderStatCard = (item, compact = false) => (
+    <Box
+      sx={{
+        gap: '5px',
+        position: 'relative',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: compact ? 'center' : 'stretch',
+        justifyContent: 'center',
+        textAlign: compact ? 'center' : 'left',
+        minWidth: 0,
+        minHeight: 0,
+        width: '100%',
+        height: '100%',
+        boxSizing: 'border-box',
+        overflow: 'hidden',
+        p: compact ? '4px 3px' : isTablet ? '12px 14px' : '18px 20px',
+        backgroundColor: compact
+          ? 'transparent'
+          : theme.palette.background.paper,
+        border: compact
+          ? 'none'
+          : `1px solid ${theme.palette.divider}`,
+        '&::before': compact
+          ? {}
+          : {
+              content: '""',
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              width: '100%',
+              height: '5px',
+              backgroundColor: item.color
+            }
+      }}
+    >
       <Box
         sx={{
-          position: 'relative',
           display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'center',
-          minWidth: 0,
-          minHeight: 0,
+          alignItems: 'center',
+          justifyContent: compact ? 'center' : 'space-between',
+          gap: '4px',
           width: '100%',
-          height: '100%',
-          boxSizing: 'border-box',
-          overflow: 'hidden',
-          p: isSideLegend ? '7px 6px 6px' : isMedium ? '12px 14px' : '18px 20px',
-          backgroundColor: theme.palette.background.paper,
-          border: `1px solid ${theme.palette.divider}`,
-          '&::before': {
-            content: '""',
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            width: '100%',
-            height: isSideLegend ? '3px' : '5px',
-            backgroundColor: color
-          }
+          minWidth: 0,
+          mb: compact ? '2px' : 0.75
         }}
       >
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '4px',
-            minWidth: 0,
-            mb: isSideLegend ? '3px' : 0.75
-          }}
-        >
-          <Typography
-            sx={{
-              minWidth: 0,
-              color,
-              fontWeight: 900,
-              textTransform: 'uppercase',
-              letterSpacing: isSideLegend ? '0.2px' : 1,
-              fontSize: isSideLegend
-                ? 'clamp(12px, 3.3vw, 15px)'
-                : isMedium
-                  ? '0.88rem'
-                  : '0.95rem',
-              lineHeight: 1.15,
-              whiteSpace: 'nowrap'
-            }}
-          >
-            {title}
-          </Typography>
-
-          <Box
-            sx={{
-              display: isSideLegend ? 'none' : 'flex',
-              flexShrink: 0,
-              color,
-              fontSize: isMedium ? '1.15rem' : '1.35rem'
-            }}
-          >
-            {icon}
-          </Box>
-        </Box>
-
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'baseline',
-            gap: '4px',
-            minWidth: 0,
-            whiteSpace: 'nowrap'
-          }}
-        >
-          <Typography
-            sx={{
-              fontWeight: 900,
-              fontSize: isSideLegend
-                ? 'clamp(19px, 5vw, 24px)'
-                : isMedium
-                  ? '1.75rem'
-                  : '2.1rem',
-              lineHeight: 1.05,
-              letterSpacing: isSideLegend ? '-0.4px' : '-0.5px'
-            }}
-          >
-            {load}
-          </Typography>
-
-          <Typography
-            sx={{
-              opacity: 0.65,
-              fontWeight: 800,
-              fontSize: isSideLegend
-                ? 'clamp(11px, 2.8vw, 13px)'
-                : '0.85rem'
-            }}
-          >
-            CF
-          </Typography>
-        </Box>
-
         <Typography
           sx={{
-            mt: isSideLegend ? '3px' : 0.6,
-            color: theme.palette.text.secondary,
-            fontWeight: 700,
-            fontSize: isSideLegend
-              ? 'clamp(12px, 3.1vw, 14px)'
-              : isMedium
-                ? '0.92rem'
-                : '1rem',
+            minWidth: 0,
+            color: item.color,
+            fontWeight: 900,
+            textTransform: 'uppercase',
+            letterSpacing: compact ? '0.2px' : 1,
+            fontSize: compact
+              ? 'clamp(10px, 2.8vw, 14px)'
+              : isTablet
+                ? '0.88rem'
+                : '0.95rem',
             lineHeight: 1.15,
             whiteSpace: 'nowrap'
           }}
         >
-          {clients} Cli.
+          {item.title}
+        </Typography>
+
+        {!compact && (
+          <Box
+            sx={{
+              display: 'flex',
+              flexShrink: 0,
+              color: item.color,
+              fontSize: isTablet ? '1.15rem' : '1.35rem'
+            }}
+          >
+            {item.icon}
+          </Box>
+        )}
+      </Box>
+
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'baseline',
+          justifyContent: compact ? 'center' : 'flex-start',
+          gap: '4px',
+          width: '100%',
+          minWidth: 0,
+          whiteSpace: 'nowrap'
+        }}
+      >
+        <Typography
+          sx={{
+            fontWeight: 900,
+            fontSize: compact
+              ? 'clamp(37px, 4.5vw, 23px)'
+              : isTablet
+                ? '1.75rem'
+                : '2.1rem',
+            lineHeight: 1.05,
+            letterSpacing: compact ? '-0.5px' : '-0.5px'
+          }}
+        >
+          {item.load}
+        </Typography>
+
+        <Typography
+          sx={{
+            opacity: 0.65,
+            fontWeight: 800,
+            fontSize: compact ? '10px' : '0.85rem'
+          }}
+        >
+          CF
         </Typography>
       </Box>
-    );
-  };
 
-  const GaugeLegend = ({ compact = false }) => (
+      <Typography
+        sx={{
+          mt: compact ? '2px' : 0.6,
+          width: '100%',
+          textAlign: compact ? 'center' : 'left',
+          color: theme.palette.text.secondary,
+          fontWeight: 700,
+          fontSize: compact
+            ? 'clamp(15px, 2.6vw, 15px)'
+            : isTablet
+              ? '0.92rem'
+              : '1rem',
+          lineHeight: 1.15,
+          whiteSpace: 'nowrap'
+        }}
+      >
+        {item.clients} Cli.
+      </Typography>
+    </Box>
+  );
+
+  /* ------------------------------------------------------------------------ */
+  /* RENDER LEYENDA                                                           */
+  /* ------------------------------------------------------------------------ */
+
+  const renderGaugeLegend = (compact = false) => (
     <Box
       sx={{
         display: 'flex',
@@ -460,7 +550,12 @@ function Home() {
     </Box>
   );
 
-  const Gauge = ({ compact = false }) => (
+  /* ------------------------------------------------------------------------ */
+  /* RENDER VELOCÍMETRO                                                       */
+  /* Se llama como función para evitar recrear tipos de componentes.          */
+  /* ------------------------------------------------------------------------ */
+
+  const renderGauge = (compact = false) => (
     <Box
       sx={{
         position: 'relative',
@@ -505,6 +600,7 @@ function Home() {
             paddingAngle={0}
             dataKey="value"
             stroke="none"
+            isAnimationActive={false}
           >
             <Cell fill={rejectionColor} />
             <Cell fill="transparent" />
@@ -543,7 +639,7 @@ function Home() {
             mt: '5px',
             color: theme.palette.text.secondary,
             fontWeight: 900,
-            fontSize: compact ? '0.8rem' : '1.05rem',
+            fontSize: compact ? '1rem' : '1.25rem',
             letterSpacing: compact ? '1.2px' : 2,
             textTransform: 'uppercase'
           }}
@@ -553,6 +649,10 @@ function Home() {
       </Box>
     </Box>
   );
+
+  /* ------------------------------------------------------------------------ */
+  /* ESTADOS DE CARGA                                                         */
+  /* ------------------------------------------------------------------------ */
 
   if (loading || fleetLoading) {
     return (
@@ -574,71 +674,9 @@ function Home() {
     return <Alert severity="error">{error}</Alert>;
   }
 
-  const pendingColor =
-    theme.palette.mode === 'dark'
-      ? STATUS_MAP.pending.kpiDark
-      : STATUS_MAP.pending.kpiLight;
-
-  const buildKpis = (variantMode) => [
-    <StatCard
-      key="total"
-      variantMode={variantMode}
-      title="Programado"
-      load={stats.total.load}
-      clients={stats.total.clients}
-      icon={<FaTruckLoading />}
-      color="#3b82f6"
-    />,
-    <StatCard
-      key="completed"
-      variantMode={variantMode}
-      title="Completado"
-      load={stats.completed.load}
-      clients={stats.completed.clients}
-      icon={<FaCheckCircle />}
-      color={STATUS_MAP.completed.color}
-    />,
-    <StatCard
-      key="partial"
-      variantMode={variantMode}
-      title="Parcial"
-      load={stats.partial.load}
-      clients={stats.partial.clients}
-      icon={<FaCheckCircle />}
-      color={STATUS_MAP.partial.color}
-    />,
-    <StatCard
-      key="pending"
-      variantMode={variantMode}
-      title="Pendiente"
-      load={stats.pending.load}
-      clients={stats.pending.clients}
-      icon={<FaClock />}
-      color={pendingColor}
-    />,
-    <StatCard
-      key="failed"
-      variantMode={variantMode}
-      title="Fallido"
-      load={stats.failed.load}
-      clients={stats.failed.clients}
-      icon={<FaTimesCircle />}
-      color={STATUS_MAP.failed.color}
-    />,
-    <StatCard
-      key="canceled"
-      variantMode={variantMode}
-      title="Cancelado"
-      load={stats.canceled.load}
-      clients={stats.canceled.clients}
-      icon={<FaTimesCircle />}
-      color={STATUS_MAP.canceled.color}
-    />
-  ];
-
-  const legendKpis = buildKpis('legend');
-  const leftKpis = legendKpis.slice(0, 3);
-  const rightKpis = legendKpis.slice(3, 6);
+  /* ------------------------------------------------------------------------ */
+  /* VISTA                                                                     */
+  /* ------------------------------------------------------------------------ */
 
   return (
     <Box
@@ -658,7 +696,10 @@ function Home() {
     >
       {isCompactMobile ? (
         <>
-          {/* BOTELLA Y KPI: 66% */}
+          {/* -------------------------------------------------------------- */}
+          {/* PANEL SUPERIOR: 50% KPI + 50% BOTELLA                           */}
+          {/* -------------------------------------------------------------- */}
+
           <Box
             sx={{
               flex: '0 0 66%',
@@ -666,22 +707,43 @@ function Home() {
               minWidth: 0,
               width: '100%',
               display: 'grid',
-              gridTemplateColumns: 'minmax(0, 1.05fr) minmax(0, 1.95fr) minmax(0, 1.05fr)',
-              columnGap: '6px',
-              overflow: 'hidden'
+              gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)',
+              overflow: 'hidden',
+              border: `1px solid ${theme.palette.divider}`,
+              backgroundColor: theme.palette.background.paper,
+              boxSizing: 'border-box'
             }}
           >
+            {/* COLUMNA IZQUIERDA: SEIS KPI APILADOS */}
+
             <Box
               sx={{
                 minWidth: 0,
                 minHeight: 0,
                 display: 'grid',
-                gridTemplateRows: 'repeat(3, minmax(0, 1fr))',
-                gap: '6px'
+                gridTemplateRows: 'repeat(6, minmax(0, 1fr))',
+                overflow: 'hidden',
+                borderRight: `1px solid ${theme.palette.divider}`
               }}
             >
-              {leftKpis}
+              {kpiItems.map((item, index) => (
+                <Box
+                  key={item.id}
+                  sx={{
+                    minWidth: 0,
+                    minHeight: 0,
+                    overflow: 'hidden',
+                    borderBottom: index < kpiItems.length - 1
+                      ? `1px solid ${theme.palette.divider}`
+                      : 'none'
+                  }}
+                >
+                  {renderStatCard(item, true)}
+                </Box>
+              ))}
             </Box>
+
+            {/* COLUMNA DERECHA: BOTELLA */}
 
             <Box
               sx={{
@@ -691,9 +753,7 @@ function Home() {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                p: '6px',
-                border: `1px solid ${theme.palette.divider}`,
-                backgroundColor: theme.palette.background.paper,
+                p: '4px',
                 boxSizing: 'border-box'
               }}
             >
@@ -703,21 +763,12 @@ function Home() {
                 height={350}
               />
             </Box>
-
-            <Box
-              sx={{
-                minWidth: 0,
-                minHeight: 0,
-                display: 'grid',
-                gridTemplateRows: 'repeat(3, minmax(0, 1fr))',
-                gap: '6px'
-              }}
-            >
-              {rightKpis}
-            </Box>
           </Box>
 
-          {/* VELOCÍMETRO Y LEYENDA: ESPACIO RESTANTE */}
+          {/* -------------------------------------------------------------- */}
+          {/* PANEL INFERIOR: VELOCÍMETRO                                     */}
+          {/* -------------------------------------------------------------- */}
+
           <Box
             sx={{
               flex: '1 1 0',
@@ -734,39 +785,36 @@ function Home() {
               boxSizing: 'border-box'
             }}
           >
-            {/* Conjunto centrado vertical y horizontalmente */}
             <Box
               sx={{
                 width: '100%',
                 height: '100%',
                 minHeight: 0,
                 display: 'flex',
-                flexDirection: 'column',
                 alignItems: 'center',
-                justifyContent: 'center',
-                gap: '8px'
+                justifyContent: 'center'
               }}
             >
               <Box
                 sx={{
                   width: '100%',
                   maxWidth: '520px',
-                  flex: '1 1 0',
+                  height: '100%',
                   minHeight: 0,
-                  minWidth: 0,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center'
+                  minWidth: 0
                 }}
               >
-                <Gauge compact />
+                {renderGauge(true)}
               </Box>
-
             </Box>
           </Box>
         </>
       ) : (
         <>
+          {/* -------------------------------------------------------------- */}
+          {/* KPI DESKTOP / TABLET                                           */}
+          {/* -------------------------------------------------------------- */}
+
           <Box
             sx={{
               flexShrink: 0,
@@ -777,8 +825,16 @@ function Home() {
               gap: isTablet ? 1.25 : 2
             }}
           >
-            {buildKpis(isTablet ? 'tablet' : 'desktop')}
+            {kpiItems.map((item) => (
+              <React.Fragment key={item.id}>
+                {renderStatCard(item, false)}
+              </React.Fragment>
+            ))}
           </Box>
+
+          {/* -------------------------------------------------------------- */}
+          {/* BOTELLA Y VELOCÍMETRO DESKTOP / TABLET                         */}
+          {/* -------------------------------------------------------------- */}
 
           <Box
             sx={{
@@ -789,6 +845,8 @@ function Home() {
               gap: isTablet ? 1.5 : 2
             }}
           >
+            {/* BOTELLA */}
+
             <Box
               sx={{
                 flex: isTablet ? '0 0 260px' : '0 0 360px',
@@ -809,6 +867,8 @@ function Home() {
                 height={450}
               />
             </Box>
+
+            {/* VELOCÍMETRO */}
 
             <Box
               sx={{
@@ -833,10 +893,10 @@ function Home() {
                   maxWidth: '1000px'
                 }}
               >
-                <Gauge compact={isTablet} />
+                {renderGauge(isTablet)}
               </Box>
 
-              <GaugeLegend compact={isTablet} />
+              {renderGaugeLegend(isTablet)}
             </Box>
           </Box>
         </>
