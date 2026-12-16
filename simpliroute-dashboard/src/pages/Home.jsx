@@ -1,4 +1,3 @@
-
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Alert,
@@ -201,7 +200,6 @@ function Home() {
     };
 
     visits.forEach((visit) => {
-      // Respetar los ceros: no convertirlos en una unidad.
       const load = Math.max(0, Number(visit.load_3) || 0);
       const status = resolveVisitStatus(visit);
 
@@ -347,6 +345,9 @@ function Home() {
     }
   ];
 
+  const leftKpiItems = kpiItems.slice(0, 3);
+  const rightKpiItems = kpiItems.slice(3, 6);
+
   /* ---------------------------------------------------------------------- */
   /* COORDENADAS DE CONEXIÓN KPI - BOTELLA                                  */
   /* ---------------------------------------------------------------------- */
@@ -363,15 +364,12 @@ function Home() {
 
     if (totalValue <= 0) return [];
 
-    // Programado apunta a la superficie superior del contenido.
     const lines = [{
       id: 'total',
       value: totalValue,
       y: BOTTLE_TOP
     }];
 
-    // Las capas se construyen desde abajo hacia arriba,
-    // en el mismo orden en que LiquidBottle recibe bottleData.
     let currentBottom = BOTTLE_BOTTOM;
 
     bottleData.forEach((item) => {
@@ -735,7 +733,7 @@ function Home() {
     >
       {isCompactMobile ? (
         <>
-          {/* PANEL SUPERIOR: KPI + BOTELLA */}
+          {/* PANEL SUPERIOR: TRES COLUMNAS */}
 
           <Box
             sx={{
@@ -745,25 +743,27 @@ function Home() {
               minWidth: 0,
               width: '100%',
               display: 'grid',
-              gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)',
+              gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr)',
               overflow: 'hidden',
               border: `1px solid ${theme.palette.divider}`,
               backgroundColor: theme.palette.background.paper,
               boxSizing: 'border-box'
             }}
           >
-            {/* KPI: SIN BORDES NI SEPARADORES INTERNOS */}
+            {/* IZQUIERDA: PROGRAMADO, COMPLETADO, PARCIAL */}
 
             <Box
               sx={{
                 minWidth: 0,
                 minHeight: 0,
                 display: 'grid',
-                gridTemplateRows: 'repeat(6, minmax(0, 1fr))',
-                overflow: 'hidden'
+                gridTemplateRows: 'repeat(3, minmax(0, 1fr))',
+                overflow: 'hidden',
+                position: 'relative',
+                zIndex: 1
               }}
             >
-              {kpiItems.map((item) => (
+              {leftKpiItems.map((item) => (
                 <Box
                   key={item.id}
                   sx={{
@@ -777,7 +777,7 @@ function Home() {
               ))}
             </Box>
 
-            {/* BOTELLA */}
+            {/* CENTRO: BOTELLA */}
 
             <Box
               sx={{
@@ -785,21 +785,50 @@ function Home() {
                 minHeight: 0,
                 overflow: 'hidden',
                 display: 'flex',
-                alignItems: 'center',
+                alignItems: 'stretch',
                 justifyContent: 'center',
-                p: '4px',
-                boxSizing: 'border-box'
+                p: 0,
+                boxSizing: 'border-box',
+                position: 'relative',
+                zIndex: 1
               }}
             >
               <LiquidBottle
                 data={bottleData}
-                width={140}
-                height={350}
+                width={150}
+                height={400}
+                fillContainer
               />
             </Box>
 
-            {/* LÍNEAS DE CONEXIÓN */}
-            {/* El extremo queda separado del contorno de la botella. */}
+            {/* DERECHA: PENDIENTE, FALLIDO, CANCELADO */}
+
+            <Box
+              sx={{
+                minWidth: 0,
+                minHeight: 0,
+                display: 'grid',
+                gridTemplateRows: 'repeat(3, minmax(0, 1fr))',
+                overflow: 'hidden',
+                position: 'relative',
+                zIndex: 1
+              }}
+            >
+              {rightKpiItems.map((item) => (
+                <Box
+                  key={item.id}
+                  sx={{
+                    minWidth: 0,
+                    minHeight: 0,
+                    overflow: 'hidden'
+                  }}
+                >
+                  {renderStatCard(item, true)}
+                </Box>
+              ))}
+            </Box>
+
+            {/* CONECTORES */}
 
             <Box
               component="svg"
@@ -810,44 +839,61 @@ function Home() {
                 inset: 0,
                 width: '100%',
                 height: '100%',
-                overflow: 'visible',
+                overflow: 'hidden',
                 pointerEvents: 'none',
-                zIndex: 2
+                zIndex: 3
               }}
             >
               {mobileConnectorLines.map((line) => {
-                const index = kpiItems.findIndex(
-                  (item) => item.id === line.id
+                const item = kpiItems.find(
+                  (candidate) => candidate.id === line.id
                 );
 
-                if (index === -1 || line.value <= 0) return null;
+                if (!item || line.value <= 0) return null;
 
-                const startY = ((index + 0.5) / 6) * 100;
+                const isLeft = leftKpiItems.some(
+                  (candidate) => candidate.id === line.id
+                );
+
+                const rowIndex = isLeft
+                  ? leftKpiItems.findIndex(
+                      (candidate) => candidate.id === line.id
+                    )
+                  : rightKpiItems.findIndex(
+                      (candidate) => candidate.id === line.id
+                    );
+
+                if (rowIndex < 0) return null;
+
+                const startY = ((rowIndex + 0.5) / 3) * 100;
+
+                // LiquidBottle usa el mismo alto del panel móvil.
+                // Su viewBox vertical va de 0 a 500.
                 const targetY = (line.y / 500) * 100;
-                const color = kpiItems[index].color;
 
-                // El punto final queda antes del borde de la botella.
-                const endX = 62;
+                // Puntos separados del contorno de la botella.
+                const startX = isLeft ? 29.5 : 70.5;
+                const bendX = isLeft ? 34 : 66;
+                const endX = isLeft ? 37.2 : 62.8;
 
                 return (
                   <g key={`connector-${line.id}`}>
                     <polyline
-                      points={`43,${startY} 52,${startY} ${endX},${targetY}`}
+                      points={`${startX},${startY} ${bendX},${startY} ${endX},${targetY}`}
                       fill="none"
-                      stroke={color}
-                      strokeWidth="0.55"
+                      stroke={item.color}
+                      strokeWidth="0.65"
                       strokeLinecap="round"
                       strokeLinejoin="round"
-                      opacity="0.85"
+                      opacity="0.9"
                       vectorEffect="non-scaling-stroke"
                     />
 
                     <circle
                       cx={endX}
                       cy={targetY}
-                      r="0.85"
-                      fill={color}
-                      opacity="1"
+                      r="0.9"
+                      fill={item.color}
                       vectorEffect="non-scaling-stroke"
                     />
                   </g>

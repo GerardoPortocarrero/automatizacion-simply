@@ -96,6 +96,7 @@ export function LiquidBottle({
   height = 380,
   waveSpeed = 1.2,
   showBubbles = true,
+  fillContainer = false,
 }) {
   const theme = useTheme();
   const mode = theme?.palette?.mode || "dark";
@@ -210,8 +211,8 @@ export function LiquidBottle({
 
   const glassOuterStroke =
     mode === "dark"
-      ? "rgba(255, 255, 255, 0.35)"
-      : "rgba(0, 0, 0, 0.35)";
+      ? "rgba(96, 165, 250, 0.62)"
+      : "rgba(59, 130, 246, 0.48)";
 
   const clipId = `bottle-clip-${uid}`;
   const sheenId = `glass-sheen-${uid}`;
@@ -235,13 +236,13 @@ export function LiquidBottle({
         width={width}
         height={height}
         viewBox="0 0 200 500"
-        preserveAspectRatio="xMidYMid meet"
+        preserveAspectRatio={fillContainer ? "none" : "xMidYMid meet"}
         role="img"
         aria-label="Botella de estado de visitas"
         style={{
           maxWidth: "100%",
           maxHeight: "100%",
-          width: "auto",
+          width: fillContainer ? "100%" : "auto",
           height: "100%",
           display: "block",
           flexShrink: 0,
@@ -442,7 +443,9 @@ export function LiquidBottle({
           d={BOTTLE_OUTLINE_NO_TOP}
           fill="none"
           stroke={glassOuterStroke}
-          strokeWidth="1"
+          strokeWidth="1.35"
+          strokeLinecap="round"
+          strokeLinejoin="round"
         />
       </svg>
     </div>
