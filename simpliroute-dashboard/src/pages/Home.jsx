@@ -38,15 +38,11 @@ function Home() {
   const isCompactMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const isTablet = useMediaQuery(theme.breakpoints.between('sm', 'md'));
 
-  const {
-    selectedDate,
-    activeApi,
-    fleetLoading
-  } = useFleet();
+  const { selectedDate, activeApi, fleetLoading } = useFleet();
 
-  /* ------------------------------------------------------------------------ */
-  /* CARGA DE DATOS                                                           */
-  /* ------------------------------------------------------------------------ */
+  /* ---------------------------------------------------------------------- */
+  /* CARGA DE DATOS                                                         */
+  /* ---------------------------------------------------------------------- */
 
   useEffect(() => {
     let mounted = true;
@@ -57,9 +53,7 @@ function Home() {
 
       try {
         const response = await api.get('/v1/routes/visits/', {
-          params: {
-            planned_date: selectedDate
-          }
+          params: { planned_date: selectedDate }
         });
 
         if (!mounted) return;
@@ -73,9 +67,7 @@ function Home() {
         setError('Error al cargar datos de inicio.');
         setVisits([]);
       } finally {
-        if (mounted) {
-          setLoading(false);
-        }
+        if (mounted) setLoading(false);
       }
     };
 
@@ -86,9 +78,9 @@ function Home() {
     };
   }, [selectedDate, activeApi]);
 
-  /* ------------------------------------------------------------------------ */
-  /* ESTADÍSTICAS                                                             */
-  /* ------------------------------------------------------------------------ */
+  /* ---------------------------------------------------------------------- */
+  /* ESTADÍSTICAS                                                           */
+  /* ---------------------------------------------------------------------- */
 
   const stats = useMemo(() => {
     let totalLoad = 0;
@@ -169,9 +161,9 @@ function Home() {
     };
   }, [visits]);
 
-  /* ------------------------------------------------------------------------ */
-  /* DATOS DE LA BOTELLA                                                      */
-  /* ------------------------------------------------------------------------ */
+  /* ---------------------------------------------------------------------- */
+  /* DATOS DE LA BOTELLA                                                    */
+  /* ---------------------------------------------------------------------- */
 
   const bottleData = useMemo(() => {
     const counts = {
@@ -209,7 +201,8 @@ function Home() {
     };
 
     visits.forEach((visit) => {
-      const load = Number(visit.load_3) || 1;
+      // Respetar los ceros: no convertirlos en una unidad.
+      const load = Math.max(0, Number(visit.load_3) || 0);
       const status = resolveVisitStatus(visit);
 
       if (counts[status.key]) {
@@ -228,9 +221,9 @@ function Home() {
     ];
   }, [visits]);
 
-  /* ------------------------------------------------------------------------ */
-  /* CONFIGURACIÓN DEL VELOCÍMETRO                                            */
-  /* ------------------------------------------------------------------------ */
+  /* ---------------------------------------------------------------------- */
+  /* CONFIGURACIÓN DEL VELOCÍMETRO                                          */
+  /* ---------------------------------------------------------------------- */
 
   const gaugeConfig = useMemo(() => {
     if (activeApi === 'CHALA') {
@@ -294,9 +287,9 @@ function Home() {
     ];
   }, [rejectionValue, gaugeConfig]);
 
-  /* ------------------------------------------------------------------------ */
-  /* COLORES Y DATOS DE KPI                                                   */
-  /* ------------------------------------------------------------------------ */
+  /* ---------------------------------------------------------------------- */
+  /* KPI                                                                    */
+  /* ---------------------------------------------------------------------- */
 
   const pendingColor =
     theme.palette.mode === 'dark'
@@ -354,10 +347,57 @@ function Home() {
     }
   ];
 
-  /* ------------------------------------------------------------------------ */
-  /* RENDER KPI                                                               */
-  /* Se llama como función, no como componente React anidado.                 */
-  /* ------------------------------------------------------------------------ */
+  /* ---------------------------------------------------------------------- */
+  /* COORDENADAS DE CONEXIÓN KPI - BOTELLA                                  */
+  /* ---------------------------------------------------------------------- */
+
+  const mobileConnectorLines = useMemo(() => {
+    const BOTTLE_TOP = 30;
+    const BOTTLE_BOTTOM = 485;
+    const BOTTLE_HEIGHT = BOTTLE_BOTTOM - BOTTLE_TOP;
+
+    const totalValue = bottleData.reduce(
+      (sum, item) => sum + Math.max(0, Number(item.value) || 0),
+      0
+    );
+
+    if (totalValue <= 0) return [];
+
+    // Programado apunta a la superficie superior del contenido.
+    const lines = [{
+      id: 'total',
+      value: totalValue,
+      y: BOTTLE_TOP
+    }];
+
+    // Las capas se construyen desde abajo hacia arriba,
+    // en el mismo orden en que LiquidBottle recibe bottleData.
+    let currentBottom = BOTTLE_BOTTOM;
+
+    bottleData.forEach((item) => {
+      const value = Math.max(0, Number(item.value) || 0);
+
+      if (value <= 0) return;
+
+      const layerHeight = (value / totalValue) * BOTTLE_HEIGHT;
+      const top = currentBottom - layerHeight;
+      const center = top + layerHeight / 2;
+
+      lines.push({
+        id: item.id,
+        value,
+        y: center
+      });
+
+      currentBottom = top;
+    });
+
+    return lines;
+  }, [bottleData]);
+
+  /* ---------------------------------------------------------------------- */
+  /* RENDER KPI                                                             */
+  /* ---------------------------------------------------------------------- */
 
   const renderStatCard = (item, compact = false) => (
     <Box
@@ -454,12 +494,12 @@ function Home() {
           sx={{
             fontWeight: 900,
             fontSize: compact
-              ? 'clamp(37px, 4.5vw, 23px)'
+              ? 'clamp(17px, 4.5vw, 23px)'
               : isTablet
                 ? '1.75rem'
                 : '2.1rem',
             lineHeight: 1.05,
-            letterSpacing: compact ? '-0.5px' : '-0.5px'
+            letterSpacing: '-0.5px'
           }}
         >
           {item.load}
@@ -484,7 +524,7 @@ function Home() {
           color: theme.palette.text.secondary,
           fontWeight: 700,
           fontSize: compact
-            ? 'clamp(15px, 2.6vw, 15px)'
+            ? 'clamp(11px, 2.6vw, 15px)'
             : isTablet
               ? '0.92rem'
               : '1rem',
@@ -497,9 +537,9 @@ function Home() {
     </Box>
   );
 
-  /* ------------------------------------------------------------------------ */
-  /* RENDER LEYENDA                                                           */
-  /* ------------------------------------------------------------------------ */
+  /* ---------------------------------------------------------------------- */
+  /* LEYENDA DEL VELOCÍMETRO                                                */
+  /* ---------------------------------------------------------------------- */
 
   const renderGaugeLegend = (compact = false) => (
     <Box
@@ -550,10 +590,9 @@ function Home() {
     </Box>
   );
 
-  /* ------------------------------------------------------------------------ */
-  /* RENDER VELOCÍMETRO                                                       */
-  /* Se llama como función para evitar recrear tipos de componentes.          */
-  /* ------------------------------------------------------------------------ */
+  /* ---------------------------------------------------------------------- */
+  /* VELOCÍMETRO                                                            */
+  /* ---------------------------------------------------------------------- */
 
   const renderGauge = (compact = false) => (
     <Box
@@ -650,9 +689,9 @@ function Home() {
     </Box>
   );
 
-  /* ------------------------------------------------------------------------ */
-  /* ESTADOS DE CARGA                                                         */
-  /* ------------------------------------------------------------------------ */
+  /* ---------------------------------------------------------------------- */
+  /* ESTADOS DE CARGA                                                       */
+  /* ---------------------------------------------------------------------- */
 
   if (loading || fleetLoading) {
     return (
@@ -674,9 +713,9 @@ function Home() {
     return <Alert severity="error">{error}</Alert>;
   }
 
-  /* ------------------------------------------------------------------------ */
-  /* VISTA                                                                     */
-  /* ------------------------------------------------------------------------ */
+  /* ---------------------------------------------------------------------- */
+  /* VISTA                                                                  */
+  /* ---------------------------------------------------------------------- */
 
   return (
     <Box
@@ -696,12 +735,11 @@ function Home() {
     >
       {isCompactMobile ? (
         <>
-          {/* -------------------------------------------------------------- */}
-          {/* PANEL SUPERIOR: 50% KPI + 50% BOTELLA                           */}
-          {/* -------------------------------------------------------------- */}
+          {/* PANEL SUPERIOR: KPI + BOTELLA */}
 
           <Box
             sx={{
+              position: 'relative',
               flex: '0 0 66%',
               minHeight: 0,
               minWidth: 0,
@@ -714,7 +752,7 @@ function Home() {
               boxSizing: 'border-box'
             }}
           >
-            {/* COLUMNA IZQUIERDA: SEIS KPI APILADOS */}
+            {/* KPI: SIN BORDES NI SEPARADORES INTERNOS */}
 
             <Box
               sx={{
@@ -722,20 +760,16 @@ function Home() {
                 minHeight: 0,
                 display: 'grid',
                 gridTemplateRows: 'repeat(6, minmax(0, 1fr))',
-                overflow: 'hidden',
-                borderRight: `1px solid ${theme.palette.divider}`
+                overflow: 'hidden'
               }}
             >
-              {kpiItems.map((item, index) => (
+              {kpiItems.map((item) => (
                 <Box
                   key={item.id}
                   sx={{
                     minWidth: 0,
                     minHeight: 0,
-                    overflow: 'hidden',
-                    borderBottom: index < kpiItems.length - 1
-                      ? `1px solid ${theme.palette.divider}`
-                      : 'none'
+                    overflow: 'hidden'
                   }}
                 >
                   {renderStatCard(item, true)}
@@ -743,7 +777,7 @@ function Home() {
               ))}
             </Box>
 
-            {/* COLUMNA DERECHA: BOTELLA */}
+            {/* BOTELLA */}
 
             <Box
               sx={{
@@ -763,11 +797,66 @@ function Home() {
                 height={350}
               />
             </Box>
+
+            {/* LÍNEAS DE CONEXIÓN */}
+            {/* El extremo queda separado del contorno de la botella. */}
+
+            <Box
+              component="svg"
+              viewBox="0 0 100 100"
+              preserveAspectRatio="none"
+              sx={{
+                position: 'absolute',
+                inset: 0,
+                width: '100%',
+                height: '100%',
+                overflow: 'visible',
+                pointerEvents: 'none',
+                zIndex: 2
+              }}
+            >
+              {mobileConnectorLines.map((line) => {
+                const index = kpiItems.findIndex(
+                  (item) => item.id === line.id
+                );
+
+                if (index === -1 || line.value <= 0) return null;
+
+                const startY = ((index + 0.5) / 6) * 100;
+                const targetY = (line.y / 500) * 100;
+                const color = kpiItems[index].color;
+
+                // El punto final queda antes del borde de la botella.
+                const endX = 62;
+
+                return (
+                  <g key={`connector-${line.id}`}>
+                    <polyline
+                      points={`43,${startY} 52,${startY} ${endX},${targetY}`}
+                      fill="none"
+                      stroke={color}
+                      strokeWidth="0.55"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      opacity="0.85"
+                      vectorEffect="non-scaling-stroke"
+                    />
+
+                    <circle
+                      cx={endX}
+                      cy={targetY}
+                      r="0.85"
+                      fill={color}
+                      opacity="1"
+                      vectorEffect="non-scaling-stroke"
+                    />
+                  </g>
+                );
+              })}
+            </Box>
           </Box>
 
-          {/* -------------------------------------------------------------- */}
-          {/* PANEL INFERIOR: VELOCÍMETRO                                     */}
-          {/* -------------------------------------------------------------- */}
+          {/* PANEL INFERIOR: VELOCÍMETRO */}
 
           <Box
             sx={{
@@ -811,9 +900,7 @@ function Home() {
         </>
       ) : (
         <>
-          {/* -------------------------------------------------------------- */}
-          {/* KPI DESKTOP / TABLET                                           */}
-          {/* -------------------------------------------------------------- */}
+          {/* KPI DESKTOP / TABLET */}
 
           <Box
             sx={{
@@ -832,9 +919,7 @@ function Home() {
             ))}
           </Box>
 
-          {/* -------------------------------------------------------------- */}
-          {/* BOTELLA Y VELOCÍMETRO DESKTOP / TABLET                         */}
-          {/* -------------------------------------------------------------- */}
+          {/* BOTELLA Y VELOCÍMETRO DESKTOP / TABLET */}
 
           <Box
             sx={{
