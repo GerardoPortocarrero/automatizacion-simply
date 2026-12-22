@@ -40,7 +40,7 @@ const CapacidadCharts = memo(({ pieData, details, isMobile }) => {
   const theme = useTheme();
   return (
     <Box sx={{ flexShrink: 0, display: 'flex', flexDirection: isMobile ? 'column' : 'row', gap: 2, minHeight: isMobile ? 'auto' : '45%' }}>
-      <Paper elevation={3} sx={{ flex: isMobile ? '0 0 40vh' : '0 1 30%', p: 1, backgroundColor: 'transparent', backgroundImage: 'none', borderRadius: 0 }}>
+      <Paper elevation={3} sx={{ flex: isMobile ? '0 0 40vh' : '0 1 30%', p: 1, backgroundColor: theme.palette.background.paper, backgroundImage: 'none', borderRadius: 0 }}>
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Pie data={pieData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={isMobile ? "70%" : "80%"} label={({ percent }) => `${(percent * 100).toFixed(0)}%`}>
@@ -51,7 +51,7 @@ const CapacidadCharts = memo(({ pieData, details, isMobile }) => {
           </PieChart>
         </ResponsiveContainer>
       </Paper>
-      <Paper elevation={3} sx={{ flex: isMobile ? '0 0 50vh' : '0 1 70%', p: 1, backgroundColor: 'transparent', backgroundImage: 'none', borderRadius: 0 }}>
+      <Paper elevation={3} sx={{ flex: isMobile ? '0 0 50vh' : '0 1 70%', p: 1, backgroundColor: theme.palette.background.paper, backgroundImage: 'none', borderRadius: 0 }}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={details} margin={{ top: 50, right: 10, left: -20, bottom: isMobile ? 60 : 75 }}>
             <CartesianGrid strokeDasharray="3 3" />
@@ -185,7 +185,15 @@ function VehiclePerformanceReport() {
       {/* TABLA DESKTOP */}
       {!isMobile && (
         <Box sx={{ flexGrow: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-          <TableContainer component={Paper} elevation={3} onScroll={handleScroll} sx={{ flexGrow: 1, overflow: 'auto', backgroundColor: 'transparent', backgroundImage: 'none', borderRadius: 0 }}>
+          <TableContainer component={Paper} elevation={3} onScroll={handleScroll} 
+            sx={{
+              flexGrow: 1,
+              overflow: 'auto',
+              backgroundColor: theme.palette.background.paper,
+              backgroundImage: 'none',
+              borderRadius: 0
+            }}
+          >
             <Table stickyHeader size="small">
               <TableHead><TableRow>
                 <TableCell sx={{ fontWeight: 'bold', fontSize: '0.9rem' }}>Placa</TableCell>
