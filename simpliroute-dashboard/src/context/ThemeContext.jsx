@@ -152,17 +152,17 @@ const lightTheme = createTheme({
             dark: '#c00007',
         },
         secondary: {
-            main: '#6c757d',
+            main: '#737373',
         },
         background: {
-            default: '#ffffff',
-            paper: '#ffffff',
+            default: '#F3EFE7',
+            paper: '#FBF9F5',
         },
         text: {
-            primary: '#000000',
-            secondary: '#555555',
+            primary: '#292929',
+            secondary: '#68645E',
         },
-        divider: '#e0e0e0',
+        divider: '#E2DCD2',
         success: { main: '#00a080' },
         warning: { main: '#ffaa00' },
         error: { main: '#d32f2f' },
@@ -224,7 +224,7 @@ const lightTheme = createTheme({
         root: {
           borderRadius: 0,
           boxShadow: 'none',
-          border: `1px solid #e0e0e0`, // Add a subtle border for definition
+          border: `1px solid #E2DCD2`, // Add a subtle border for definition
         },
       },
     },
@@ -265,7 +265,7 @@ const lightTheme = createTheme({
         styleOverrides: {
             root: {
                 '&:before': {
-                    borderBottom: '1px solid #e0e0e0',
+                    borderBottom: '1px solid #E2DCD2',
                 },
                  '&:hover:not(.Mui-disabled):before': {
                     borderBottom: '1px solid #F40009',
@@ -276,7 +276,7 @@ const lightTheme = createTheme({
      MuiTableCell: {
         styleOverrides: {
             root: {
-                borderBottom: `1px solid #e0e0e0`, // Subtle border as per design guide
+                borderBottom: `1px solid #E2DCD2`, // Subtle border as per design guide
             },
         },
      },
