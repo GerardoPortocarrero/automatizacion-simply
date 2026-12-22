@@ -46,7 +46,8 @@ const RutaChart = memo(({ chartData, isMobile }) => {
   return (
     <Paper elevation={3} sx={{
       flex: isMobile ? '0 0 45vh' : '0 1 45%',
-      backgroundColor: 'transparent', backgroundImage: 'none',
+      backgroundColor: theme.palette.background.paper,
+      backgroundImage: 'none',
       p: 1, borderRadius: 0
     }}>
       <ResponsiveContainer width="100%" height="100%">
@@ -234,7 +235,15 @@ function DailyRouteReport() {
       {/* TABLA DESKTOP (Con Scroll y Carga Infinita) */}
       {!isMobile && (
         <Box sx={{ flexGrow: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-          <TableContainer component={Paper} elevation={3} onScroll={handleScroll} sx={{ flexGrow: 1, overflow: 'auto', backgroundColor: 'transparent', backgroundImage: 'none', borderRadius: 0 }}>
+          <TableContainer component={Paper} elevation={3} onScroll={handleScroll} 
+            sx={{
+              flexGrow: 1,
+              overflow: 'auto',
+              backgroundColor: theme.palette.background.paper,
+              backgroundImage: 'none',
+              borderRadius: 0
+            }}
+          >
             <Table stickyHeader size="small">
               <TableHead><TableRow>
                 <TableCell sx={{ fontWeight: 'bold', fontSize: '0.9rem' }}>N°</TableCell>
