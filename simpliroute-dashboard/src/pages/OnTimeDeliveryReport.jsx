@@ -100,47 +100,54 @@ const LocationCell = memo(({ lat, lon, url }) => {
 });
 
 // --- 2. GRÁFICAS AISLADAS (memo: no se re-renderizan al tipear/filtrar) ---
-const EntregasCharts = memo(({ pieData, driverPerformance, statusColors, isMobile }) => (
-  <Box display="flex" flexDirection={isMobile ? 'column' : 'row'} gap={2} sx={{ flexShrink: 0, minHeight: isMobile ? 'auto' : '40%' }}>
-    <Paper elevation={3} sx={{ flex: isMobile ? '0 0 40vh' : '0 1 30%', p: 1, backgroundColor: 'transparent', backgroundImage: 'none', borderRadius: 0 }}>
-      <ResponsiveContainer width="100%" height="100%">
-        <PieChart>
-          <Pie data={pieData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={isMobile ? "70%" : "80%"} label={({ percent }) => `${(percent * 100).toFixed(0)}%`}>
-            {pieData.map((e) => <Cell key={e.name} fill={statusColors[e.name]} />)}
-          </Pie>
-          <Tooltip />
-          <Legend verticalAlign="bottom" wrapperStyle={{ fontSize: '0.75rem' }} />
-        </PieChart>
-      </ResponsiveContainer>
-    </Paper>
-    <Paper elevation={3} sx={{ flex: isMobile ? '0 0 50vh' : '0 1 70%', p: 1, backgroundColor: 'transparent', backgroundImage: 'none', borderRadius: 0 }}>
-      <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={driverPerformance} layout="vertical" margin={{ left: isMobile ? 20 : 50, right: 35 }}>
-          <CartesianGrid strokeDasharray="3 3" />
-          <XAxis type="number" hide={isMobile} />
-          <YAxis type="category" dataKey="driver" width={isMobile ? 80 : 150} style={{ fontSize: '0.75rem' }} />
-          <Tooltip />
-          <Legend verticalAlign="top" wrapperStyle={{ fontSize: '0.75rem' }} />
-          <Bar dataKey="Completado" stackId="a" fill={statusColors['Completado']} isAnimationActive={false}>
-            <LabelList dataKey="Completado" position="inside" formatter={(val) => val > 0 ? val : ''} style={{ fill: '#000', fontSize: '0.8rem', fontWeight: '900' }} />
-          </Bar>
-          <Bar dataKey="Parcial" stackId="a" fill={statusColors['Parcial']} isAnimationActive={false}>
-            <LabelList dataKey="Parcial" position="inside" formatter={(val) => val > 0 ? val : ''} style={{ fill: '#000', fontSize: '0.8rem', fontWeight: '900' }} />
-          </Bar>
-          <Bar dataKey="Fallido" stackId="a" fill={statusColors['Fallido']} isAnimationActive={false}>
-            <LabelList dataKey="Fallido" position="inside" formatter={(val) => val > 0 ? val : ''} style={{ fill: '#fff', fontSize: '0.8rem', fontWeight: '900' }} />
-          </Bar>
-          <Bar dataKey="Pendiente" stackId="a" fill={statusColors['Pendiente']} isAnimationActive={false}>
-            <LabelList dataKey="Pendiente" position="inside" formatter={(val) => val > 0 ? val : ''} style={{ fill: '#000', fontSize: '0.8rem', fontWeight: '900' }} />
-          </Bar>
-          <Bar dataKey="Cancelado" stackId="a" fill={statusColors['Cancelado']} isAnimationActive={false}>
-            <LabelList dataKey="Cancelado" position="inside" formatter={(val) => val > 0 ? val : ''} style={{ fill: '#fff', fontSize: '0.8rem', fontWeight: '900' }} />
-          </Bar>
-        </BarChart>
-      </ResponsiveContainer>
-    </Paper>
-  </Box>
-));
+
+const EntregasCharts = memo(({ pieData, driverPerformance, statusColors, isMobile }) => {
+  const theme = useTheme();
+
+  return (
+    <Box display="flex" flexDirection={isMobile ? 'column' : 'row'} gap={2} sx={{ flexShrink: 0, minHeight: isMobile ? 'auto' : '40%' }}>
+      <Paper elevation={3} sx={{ flex: isMobile ? '0 0 40vh' : '0 1 30%', p: 1, backgroundColor: theme.palette.background.paper, backgroundImage: 'none', borderRadius: 0 }}>
+        <ResponsiveContainer width="100%" height="100%">
+          <PieChart>
+            <Pie data={pieData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={isMobile ? "70%" : "80%"} label={({ percent }) => `${(percent * 100).toFixed(0)}%`}>
+              {pieData.map((e) => <Cell key={e.name} fill={statusColors[e.name]} />)}
+            </Pie>
+            <Tooltip />
+            <Legend verticalAlign="bottom" wrapperStyle={{ fontSize: '0.75rem' }} />
+          </PieChart>
+        </ResponsiveContainer>
+      </Paper>
+
+      <Paper elevation={3} sx={{ flex: isMobile ? '0 0 50vh' : '0 1 70%', p: 1, backgroundColor: theme.palette.background.paper, backgroundImage: 'none', borderRadius: 0 }}>
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={driverPerformance} layout="vertical" margin={{ left: isMobile ? 20 : 50, right: 35 }}>
+            <CartesianGrid strokeDasharray="3 3" />
+            <XAxis type="number" hide={isMobile} />
+            <YAxis type="category" dataKey="driver" width={isMobile ? 80 : 150} style={{ fontSize: '0.75rem' }} />
+            <Tooltip />
+            <Legend verticalAlign="top" wrapperStyle={{ fontSize: '0.75rem' }} />
+
+            <Bar dataKey="Completado" stackId="a" fill={statusColors['Completado']} isAnimationActive={false}>
+              <LabelList dataKey="Completado" position="inside" formatter={(val) => val > 0 ? val : ''} style={{ fill: '#000', fontSize: '0.8rem', fontWeight: '900' }} />
+            </Bar>
+            <Bar dataKey="Parcial" stackId="a" fill={statusColors['Parcial']} isAnimationActive={false}>
+              <LabelList dataKey="Parcial" position="inside" formatter={(val) => val > 0 ? val : ''} style={{ fill: '#000', fontSize: '0.8rem', fontWeight: '900' }} />
+            </Bar>
+            <Bar dataKey="Fallido" stackId="a" fill={statusColors['Fallido']} isAnimationActive={false}>
+              <LabelList dataKey="Fallido" position="inside" formatter={(val) => val > 0 ? val : ''} style={{ fill: '#fff', fontSize: '0.8rem', fontWeight: '900' }} />
+            </Bar>
+            <Bar dataKey="Pendiente" stackId="a" fill={statusColors['Pendiente']} isAnimationActive={false}>
+              <LabelList dataKey="Pendiente" position="inside" formatter={(val) => val > 0 ? val : ''} style={{ fill: '#000', fontSize: '0.8rem', fontWeight: '900' }} />
+            </Bar>
+            <Bar dataKey="Cancelado" stackId="a" fill={statusColors['Cancelado']} isAnimationActive={false}>
+              <LabelList dataKey="Cancelado" position="inside" formatter={(val) => val > 0 ? val : ''} style={{ fill: '#fff', fontSize: '0.8rem', fontWeight: '900' }} />
+            </Bar>
+          </BarChart>
+        </ResponsiveContainer>
+      </Paper>
+    </Box>
+  );
+});
 
 function OnTimeDeliveryReport() {
   const [loading, setLoading] = useState(true);
@@ -359,7 +366,15 @@ function OnTimeDeliveryReport() {
       {/* VISTA DESKTOP */}
       {!isMobile && (
         <Box sx={{ flexGrow: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-          <TableContainer component={Paper} elevation={3} onScroll={handleScroll} sx={{ flexGrow: 1, overflow: 'auto', backgroundColor: 'transparent', backgroundImage: 'none', borderRadius: 0 }}>
+          <TableContainer component={Paper} elevation={3} onScroll={handleScroll} 
+            sx={{
+              flexGrow: 1,
+              overflow: 'auto',
+              backgroundColor: theme.palette.background.paper,
+              backgroundImage: 'none',
+              borderRadius: 0
+            }}
+          >
             <Table stickyHeader size="small">
               <TableHead><TableRow>
                 <TableCell sx={{ fontWeight: 'bold', fontSize: '0.9rem' }}>N°</TableCell>
