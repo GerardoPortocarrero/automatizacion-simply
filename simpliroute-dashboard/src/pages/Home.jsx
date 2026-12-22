@@ -123,8 +123,8 @@ function Home() {
 
     const formatLoad = (value) =>
       value.toLocaleString('es-ES', {
-        minimumFractionDigits: 1,
-        maximumFractionDigits: 1
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
       });
 
     const rejectionPercentage = totalLoad > 0
