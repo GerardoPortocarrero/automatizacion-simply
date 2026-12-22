@@ -11,9 +11,9 @@ body.dark {
 body.light {
   --theme-primary: #F40009;
   --theme-primary-dark: #c00007;
-  --theme-bg-default: #ffffff;
-  --theme-text-primary: #000000;
-  --theme-background-alt: #f0f0f0;
+  --theme-bg-default: #F3EFE7;
+  --theme-text-primary: #292929;
+  --theme-background-alt: #EAE5DC;
   --theme-scrollbar-thumb: var(--theme-primary);
   --theme-scrollbar-track: var(--theme-background-alt);
 }

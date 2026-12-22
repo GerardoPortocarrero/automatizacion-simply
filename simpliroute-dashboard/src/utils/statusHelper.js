@@ -1,17 +1,48 @@
 export const STATUS_MAP = {
-  completed: { key: 'completed', label: 'Completado', color: '#10b981' }, // Verde esmeralda vivo
-  partial: { key: 'partial', label: 'Parcial', color: '#f59e0b' },       // Amarillo / Ámbar vivo
-  failed: { key: 'failed', label: 'Fallido', color: '#ef4444' },         // Rojo vivo
+  completed: {
+    key: 'completed',
+    label: 'Completado',
+    color: '#10b981',
+    lightColor: '#087F5B',
+  },
+
+  partial: {
+    key: 'partial',
+    label: 'Parcial',
+    color: '#f59e0b',
+    lightColor: '#946200',
+  },
+
+  failed: {
+    key: 'failed',
+    label: 'Fallido',
+    color: '#ef4444',
+    lightColor: '#C62828',
+  },
+
   pending: {
     key: 'pending',
     label: 'Pendiente',
     color: '#9ca3af',
-    background: 'rgba(155, 155, 155, 0.22)', // Se ve como espacio vacío / tenue dentro de la botella
-    kpiLight: '#4b5563', // Gris oscuro sólido legible sobre fondo claro (#ffffff)
-    kpiDark: '#d1d5db',  // Gris claro sólido legible sobre fondo oscuro (#111111)
+    lightColor: '#475569',
+    background: 'rgba(155, 155, 155, 0.22)',
+    kpiLight: '#475569',
+    kpiDark: '#d1d5db',
   },
-  canceled: { key: 'canceled', label: 'Cancelado', color: '#64748b' },   // Plomo / Slate
-  cancelled: { key: 'canceled', label: 'Cancelado', color: '#64748b' },
+
+  canceled: {
+    key: 'canceled',
+    label: 'Cancelado',
+    color: '#64748b',
+    lightColor: '#475569',
+  },
+
+  cancelled: {
+    key: 'canceled',
+    label: 'Cancelado',
+    color: '#64748b',
+    lightColor: '#475569',
+  },
 };
 
 export function resolveVisitStatus(v) {

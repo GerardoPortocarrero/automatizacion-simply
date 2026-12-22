@@ -145,39 +145,38 @@ const darkTheme = createTheme({
 });
 
 const lightTheme = createTheme({
-    palette: {
-        mode: 'light',
-        primary: {
-            main: '#F40009',
-            dark: '#c00007',
-        },
-        secondary: {
-            main: '#6c757d',
-        },
-        background: {
-            default: '#ffffff',
-            paper: '#ffffff',
-        },
-        text: {
-            primary: '#000000',
-            secondary: '#555555',
-        },
-        divider: '#e0e0e0',
-        success: { main: '#00a080' },
-        warning: { main: '#ffaa00' },
-        error: { main: '#d32f2f' },
+  palette: {
+    mode: 'light',
+    primary: {
+      main: '#F40009',
+      dark: '#c00007',
     },
-    typography: {
+    secondary: {
+      main: '#737373',
+    },
+    background: {
+      default: '#F3EFE7',
+      paper: '#FBF9F5',
+    },
+    text: {
+      primary: '#292929',
+      secondary: '#68645E',
+    },
+    divider: '#E2DCD2',
+    success: { main: '#00a080' },
+    warning: { main: '#ffaa00' },
+    error: { main: '#d32f2f' },
+  },
+  typography: {
     fontFamily: [
       'Roboto',
       'sans-serif',
     ].join(','),
-    fontWeightLight: 400, // All weights to 400
+    fontWeightLight: 400,
     fontWeightRegular: 400,
     fontWeightMedium: 400,
     fontWeightBold: 400,
     lineHeight: 1.5,
-    // Ensure all variants inherit base styles if not otherwise specified
     h1: { fontWeight: 400, lineHeight: 1.5 },
     h2: { fontWeight: 400, lineHeight: 1.5 },
     h3: { fontWeight: 400, lineHeight: 1.5 },
@@ -188,34 +187,21 @@ const lightTheme = createTheme({
     subtitle2: { fontWeight: 400, lineHeight: 1.5 },
     body1: { fontWeight: 400, lineHeight: 1.5 },
     body2: { fontWeight: 400, lineHeight: 1.5 },
-    button: { fontWeight: 400, lineHeight: 1.5, textTransform: 'none' }, // Also apply textTransform: 'none' as in button styleOverrides
+    button: {
+      fontWeight: 400,
+      lineHeight: 1.5,
+      textTransform: 'none',
+    },
     caption: { fontWeight: 400, lineHeight: 1.5 },
     overline: { fontWeight: 400, lineHeight: 1.5 },
   },
   components: {
     MuiTypography: {
-        defaultProps: {
-            variantMapping: {
-                h1: 'h1', h2: 'h2', h3: 'h3', h4: 'h4', h5: 'h5', h6: 'h6',
-                subtitle1: 'p', subtitle2: 'p', body1: 'p', body2: 'p',
-                button: 'span', caption: 'span', overline: 'span',
-            },
-        },
-        styleOverrides: {
-            root: {
-                // Ensure typography elements do not have default margins
-                marginTop: 0,
-                marginBottom: 0,
-            },
-        },
-    },
-    // Global override for sharp edges and no shadows
-    MuiButton: {
-      styleOverrides: {
-        root: {
-          borderRadius: 0,
-          boxShadow: 'none',
-          textTransform: 'none', // Keep button text casing as is
+      defaultProps: {
+        variantMapping: {
+          h1: 'h1', h2: 'h2', h3: 'h3',
+          h4: 'h4', h5: 'h5', h6: 'h6',
+          subtitle1: 'p', subtitle2: 'p',
         },
       },
     },
@@ -224,62 +210,52 @@ const lightTheme = createTheme({
         root: {
           borderRadius: 0,
           boxShadow: 'none',
-          border: `1px solid #e0e0e0`, // Add a subtle border for definition
+          border: '1px solid #E2DCD2',
+        },
+      },
+    },
+    MuiButton: {
+      styleOverrides: {
+        root: {
+          borderRadius: 0,
+          boxShadow: 'none',
+          textTransform: 'none',
+        },
+      },
+    },
+    MuiAppBar: {
+      styleOverrides: {
+        root: {
+          boxShadow: 'none',
         },
       },
     },
     MuiDrawer: {
-        styleOverrides: {
-            paper: {
-                borderRadius: 0,
-                boxShadow: 'none',
-            }
-        }
-    },
-    MuiAppBar: {
-        styleOverrides: {
-            root: {
-                borderRadius: 0,
-                boxShadow: 'none',
-            }
-        }
-    },
-    // Style for form inputs (TextFields)
-    MuiInputBase: {
-        styleOverrides: {
-            root: {
-                backgroundColor: 'transparent',
-                '&:before': {
-                    borderBottom: 'none !important',
-                },
-                '&:hover:not(.Mui-disabled):before': {
-                    borderBottom: 'none !important',
-                },
-                '&.Mui-focused:after': {
-                    borderBottom: 'none !important',
-                }
-            }
-        }
-    },
-     MuiInput: { // Specifically for standard variant
-        styleOverrides: {
-            root: {
-                '&:before': {
-                    borderBottom: '1px solid #e0e0e0',
-                },
-                 '&:hover:not(.Mui-disabled):before': {
-                    borderBottom: '1px solid #F40009',
-                },
-            }
-        }
-     },
-     MuiTableCell: {
-        styleOverrides: {
-            root: {
-                borderBottom: `1px solid #e0e0e0`, // Subtle border as per design guide
-            },
+      styleOverrides: {
+        paper: {
+          boxShadow: 'none',
         },
-     },
+      },
+    },
+    MuiInput: {
+      styleOverrides: {
+        underline: {
+          '&:before': {
+            borderBottom: '1px solid #E2DCD2',
+          },
+          '&:hover:not(.Mui-disabled):before': {
+            borderBottom: '1px solid #F40009',
+          },
+        },
+      },
+    },
+    MuiTableCell: {
+      styleOverrides: {
+        root: {
+          borderBottom: '1px solid #E2DCD2',
+        },
+      },
+    },
   },
 });
 

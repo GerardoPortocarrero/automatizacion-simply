@@ -164,38 +164,44 @@ function Home() {
   /* DATOS DE LA BOTELLA                                                    */
   /* ---------------------------------------------------------------------- */
 
+  const getStatusColor = (status) => {
+  return theme.palette.mode === 'light'
+    ? STATUS_MAP[status].lightColor
+    : STATUS_MAP[status].color;
+};
+
   const bottleData = useMemo(() => {
     const counts = {
       completed: {
         id: 'completed',
         label: 'Completado',
         value: 0,
-        color: STATUS_MAP.completed.color
+        color: getStatusColor('completed')
       },
       partial: {
         id: 'partial',
         label: 'Parcial',
         value: 0,
-        color: STATUS_MAP.partial.color
+        color: getStatusColor('partial')
       },
       failed: {
         id: 'failed',
         label: 'Fallido',
         value: 0,
-        color: STATUS_MAP.failed.color
+        color: getStatusColor('failed')
       },
       pending: {
         id: 'pending',
         label: 'Pendiente',
         value: 0,
-        color: STATUS_MAP.pending.color,
+        color: getStatusColor('pending'),
         background: STATUS_MAP.pending.background
       },
       canceled: {
         id: 'canceled',
         label: 'Cancelado',
         value: 0,
-        color: STATUS_MAP.canceled.color
+        color: getStatusColor('canceled')
       }
     };
 
@@ -217,7 +223,7 @@ function Home() {
       counts.pending,
       counts.canceled
     ];
-  }, [visits]);
+  }, [visits, theme.palette.mode]);
 
   /* ---------------------------------------------------------------------- */
   /* CONFIGURACIÓN DEL VELOCÍMETRO                                          */
@@ -309,7 +315,7 @@ function Home() {
       load: stats.completed.load,
       clients: stats.completed.clients,
       icon: <FaCheckCircle />,
-      color: STATUS_MAP.completed.color
+      color: getStatusColor('completed')
     },
     {
       id: 'partial',
@@ -317,7 +323,7 @@ function Home() {
       load: stats.partial.load,
       clients: stats.partial.clients,
       icon: <FaCheckCircle />,
-      color: STATUS_MAP.partial.color
+      color: getStatusColor('partial')
     },
     {
       id: 'pending',
@@ -325,7 +331,7 @@ function Home() {
       load: stats.pending.load,
       clients: stats.pending.clients,
       icon: <FaClock />,
-      color: pendingColor
+      color: getStatusColor('pending')
     },
     {
       id: 'failed',
@@ -333,7 +339,7 @@ function Home() {
       load: stats.failed.load,
       clients: stats.failed.clients,
       icon: <FaTimesCircle />,
-      color: STATUS_MAP.failed.color
+      color: getStatusColor('failed')
     },
     {
       id: 'canceled',
@@ -341,7 +347,7 @@ function Home() {
       load: stats.canceled.load,
       clients: stats.canceled.clients,
       icon: <FaTimesCircle />,
-      color: STATUS_MAP.canceled.color
+      color: getStatusColor('canceled')
     }
   ];
 
