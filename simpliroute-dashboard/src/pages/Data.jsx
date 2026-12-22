@@ -77,7 +77,18 @@ function DataPage() {
             {drivers.map(d => <DriverCard key={d.id} driver={d} />)}
           </Box>
         ) : (
-          <TableContainer component={Paper} elevation={0} sx={{ flexGrow: 1, overflow: 'auto', backgroundColor: 'transparent', backgroundImage: 'none', border: `1px solid ${theme.palette.divider}`, borderRadius: 0 }}>
+          <TableContainer
+            component={Paper}
+            elevation={0}
+            sx={{
+              flexGrow: 1,
+              overflow: 'auto',
+              backgroundColor: theme.palette.background.paper,
+              backgroundImage: 'none',
+              border: `1px solid ${theme.palette.divider}`,
+              borderRadius: 0
+            }}
+          >
             <Table stickyHeader size="small">
               <TableHead>
                 <TableRow>
@@ -111,7 +122,18 @@ function DataPage() {
             {vehicles.map(v => <VehicleCard key={v.id} vehicle={v} />)}
           </Box>
         ) : (
-          <TableContainer component={Paper} elevation={0} sx={{ flexGrow: 1, overflow: 'auto', backgroundColor: 'transparent', backgroundImage: 'none', border: `1px solid ${theme.palette.divider}`, borderRadius: 0 }}>
+          <TableContainer
+            component={Paper}
+            elevation={0}
+            sx={{
+              flexGrow: 1,
+              overflow: 'auto',
+              backgroundColor: theme.palette.background.paper,
+              backgroundImage: 'none',
+              border: `1px solid ${theme.palette.divider}`,
+              borderRadius: 0
+            }}
+          >
             <Table stickyHeader size="small">
               <TableHead>
                 <TableRow>
