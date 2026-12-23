@@ -221,8 +221,16 @@ function DailyRouteReport() {
       {/* FILTROS (solo desktop; en móvil van dentro del modal) */}
       {!isMobile && (
         <Box sx={{ display: 'flex', gap: 1, flexShrink: 0 }}>
-          <TextField label="Buscar Vehículo o Conductor..." variant="outlined" size="small" fullWidth value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
-          <FormControl size="small" sx={{ minWidth: 120 }}>
+          <TextField 
+            label="Buscar Vehículo o Conductor..." 
+            variant="outlined" 
+            size="small" 
+            fullWidth 
+            value={searchTerm} 
+            sx={{ backgroundColor: theme.palette.background.paper }}
+            onChange={e => setSearchTerm(e.target.value)} 
+          />
+          <FormControl size="small" sx={{ minWidth: 120, backgroundColor: theme.palette.background.paper }}>
               <InputLabel>Estado</InputLabel>
               <Select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} label="Estado">
                   <MenuItem value="">Todos</MenuItem>
@@ -246,14 +254,14 @@ function DailyRouteReport() {
           >
             <Table stickyHeader size="small">
               <TableHead><TableRow>
-                <TableCell sx={{ fontWeight: 'bold', fontSize: '0.9rem' }}>N°</TableCell>
-                <TableCell sx={{ fontWeight: 'bold', fontSize: '0.9rem' }}>Vehículo</TableCell>
-                <TableCell align="right" sx={{ fontWeight: 'bold', fontSize: '0.9rem' }}>Conductor</TableCell>
-                <TableCell align="right" sx={{ fontWeight: 'bold', fontSize: '0.9rem' }}>Estado</TableCell>
-                <TableCell align="right" sx={{ fontWeight: 'bold', fontSize: '0.9rem' }}>Visitas</TableCell>
-                <TableCell align="right" sx={{ fontWeight: 'bold', fontSize: '0.9rem' }}>Distancia (km)</TableCell>
-                <TableCell align="right" sx={{ fontWeight: 'bold', fontSize: '0.9rem' }}>Duración Est.</TableCell>
-                <TableCell align="right" sx={{ fontWeight: 'bold', fontSize: '0.9rem' }}>Hora Inicio Real</TableCell>
+                <TableCell sx={{ fontWeight: 'bold', fontSize: '0.9rem', backgroundColor: theme.palette.background.paper }}>N°</TableCell>
+                <TableCell sx={{ fontWeight: 'bold', fontSize: '0.9rem', backgroundColor: theme.palette.background.paper }}>Vehículo</TableCell>
+                <TableCell align="right" sx={{ fontWeight: 'bold', fontSize: '0.9rem', backgroundColor: theme.palette.background.paper }}>Conductor</TableCell>
+                <TableCell align="right" sx={{ fontWeight: 'bold', fontSize: '0.9rem', backgroundColor: theme.palette.background.paper }}>Estado</TableCell>
+                <TableCell align="right" sx={{ fontWeight: 'bold', fontSize: '0.9rem', backgroundColor: theme.palette.background.paper }}>Visitas</TableCell>
+                <TableCell align="right" sx={{ fontWeight: 'bold', fontSize: '0.9rem', backgroundColor: theme.palette.background.paper }}>Distancia (km)</TableCell>
+                <TableCell align="right" sx={{ fontWeight: 'bold', fontSize: '0.9rem', backgroundColor: theme.palette.background.paper }}>Duración Est.</TableCell>
+                <TableCell align="right" sx={{ fontWeight: 'bold', fontSize: '0.9rem', backgroundColor: theme.palette.background.paper }}>Hora Inicio Real</TableCell>
               </TableRow></TableHead>
               <TableBody>
                 {displayList.map((route, i) => (

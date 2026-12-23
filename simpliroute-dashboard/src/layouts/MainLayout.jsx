@@ -134,7 +134,7 @@ function MainLayout() {
             display: 'flex',
             flexDirection: 'column',
             borderBottom: `1px solid ${theme.palette.divider}`,
-            backgroundColor: theme.palette.background.paper,
+            backgroundColor: theme.palette.background.default,
             flexShrink: 0,
             zIndex: 1100,
           }}

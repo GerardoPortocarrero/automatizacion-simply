@@ -178,7 +178,14 @@ function VehiclePerformanceReport() {
       {/* FILTRO (solo desktop; en móvil va dentro del modal) */}
       {!isMobile && (
         <Box sx={{ flexShrink: 0 }}>
-          <TextField label="Buscar placa..." variant="outlined" size="small" fullWidth value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
+          <TextField 
+            label="Buscar placa..." 
+            variant="outlined" 
+            size="small" 
+            fullWidth 
+            value={searchTerm}
+            sx={{ backgroundColor: theme.palette.background.paper }}
+            onChange={e => setSearchTerm(e.target.value)} />
         </Box>
       )}
 
@@ -196,10 +203,10 @@ function VehiclePerformanceReport() {
           >
             <Table stickyHeader size="small">
               <TableHead><TableRow>
-                <TableCell sx={{ fontWeight: 'bold', fontSize: '0.9rem' }}>Placa</TableCell>
-                <TableCell align="right" sx={{ fontWeight: 'bold', fontSize: '0.9rem' }}>Capacidad</TableCell>
-                <TableCell align="right" sx={{ fontWeight: 'bold', fontSize: '0.9rem' }}>CF</TableCell>
-                <TableCell align="right" sx={{ fontWeight: 'bold', fontSize: '0.9rem' }}>PESO</TableCell>
+                <TableCell sx={{ fontWeight: 'bold', fontSize: '0.9rem', backgroundColor: theme.palette.background.paper }}>Placa</TableCell>
+                <TableCell align="right" sx={{ fontWeight: 'bold', fontSize: '0.9rem', backgroundColor: theme.palette.background.paper }}>Capacidad</TableCell>
+                <TableCell align="right" sx={{ fontWeight: 'bold', fontSize: '0.9rem', backgroundColor: theme.palette.background.paper }}>CF</TableCell>
+                <TableCell align="right" sx={{ fontWeight: 'bold', fontSize: '0.9rem', backgroundColor: theme.palette.background.paper }}>PESO</TableCell>
               </TableRow></TableHead>
               <TableBody>
                 {displayList.map((v) => (

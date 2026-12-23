@@ -351,8 +351,16 @@ function OnTimeDeliveryReport() {
       {/* FILTROS (solo desktop; en móvil van dentro del modal) */}
       {!isMobile && (
         <Box sx={{ display: 'flex', gap: 1, flexShrink: 0 }}>
-          <TextField label="Buscar..." variant="outlined" size="small" fullWidth value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
-          <FormControl size="small" sx={{ minWidth: 120 }}>
+          <TextField 
+            label="Buscar..." 
+            variant="outlined" 
+            size="small" 
+            fullWidth 
+            value={searchTerm} 
+            sx={{ backgroundColor: theme.palette.background.paper }}
+            onChange={e => setSearchTerm(e.target.value)}  
+          />
+          <FormControl size="small" sx={{ minWidth: 120, backgroundColor: theme.palette.background.paper }}>
               <InputLabel>Estado</InputLabel>
               <Select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} label="Estado">
                   <MenuItem value="">Todos</MenuItem>
@@ -377,15 +385,15 @@ function OnTimeDeliveryReport() {
           >
             <Table stickyHeader size="small">
               <TableHead><TableRow>
-                <TableCell sx={{ fontWeight: 'bold', fontSize: '0.9rem' }}>N°</TableCell>
-                <TableCell sx={{ fontWeight: 'bold', fontSize: '0.9rem' }}>Cliente</TableCell>
-                <TableCell sx={{ fontWeight: 'bold', fontSize: '0.9rem' }}>Dirección</TableCell>
-                <TableCell sx={{ fontWeight: 'bold', fontSize: '0.9rem' }}>Conductor</TableCell>
-                <TableCell sx={{ fontWeight: 'bold', fontSize: '0.9rem' }}>Vehículo</TableCell>
-                <TableCell align="right" sx={{ fontWeight: 'bold', fontSize: '0.9rem' }}>Carga</TableCell>
-                <TableCell align="center" sx={{ fontWeight: 'bold', fontSize: '0.9rem' }}>Ubicación</TableCell>
-                <TableCell align="right" sx={{ fontWeight: 'bold', fontSize: '0.9rem' }}>Estado</TableCell>
-                <TableCell align="right" sx={{ fontWeight: 'bold', fontSize: '0.9rem' }}>Checkout</TableCell>
+                <TableCell sx={{ fontWeight: 'bold', fontSize: '0.9rem', backgroundColor: theme.palette.background.paper }}>N°</TableCell>
+                <TableCell sx={{ fontWeight: 'bold', fontSize: '0.9rem', backgroundColor: theme.palette.background.paper }}>Cliente</TableCell>
+                <TableCell sx={{ fontWeight: 'bold', fontSize: '0.9rem', backgroundColor: theme.palette.background.paper }}>Dirección</TableCell>
+                <TableCell sx={{ fontWeight: 'bold', fontSize: '0.9rem', backgroundColor: theme.palette.background.paper }}>Conductor</TableCell>
+                <TableCell sx={{ fontWeight: 'bold', fontSize: '0.9rem', backgroundColor: theme.palette.background.paper }}>Vehículo</TableCell>
+                <TableCell align="right" sx={{ fontWeight: 'bold', fontSize: '0.9rem', backgroundColor: theme.palette.background.paper }}>Carga</TableCell>
+                <TableCell align="center" sx={{ fontWeight: 'bold', fontSize: '0.9rem', backgroundColor: theme.palette.background.paper }}>Ubicación</TableCell>
+                <TableCell align="right" sx={{ fontWeight: 'bold', fontSize: '0.9rem', backgroundColor: theme.palette.background.paper }}>Estado</TableCell>
+                <TableCell align="right" sx={{ fontWeight: 'bold', fontSize: '0.9rem', backgroundColor: theme.palette.background.paper }}>Checkout</TableCell>
               </TableRow></TableHead>
               <TableBody>
                 {displayList.map((d, i) => (
