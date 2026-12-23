@@ -2,7 +2,7 @@ import React, { useState, useMemo, useEffect, forwardRef, useCallback, useDeferr
 import { 
   Box, 
   Typography, 
-  CircularProgress, 
+  Skeleton, 
   Table, 
   TableBody, 
   TableCell, 
@@ -74,6 +74,300 @@ const CapacidadCharts = memo(({ pieData, details, isMobile }) => {
     </Box>
   );
 });
+
+// --- SKELETON DE CARGA: CAPACIDAD POR CAMIÓN ---
+const VehiclePerformanceReportSkeleton = ({ isMobile, theme }) => {
+  const skeletonColor = theme.palette.mode === 'light'
+    ? '#E5DED3'
+    : 'rgba(255, 255, 255, 0.13)';
+
+  const skeletonSx = {
+    bgcolor: skeletonColor,
+    transform: 'none',
+    '&::after': {
+      background: theme.palette.mode === 'light'
+        ? 'linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent)'
+        : 'linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent)'
+    }
+  };
+
+  const pieSkeleton = (
+    <Paper
+      elevation={3}
+      sx={{
+        flex: isMobile ? '0 0 40vh' : '0 1 30%',
+        minHeight: isMobile ? '40vh' : 0,
+        p: 1,
+        backgroundColor: theme.palette.background.paper,
+        backgroundImage: 'none',
+        borderRadius: 0,
+        display: 'flex',
+        flexDirection: 'column',
+        overflow: 'hidden'
+      }}
+    >
+      <Box sx={{ display: 'flex', justifyContent: 'center', gap: 2, py: 1 }}>
+        <Skeleton variant="text" width={65} height={18} sx={skeletonSx} />
+        <Skeleton variant="text" width={65} height={18} sx={skeletonSx} />
+      </Box>
+
+      <Box
+        sx={{
+          flex: 1,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          minHeight: 0
+        }}
+      >
+        <Skeleton
+          variant="circular"
+          width={isMobile ? 190 : 155}
+          height={isMobile ? 190 : 155}
+          sx={skeletonSx}
+        />
+      </Box>
+
+      <Box sx={{ display: 'flex', justifyContent: 'center', gap: 2, pb: 1 }}>
+        <Skeleton variant="text" width={55} height={18} sx={skeletonSx} />
+        <Skeleton variant="text" width={55} height={18} sx={skeletonSx} />
+      </Box>
+    </Paper>
+  );
+
+  const barSkeleton = (
+    <Paper
+      elevation={3}
+      sx={{
+        flex: isMobile ? '0 0 50vh' : '0 1 70%',
+        minHeight: isMobile ? '50vh' : 0,
+        p: 1,
+        backgroundColor: theme.palette.background.paper,
+        backgroundImage: 'none',
+        borderRadius: 0,
+        display: 'flex',
+        flexDirection: 'column',
+        overflow: 'hidden'
+      }}
+    >
+      {/* Leyenda */}
+      <Box sx={{ display: 'flex', justifyContent: 'center', gap: 2, py: 1 }}>
+        {[1, 2, 3].map(item => (
+          <Skeleton
+            key={item}
+            variant="text"
+            width={75}
+            height={18}
+            sx={skeletonSx}
+          />
+        ))}
+      </Box>
+
+      {/* Área del gráfico */}
+      <Box
+        sx={{
+          flex: 1,
+          display: 'flex',
+          alignItems: 'stretch',
+          minHeight: 0,
+          px: 1,
+          pt: 2
+        }}
+      >
+        {/* Eje vertical */}
+        <Box
+          sx={{
+            width: 28,
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            pb: 2
+          }}
+        >
+          {[1, 2, 3, 4, 5].map(item => (
+            <Skeleton
+              key={item}
+              variant="text"
+              width={23}
+              height={14}
+              sx={skeletonSx}
+            />
+          ))}
+        </Box>
+
+        {/* Barras */}
+        <Box
+          sx={{
+            flex: 1,
+            display: 'flex',
+            alignItems: 'flex-end',
+            justifyContent: 'space-around',
+            gap: 1,
+            borderBottom: `1px solid ${theme.palette.divider}`,
+            borderLeft: `1px solid ${theme.palette.divider}`,
+            backgroundImage: `repeating-linear-gradient(to bottom, transparent 0px, transparent 24%, ${theme.palette.divider} 25%)`,
+            px: 1,
+            pb: 0
+          }}
+        >
+          {[
+            [45, 65, 35],
+            [70, 45, 55],
+            [55, 80, 40],
+            [85, 60, 70],
+            [35, 50, 25],
+            [65, 75, 45]
+          ].map((heights, index) => (
+            <Box
+              key={index}
+              sx={{
+                flex: 1,
+                height: '100%',
+                display: 'flex',
+                alignItems: 'flex-end',
+                justifyContent: 'center',
+                gap: '2px',
+                maxWidth: 45
+              }}
+            >
+              {heights.map((height, barIndex) => (
+                <Skeleton
+                  key={barIndex}
+                  variant="rectangular"
+                  sx={{
+                    ...skeletonSx,
+                    width: '30%',
+                    height: `${height}%`,
+                    borderRadius: 0
+                  }}
+                />
+              ))}
+            </Box>
+          ))}
+        </Box>
+      </Box>
+
+      {/* Etiquetas de vehículos */}
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'space-around',
+          gap: 1,
+          pl: 4,
+          pt: 1
+        }}
+      >
+        {Array.from({ length: 6 }).map((_, index) => (
+          <Skeleton
+            key={index}
+            variant="text"
+            width={isMobile ? 28 : 45}
+            height={18}
+            sx={skeletonSx}
+          />
+        ))}
+      </Box>
+    </Paper>
+  );
+
+  return (
+    <Box
+      sx={{
+        p: isMobile ? 1 : 2,
+        height: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 2,
+        overflow: 'hidden'
+      }}
+    >
+      {/* GRÁFICOS */}
+      <Box
+        sx={{
+          flexShrink: 0,
+          display: 'flex',
+          flexDirection: isMobile ? 'column' : 'row',
+          gap: 2,
+          minHeight: isMobile ? 'auto' : '45%'
+        }}
+      >
+        {pieSkeleton}
+        {barSkeleton}
+      </Box>
+
+      {/* FILTRO Y TABLA: SOLO ESCRITORIO */}
+      {!isMobile && (
+        <>
+          <Box sx={{ flexShrink: 0 }}>
+            <Skeleton
+              variant="rounded"
+              height={40}
+              sx={{ ...skeletonSx, borderRadius: 0 }}
+            />
+          </Box>
+
+          <Box
+            sx={{
+              flexGrow: 1,
+              minHeight: 0,
+              display: 'flex',
+              flexDirection: 'column',
+              overflow: 'hidden'
+            }}
+          >
+            <TableContainer
+              component={Paper}
+              elevation={3}
+              sx={{
+                flexGrow: 1,
+                overflow: 'hidden',
+                backgroundColor: theme.palette.background.paper,
+                backgroundImage: 'none',
+                borderRadius: 0,
+                p: 1
+              }}
+            >
+              <Table size="small">
+                <TableHead>
+                  <TableRow>
+                    {Array.from({ length: 4 }).map((_, index) => (
+                      <TableCell key={index}>
+                        <Skeleton
+                          variant="text"
+                          width="65%"
+                          height={25}
+                          sx={skeletonSx}
+                        />
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                </TableHead>
+
+                <TableBody>
+                  {Array.from({ length: 8 }).map((_, rowIndex) => (
+                    <TableRow key={rowIndex}>
+                      {Array.from({ length: 4 }).map((_, cellIndex) => (
+                        <TableCell key={cellIndex}>
+                          <Skeleton
+                            variant="text"
+                            width={`${65 + ((rowIndex + cellIndex) % 3) * 10}%`}
+                            height={24}
+                            sx={skeletonSx}
+                          />
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
+          </Box>
+        </>
+      )}
+    </Box>
+  );
+};
 
 function VehiclePerformanceReport() {
   const { vehicles, loading: fleetLoading, selectedDate, activeApi } = useFleet();
@@ -165,7 +459,15 @@ function VehiclePerformanceReport() {
 
   const handleCloseModal = () => { setOpenModal(false); setSelectedRecord(null); };
 
-  if (fleetLoading || visitsLoading) return <Box display="flex" justifyContent="center" p={10}><CircularProgress /></Box>;
+  if (fleetLoading || visitsLoading) {
+    return (
+      <VehiclePerformanceReportSkeleton
+        isMobile={isMobile}
+        theme={theme}
+      />
+    );
+  }
+  
   if (error) return <Alert severity="error">{error}</Alert>;
   if (!reportData) return <Typography p={2}>No hay datos.</Typography>;
 
