@@ -3,7 +3,7 @@ import { translateRouteStatus } from '../utils/statusHelper';
 import { 
   Box, 
   Typography, 
-  CircularProgress, 
+  Skeleton, 
   Table, 
   TableBody, 
   TableCell, 
@@ -69,6 +69,322 @@ const RutaChart = memo(({ chartData, isMobile }) => {
     </Paper>
   );
 });
+
+const DailyRouteReportSkeleton = ({ isMobile, theme }) => {
+  const skeletonColor = theme.palette.mode === 'light'
+    ? '#E5DED3'
+    : 'rgba(255, 255, 255, 0.13)';
+
+  const skeletonSx = {
+    bgcolor: skeletonColor,
+    transform: 'none',
+    '&::after': {
+      background: theme.palette.mode === 'light'
+        ? 'linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent)'
+        : 'linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent)'
+    }
+  };
+
+  const chartBars = [35, 55, 43, 75, 60, 90, 48, 68];
+
+  return (
+    <Box
+      sx={{
+        p: isMobile ? 1 : 2,
+        height: '100%',
+        minHeight: 0,
+        minWidth: 0,
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 2,
+        boxSizing: 'border-box',
+        overflow: 'hidden'
+      }}
+    >
+      {/* GRÁFICO */}
+      <Paper
+        elevation={3}
+        sx={{
+          flex: isMobile ? '0 0 45vh' : '0 1 45%',
+          minHeight: 0,
+          minWidth: 0,
+          backgroundColor: theme.palette.background.paper,
+          backgroundImage: 'none',
+          p: 1,
+          borderRadius: 0,
+          display: 'flex',
+          flexDirection: 'column',
+          overflow: 'hidden'
+        }}
+      >
+        {/* LEYENDA */}
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            gap: 3,
+            flexShrink: 0,
+            py: 1
+          }}
+        >
+          {[1, 2].map((item) => (
+            <Box
+              key={item}
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 0.75
+              }}
+            >
+              <Skeleton
+                animation="wave"
+                variant="rectangular"
+                width={12}
+                height={12}
+                sx={skeletonSx}
+              />
+              <Skeleton
+                animation="wave"
+                variant="text"
+                width={isMobile ? 55 : 85}
+                height={20}
+                sx={skeletonSx}
+              />
+            </Box>
+          ))}
+        </Box>
+
+        {/* ÁREA DE GRÁFICO */}
+        <Box
+          sx={{
+            flex: 1,
+            minHeight: 0,
+            display: 'flex',
+            flexDirection: 'column',
+            position: 'relative',
+            px: 1,
+            pt: 2,
+            pb: 1
+          }}
+        >
+          {/* LÍNEAS HORIZONTALES */}
+          <Box
+            sx={{
+              position: 'absolute',
+              inset: '16px 8px 35px 35px',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between'
+            }}
+          >
+            {[1, 2, 3, 4].map((item) => (
+              <Box
+                key={item}
+                sx={{
+                  width: '100%',
+                  borderTop: `1px dashed ${theme.palette.divider}`
+                }}
+              />
+            ))}
+          </Box>
+
+          {/* BARRAS */}
+          <Box
+            sx={{
+              flex: 1,
+              minHeight: 0,
+              display: 'flex',
+              alignItems: 'flex-end',
+              justifyContent: 'space-around',
+              gap: isMobile ? 0.75 : 2,
+              pl: 4,
+              pr: 1,
+              pb: 0.5,
+              zIndex: 1
+            }}
+          >
+            {chartBars.map((height, index) => (
+              <Box
+                key={index}
+                sx={{
+                  flex: 1,
+                  maxWidth: isMobile ? 24 : 55,
+                  height: `${height}%`,
+                  display: 'flex',
+                  alignItems: 'flex-end',
+                  justifyContent: 'center',
+                  gap: '2px'
+                }}
+              >
+                <Skeleton
+                  animation="wave"
+                  variant="rectangular"
+                  width="48%"
+                  height="100%"
+                  sx={skeletonSx}
+                />
+                <Skeleton
+                  animation="wave"
+                  variant="rectangular"
+                  width="48%"
+                  height={`${Math.max(25, 100 - height / 2)}%`}
+                  sx={{
+                    ...skeletonSx,
+                    opacity: 0.65
+                  }}
+                />
+              </Box>
+            ))}
+          </Box>
+
+          {/* ETIQUETAS DEL EJE X */}
+          <Box
+            sx={{
+              display: 'flex',
+              justifyContent: 'space-around',
+              gap: 1,
+              pl: 4,
+              pr: 1,
+              pt: 1,
+              flexShrink: 0
+            }}
+          >
+            {chartBars.map((item, index) => (
+              <Skeleton
+                key={index}
+                animation="wave"
+                variant="text"
+                width={isMobile ? 22 : 45}
+                height={18}
+                sx={skeletonSx}
+              />
+            ))}
+          </Box>
+        </Box>
+      </Paper>
+
+      {/* FILTROS: SOLO ESCRITORIO */}
+      {!isMobile && (
+        <Box
+          sx={{
+            display: 'flex',
+            gap: 1,
+            flexShrink: 0
+          }}
+        >
+          <Skeleton
+            animation="wave"
+            variant="rounded"
+            height={40}
+            sx={{
+              ...skeletonSx,
+              flex: 1,
+              borderRadius: 0
+            }}
+          />
+
+          <Skeleton
+            animation="wave"
+            variant="rounded"
+            width={120}
+            height={40}
+            sx={{
+              ...skeletonSx,
+              borderRadius: 0
+            }}
+          />
+        </Box>
+      )}
+
+      {/* TABLA: SOLO ESCRITORIO */}
+      {!isMobile && (
+        <Box
+          sx={{
+            flexGrow: 1,
+            minHeight: 0,
+            display: 'flex',
+            flexDirection: 'column',
+            overflow: 'hidden'
+          }}
+        >
+          <TableContainer
+            component={Paper}
+            elevation={3}
+            sx={{
+              flexGrow: 1,
+              overflow: 'hidden',
+              backgroundColor: theme.palette.background.paper,
+              backgroundImage: 'none',
+              borderRadius: 0
+            }}
+          >
+            <Table stickyHeader size="small">
+              <TableHead>
+                <TableRow>
+                  {[
+                    'N°',
+                    'Vehículo',
+                    'Conductor',
+                    'Estado',
+                    'Visitas',
+                    'Distancia (km)',
+                    'Duración Est.',
+                    'Hora Inicio Real'
+                  ].map((heading, index) => (
+                    <TableCell
+                      key={heading}
+                      align={index >= 2 ? 'right' : 'left'}
+                      sx={{
+                        backgroundColor: theme.palette.background.paper,
+                        borderBottom: `1px solid ${theme.palette.divider}`
+                      }}
+                    >
+                      <Skeleton
+                        animation="wave"
+                        variant="text"
+                        width={index === 5 ? 90 : index === 7 ? 100 : 65}
+                        height={22}
+                        sx={skeletonSx}
+                      />
+                    </TableCell>
+                  ))}
+                </TableRow>
+              </TableHead>
+
+              <TableBody>
+                {Array.from({ length: 7 }).map((_, rowIndex) => (
+                  <TableRow key={rowIndex}>
+                    {Array.from({ length: 8 }).map((_, cellIndex) => (
+                      <TableCell
+                        key={cellIndex}
+                        align={cellIndex >= 2 ? 'right' : 'left'}
+                      >
+                        <Skeleton
+                          animation="wave"
+                          variant="text"
+                          width={
+                            cellIndex === 0
+                              ? 20
+                              : cellIndex === 5 || cellIndex === 7
+                                ? 65
+                                : '75%'
+                          }
+                          height={24}
+                          sx={skeletonSx}
+                        />
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        </Box>
+      )}
+    </Box>
+  );
+};
 
 function DailyRouteReport() {
   const [loading, setLoading] = useState(true);
@@ -208,7 +524,15 @@ function DailyRouteReport() {
     setSelectedRecord(null);
   };
 
-  if (loading) return <Box display="flex" justifyContent="center" p={10}><CircularProgress /></Box>;
+  if (loading) {
+    return (
+      <DailyRouteReportSkeleton
+        isMobile={isMobile}
+        theme={theme}
+      />
+    );
+  }
+  
   if (error) return <Alert severity="error">{error}</Alert>;
   if (!reportData) return <Typography p={2}>No hay rutas para esta fecha.</Typography>;
 
