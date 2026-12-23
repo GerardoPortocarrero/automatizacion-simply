@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   Alert,
   Box,
-  CircularProgress,
+  Skeleton,
   Typography,
   useMediaQuery
 } from '@mui/material';
@@ -27,6 +27,419 @@ import {
   STATUS_MAP
 } from '../utils/statusHelper';
 import LiquidBottle from '../components/LiquidBottle';
+
+function HomeLoadingSkeleton({ isCompactMobile, isTablet, theme }) {
+  const panelSx = {
+    border: `1px solid ${theme.palette.divider}`,
+    backgroundColor: theme.palette.background.paper,
+    boxSizing: 'border-box',
+    overflow: 'hidden'
+  };
+
+  const skeletonSx = {
+    bgcolor: theme.palette.mode === 'light'
+      ? '#E5DED3'
+      : 'rgba(255, 255, 255, 0.13)',
+    transform: 'none',
+    '&::after': {
+      background: theme.palette.mode === 'light'
+        ? 'linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent)'
+        : 'linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent)'
+    }
+  };
+
+  const renderKpiSkeleton = (compact = false) => (
+    <Box
+      sx={{
+        width: '100%',
+        height: '100%',
+        minWidth: 0,
+        minHeight: 0,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: compact ? 'center' : 'stretch',
+        justifyContent: 'center',
+        gap: compact ? '5px' : 1,
+        p: compact ? '4px 3px' : isTablet ? '12px 14px' : '18px 20px',
+        boxSizing: 'border-box',
+        overflow: 'hidden'
+      }}
+    >
+      <Skeleton
+        animation="wave"
+        variant="text"
+        width={compact ? '75%' : '65%'}
+        height={compact ? 17 : 22}
+        sx={skeletonSx}
+      />
+
+      <Skeleton
+        animation="wave"
+        variant="text"
+        width={compact ? '90%' : '85%'}
+        height={compact ? 30 : 43}
+        sx={skeletonSx}
+      />
+
+      <Skeleton
+        animation="wave"
+        variant="text"
+        width={compact ? '55%' : '45%'}
+        height={compact ? 16 : 20}
+        sx={skeletonSx}
+      />
+    </Box>
+  );
+
+  const renderBottleSkeleton = () => (
+    <Box
+      sx={{
+        width: '100%',
+        height: '100%',
+        minWidth: 0,
+        minHeight: 0,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        overflow: 'hidden'
+      }}
+    >
+      <Box
+        sx={{
+          width: isCompactMobile ? '48%' : isTablet ? '48%' : '42%',
+          height: '88%',
+          minHeight: 0,
+          position: 'relative',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'flex-end'
+        }}
+      >
+        {/* Cuello de la botella */}
+        <Skeleton
+          animation="wave"
+          variant="rounded"
+          width="32%"
+          height="13%"
+          sx={{
+            ...skeletonSx,
+            borderRadius: '5px 5px 0 0'
+          }}
+        />
+
+        {/* Cuerpo de la botella */}
+        <Skeleton
+          animation="wave"
+          variant="rounded"
+          width="100%"
+          height="87%"
+          sx={{
+            ...skeletonSx,
+            borderRadius: '25% 25% 15% 15%'
+          }}
+        />
+      </Box>
+    </Box>
+  );
+
+  const renderGaugeSkeleton = (compact = false) => (
+    <Box
+      sx={{
+        width: '100%',
+        height: '100%',
+        minWidth: 0,
+        minHeight: 0,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: compact ? 0.5 : 1
+      }}
+    >
+      <Box
+        sx={{
+          width: compact ? '68%' : '65%',
+          height: '65%',
+          minHeight: 0,
+          position: 'relative',
+          display: 'flex',
+          alignItems: 'flex-end',
+          justifyContent: 'center',
+          overflow: 'hidden'
+        }}
+      >
+        {/* Arco exterior */}
+        <Box
+          sx={{
+            position: 'absolute',
+            top: '12%',
+            left: '5%',
+            width: '90%',
+            height: '90%',
+            border: `10px solid ${theme.palette.action.hover}`,
+            borderBottom: 'none',
+            borderRadius: '200px 200px 0 0',
+            boxSizing: 'border-box'
+          }}
+        />
+
+        {/* Arco interior */}
+        <Box
+          sx={{
+            position: 'absolute',
+            top: '27%',
+            left: '20%',
+            width: '60%',
+            height: '75%',
+            border: `5px solid ${
+              theme.palette.mode === 'light'
+                ? '#D8D0C4'
+                : 'rgba(255, 255, 255, 0.20)'
+            }`,
+            borderBottom: 'none',
+            borderRadius: '200px 200px 0 0',
+            boxSizing: 'border-box'
+          }}
+        />
+
+        <Box
+          sx={{
+            position: 'absolute',
+            bottom: compact ? '5%' : '8%',
+            width: '75%',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: 0.5
+          }}
+        >
+          <Skeleton
+            animation="wave"
+            variant="text"
+            width="75%"
+            height={compact ? 42 : 90}
+            sx={skeletonSx}
+          />
+
+          <Skeleton
+            animation="wave"
+            variant="text"
+            width="65%"
+            height={compact ? 16 : 24}
+            sx={skeletonSx}
+          />
+        </Box>
+      </Box>
+
+      {!compact && (
+        <Box
+          sx={{
+            width: '65%',
+            display: 'flex',
+            justifyContent: 'center',
+            gap: 3
+          }}
+        >
+          {[1, 2, 3].map((item) => (
+            <Box
+              key={item}
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 0.75
+              }}
+            >
+              <Skeleton
+                animation="wave"
+                variant="rectangular"
+                width={12}
+                height={12}
+                sx={skeletonSx}
+              />
+              <Skeleton
+                animation="wave"
+                variant="text"
+                width={45}
+                height={20}
+                sx={skeletonSx}
+              />
+            </Box>
+          ))}
+        </Box>
+      )}
+    </Box>
+  );
+
+  return (
+    <Box
+      sx={{
+        width: '100%',
+        height: '100%',
+        minWidth: 0,
+        minHeight: 0,
+        overflow: 'hidden',
+        boxSizing: 'border-box',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: isCompactMobile ? '6px' : isTablet ? 1.5 : 2,
+        p: isCompactMobile ? '6px' : isTablet ? 1.5 : 2,
+        backgroundColor: theme.palette.background.default
+      }}
+    >
+      {isCompactMobile ? (
+        <>
+          {/* PANEL SUPERIOR: KPI + BOTELLA */}
+
+          <Box
+            sx={{
+              ...panelSx,
+              position: 'relative',
+              flex: '0 0 66%',
+              minHeight: 0,
+              minWidth: 0,
+              width: '100%',
+              display: 'grid',
+              gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr)'
+            }}
+          >
+            {/* KPI IZQUIERDOS */}
+            <Box
+              sx={{
+                minWidth: 0,
+                minHeight: 0,
+                display: 'grid',
+                gridTemplateRows: 'repeat(3, minmax(0, 1fr))',
+                overflow: 'hidden'
+              }}
+            >
+              {[1, 2, 3].map((item) => (
+                <Box key={item} sx={{ minWidth: 0, minHeight: 0 }}>
+                  {renderKpiSkeleton(true)}
+                </Box>
+              ))}
+            </Box>
+
+            {/* BOTELLA */}
+            {renderBottleSkeleton()}
+
+            {/* KPI DERECHOS */}
+            <Box
+              sx={{
+                minWidth: 0,
+                minHeight: 0,
+                display: 'grid',
+                gridTemplateRows: 'repeat(3, minmax(0, 1fr))',
+                overflow: 'hidden'
+              }}
+            >
+              {[1, 2, 3].map((item) => (
+                <Box key={item} sx={{ minWidth: 0, minHeight: 0 }}>
+                  {renderKpiSkeleton(true)}
+                </Box>
+              ))}
+            </Box>
+          </Box>
+
+          {/* PANEL INFERIOR: VELOCÍMETRO */}
+          <Box
+            sx={{
+              ...panelSx,
+              flex: '1 1 0',
+              minHeight: 0,
+              minWidth: 0,
+              width: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center'
+            }}
+          >
+            <Box
+              sx={{
+                width: '100%',
+                maxWidth: '520px',
+                height: '100%',
+                minHeight: 0
+              }}
+            >
+              {renderGaugeSkeleton(true)}
+            </Box>
+          </Box>
+        </>
+      ) : (
+        <>
+          {/* KPI DESKTOP / TABLET */}
+          <Box
+            sx={{
+              flexShrink: 0,
+              display: 'grid',
+              gridTemplateColumns: isTablet
+                ? 'repeat(3, minmax(0, 1fr))'
+                : 'repeat(6, minmax(0, 1fr))',
+              gap: isTablet ? 1.25 : 2
+            }}
+          >
+            {[1, 2, 3, 4, 5, 6].map((item) => (
+              <Box
+                key={item}
+                sx={{
+                  ...panelSx,
+                  minWidth: 0,
+                  minHeight: isTablet ? 100 : 125
+                }}
+              >
+                {renderKpiSkeleton(false)}
+              </Box>
+            ))}
+          </Box>
+
+          {/* BOTELLA Y VELOCÍMETRO */}
+          <Box
+            sx={{
+              flex: '1 1 0',
+              minHeight: 0,
+              minWidth: 0,
+              display: 'flex',
+              gap: isTablet ? 1.5 : 2
+            }}
+          >
+            {/* PANEL DE BOTELLA */}
+            <Box
+              sx={{
+                ...panelSx,
+                flex: isTablet ? '0 0 260px' : '0 0 360px',
+                minHeight: 0,
+                minWidth: 0,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                p: isTablet ? 1.5 : 2.5
+              }}
+            >
+              {renderBottleSkeleton()}
+            </Box>
+
+            {/* PANEL DE VELOCÍMETRO */}
+            <Box
+              sx={{
+                ...panelSx,
+                flex: '1 1 0',
+                minHeight: 0,
+                minWidth: 0,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                p: isTablet ? 1.5 : 2.5
+              }}
+            >
+              {renderGaugeSkeleton(false)}
+            </Box>
+          </Box>
+        </>
+      )}
+    </Box>
+  );
+}
 
 function Home() {
   const [loading, setLoading] = useState(true);
@@ -699,17 +1112,11 @@ function Home() {
 
   if (loading || fleetLoading) {
     return (
-      <Box
-        sx={{
-          width: '100%',
-          height: '100%',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center'
-        }}
-      >
-        <CircularProgress />
-      </Box>
+      <HomeLoadingSkeleton
+        isCompactMobile={isCompactMobile}
+        isTablet={isTablet}
+        theme={theme}
+      />
     );
   }
 
