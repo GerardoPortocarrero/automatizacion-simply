@@ -4,7 +4,7 @@ import {
   Alert,
   Box,
   Button,
-  CircularProgress,
+  Skeleton,
   Paper,
   Table,
   TableBody,
@@ -149,6 +149,298 @@ const EntregasCharts = memo(({ pieData, driverPerformance, statusColors, isMobil
   );
 });
 
+// --- SKELETON DE CARGA: AVANCE POR CLIENTE ---
+const OnTimeDeliveryReportSkeleton = ({ isMobile, theme }) => {
+  const skeletonColor = theme.palette.mode === 'light'
+    ? '#E5DED3'
+    : 'rgba(255, 255, 255, 0.13)';
+
+  const skeletonSx = {
+    bgcolor: skeletonColor,
+    transform: 'none',
+    '&::after': {
+      background: theme.palette.mode === 'light'
+        ? 'linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent)'
+        : 'linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent)'
+    }
+  };
+
+  const kpiSkeleton = (
+    <Paper
+      elevation={0}
+      sx={{
+        position: 'relative',
+        px: 2,
+        py: 1,
+        border: `1px solid ${theme.palette.divider}`,
+        borderRadius: 0,
+        backgroundColor: theme.palette.background.paper,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        minHeight: 48,
+        overflow: 'hidden'
+      }}
+    >
+      <Skeleton variant="text" width="48%" height={20} sx={skeletonSx} />
+      <Skeleton variant="text" width="18%" height={30} sx={skeletonSx} />
+    </Paper>
+  );
+
+  const chartSkeleton = (height, width, type) => (
+    <Paper
+      elevation={3}
+      sx={{
+        flex: isMobile ? `0 0 ${height}` : width,
+        minHeight: isMobile ? height : 0,
+        p: 1,
+        backgroundColor: theme.palette.background.paper,
+        backgroundImage: 'none',
+        borderRadius: 0,
+        display: 'flex',
+        flexDirection: 'column',
+        overflow: 'hidden'
+      }}
+    >
+      {type === 'pie' ? (
+        <>
+          <Box
+            sx={{
+              display: 'flex',
+              justifyContent: 'center',
+              gap: 2,
+              py: 1
+            }}
+          >
+            {[1, 2, 3].map(item => (
+              <Skeleton
+                key={item}
+                variant="text"
+                width={55}
+                height={18}
+                sx={skeletonSx}
+              />
+            ))}
+          </Box>
+
+          <Box
+            sx={{
+              flex: 1,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              minHeight: 0
+            }}
+          >
+            <Skeleton
+              variant="circular"
+              width={isMobile ? 190 : 150}
+              height={isMobile ? 190 : 150}
+              sx={skeletonSx}
+            />
+          </Box>
+
+          <Box
+            sx={{
+              display: 'flex',
+              justifyContent: 'center',
+              gap: 2,
+              pb: 1
+            }}
+          >
+            {[1, 2, 3, 4, 5].map(item => (
+              <Skeleton
+                key={item}
+                variant="text"
+                width={35}
+                height={16}
+                sx={skeletonSx}
+              />
+            ))}
+          </Box>
+        </>
+      ) : (
+        <>
+          <Box sx={{ display: 'flex', justifyContent: 'center', py: 1 }}>
+            <Skeleton variant="text" width={130} height={20} sx={skeletonSx} />
+          </Box>
+
+          <Box
+            sx={{
+              flex: 1,
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-evenly',
+              gap: 1,
+              px: 2,
+              minHeight: 0
+            }}
+          >
+            {Array.from({ length: isMobile ? 5 : 7 }).map((_, index) => (
+              <Box
+                key={index}
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 1
+                }}
+              >
+                <Skeleton
+                  variant="text"
+                  width={isMobile ? 65 : 105}
+                  height={20}
+                  sx={skeletonSx}
+                />
+
+                <Box sx={{ flex: 1, display: 'flex', height: 19, gap: '2px' }}>
+                  {[55, 20, 12, 8, 5].map((value, segmentIndex) => (
+                    <Skeleton
+                      key={segmentIndex}
+                      variant="rectangular"
+                      sx={{
+                        ...skeletonSx,
+                        width: `${value}%`,
+                        height: '100%'
+                      }}
+                    />
+                  ))}
+                </Box>
+              </Box>
+            ))}
+          </Box>
+        </>
+      )}
+    </Paper>
+  );
+
+  return (
+    <Box
+      sx={{
+        p: isMobile ? 1 : 2,
+        height: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 2,
+        overflow: 'hidden'
+      }}
+    >
+      {/* KPI */}
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: isMobile
+            ? 'repeat(2, 1fr)'
+            : 'repeat(6, 1fr)',
+          gap: 1.5,
+          flexShrink: 0
+        }}
+      >
+        {Array.from({ length: 6 }).map((_, index) => (
+          <React.Fragment key={index}>
+            {kpiSkeleton}
+          </React.Fragment>
+        ))}
+      </Box>
+
+      {/* GRÁFICOS */}
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: isMobile ? 'column' : 'row',
+          gap: 2,
+          flexShrink: 0,
+          minHeight: isMobile ? 'auto' : '40%'
+        }}
+      >
+        {chartSkeleton('40vh', '0 1 30%', 'pie')}
+        {chartSkeleton('50vh', '0 1 70%', 'bar')}
+      </Box>
+
+      {/* FILTROS Y TABLA: SOLO ESCRITORIO */}
+      {!isMobile && (
+        <>
+          <Box sx={{ display: 'flex', gap: 1, flexShrink: 0 }}>
+            <Skeleton
+              variant="rounded"
+              height={40}
+              sx={{ ...skeletonSx, flex: 1, borderRadius: 0 }}
+            />
+            <Skeleton
+              variant="rounded"
+              width={120}
+              height={40}
+              sx={{ ...skeletonSx, borderRadius: 0 }}
+            />
+            <Skeleton
+              variant="rounded"
+              width={40}
+              height={40}
+              sx={{ ...skeletonSx, borderRadius: 0 }}
+            />
+          </Box>
+
+          <Box
+            sx={{
+              flexGrow: 1,
+              minHeight: 0,
+              display: 'flex',
+              flexDirection: 'column',
+              overflow: 'hidden'
+            }}
+          >
+            <TableContainer
+              component={Paper}
+              elevation={3}
+              sx={{
+                flexGrow: 1,
+                overflow: 'hidden',
+                backgroundColor: theme.palette.background.paper,
+                backgroundImage: 'none',
+                borderRadius: 0,
+                p: 1
+              }}
+            >
+              <Table size="small">
+                <TableHead>
+                  <TableRow>
+                    {Array.from({ length: 9 }).map((_, index) => (
+                      <TableCell key={index}>
+                        <Skeleton
+                          variant="text"
+                          width="75%"
+                          height={25}
+                          sx={skeletonSx}
+                        />
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                </TableHead>
+
+                <TableBody>
+                  {Array.from({ length: 7 }).map((_, rowIndex) => (
+                    <TableRow key={rowIndex}>
+                      {Array.from({ length: 9 }).map((_, cellIndex) => (
+                        <TableCell key={cellIndex}>
+                          <Skeleton
+                            variant="text"
+                            width={`${65 + ((rowIndex + cellIndex) % 3) * 10}%`}
+                            height={24}
+                            sx={skeletonSx}
+                          />
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
+          </Box>
+        </>
+      )}
+    </Box>
+  );
+};
+
 function OnTimeDeliveryReport() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -279,7 +571,15 @@ function OnTimeDeliveryReport() {
     link.click();
   };
 
-  if (loading || fleetLoading) return <Box display="flex" justifyContent="center" p={10}><CircularProgress /></Box>;
+  if (loading || fleetLoading) {
+    return (
+      <OnTimeDeliveryReportSkeleton
+        isMobile={isMobile}
+        theme={theme}
+      />
+    );
+  }
+
   if (error) return <Alert severity="error">{error}</Alert>;
   if (!reportData) return <Typography p={2}>No hay datos.</Typography>;
 
